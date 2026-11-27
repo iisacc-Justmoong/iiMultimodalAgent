@@ -14,13 +14,11 @@ C++ `SettingsPermissionPolicy`는 파일 기반 권한 설정과 추가 디렉�
 합치며 scalar는 뒤의 값이 우선한다. 규칙은 출처와 기준 경로를 유지하고
 Deny → Plan 제한 → Ask → Allow → mode 순서로 판단한다.
 
-| 순서 | 파일 | `/pattern` 기준 |
-|---|---|---|
-| userSettings | `userDirectory/settings.json` | 지정한 사용자 설정 디렉터리 |
-| projectSettings | `workspace/.claude/settings.json` | 원래 workspace |
-| localSettings | `workspace/.claude/settings.local.json` | 원래 workspace |
-| flagSettings | 호스트의 `flagFiles`, 그 뒤 `inlineSettings` | 파일의 부모, 인라인은 workspace |
-| policySettings | `managedDirectory/managed-settings.json`, 그 뒤 `managed-settings.d/*.json` | 원래 workspace |
+- 순서: userSettings; 파일: `userDirectory/settings.json`; `/pattern` 기준: 지정한 사용자 설정 디렉터리
+- 순서: projectSettings; 파일: `workspace/.claude/settings.json`; `/pattern` 기준: 원래 workspace
+- 순서: localSettings; 파일: `workspace/.claude/settings.local.json`; `/pattern` 기준: 원래 workspace
+- 순서: flagSettings; 파일: 호스트의 `flagFiles`, 그 뒤 `inlineSettings`; `/pattern` 기준: 파일의 부모, 인라인은 workspace
+- 순서: policySettings; 파일: `managedDirectory/managed-settings.json`, 그 뒤 `managed-settings.d/*.json`; `/pattern` 기준: 원래 workspace
 
 관리 조각은 숨김 파일을 제외한 `.json` 파일을 이름순으로 읽는다. 존재하지
 않는 일반 출처는 생략하고 명시한 flag 파일은 필수이다. 빈 파일은 빈 객체다.
@@ -128,12 +126,10 @@ SettingsPermissionPolicy를 사용하지만 파일 출처는 끄고 dontAsk를 �
 기존 RulePolicy다. 설정 오류는 서비스·모델 초기화 전에 검사하며 시작 뒤의 오류는
 다음 판단을 실패시킨다. 경로·mode·설정 객체를 원격 run 입력으로 받지 않는다.
 
-| 연결 | 조회 |
-|---|---|
-| C++ | `snapshot()`은 기본 설정, `describe(context)`와 `Engine::permissions(sessionId)`는 세션별 설정 |
-| 인증 HTTP·IPC | `agent.permissions.get` + `session_id` |
-| 얇은 CLI | `iillm --auth-file FILE agent permissions get SESSION` |
-| MCP stdio·인증 Streamable HTTP | `iiMultimodalAgent.agent.permissions.get`, 빈 인자 |
+- 연결: C++; 조회: `snapshot()`은 기본 설정, `describe(context)`와 `Engine::permissions(sessionId)`는 세션별 설정
+- 연결: 인증 HTTP·IPC; 조회: `agent.permissions.get` + `session_id`
+- 연결: 얇은 CLI; 조회: `iillm --auth-file FILE agent permissions get SESSION`
+- 연결: MCP stdio·인증 Streamable HTTP; 조회: `iiMultimodalAgent.agent.permissions.get`, 빈 인자
 
 provider·mode·규칙·출처 파일·SHA·미지원 이름을 반환한다. API는 앱별 세션 소유권을
 확인하고 MCP는 호스트 workspace 정책만 조회한다. 이는 현재 호스트 정책이며

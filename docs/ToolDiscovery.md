@@ -41,15 +41,13 @@
 
 `--agent-mcp-config` 및 `--mcp-config`는 반복할 수 있다. CLI 상대 경로는 실행 당시 cwd를 기준으로 절대 경로화한다. C++ `configFiles`의 상대 경로는 `workingDirectory`를 기준으로 한다. 뒤 파일의 같은 이름 서버 정의가 앞 정의 전체를 대체하며 필드 단위 병합은 하지 않는다. `--agent-mcp-project` / `--mcp-project`를 지정하면 선택한 workspace의 `.mcp.json`을 마지막 우선순위로 읽는다. 옵션 없이 프로젝트 파일을 찾아 프로세스를 실행하지 않는다.
 
-| 필드 | 계약 |
-|---|---|
-| `type` | 생략하면 stdio. `http`, 별칭 `streamable-http` 지원. legacy `sse`, WebSocket은 미지원 |
-| `command`, `args`, `env` | stdio 전용 문자열·문자열 배열·문자열 값 객체. shell을 거치지 않는 `QProcess` 실행 |
-| `cwd` | 기본값은 호스트 workspace. 상대 경로도 workspace 기준이며 실제 디렉터리가 있어야 함 |
-| `url`, `headers` | HTTP 전용. URL 사용자 정보·fragment 거부. 기본적으로 HTTPS, loopback HTTP 허용 |
-| `appId` | 호스트가 부여한 검색용 앱 식별자. 설치·서명·계정 소유권을 검증한 결과가 아님 |
-| `disabled` | true면 연결과 도구 등록을 생략. `{ "disabled": true }`만으로 상위 정의를 비활성화 가능 |
-| `alwaysLoad` | 해당 서버 도구를 처음부터 공개. 실행 권한을 부여하지 않음 |
+- 필드: `type`; 계약: 생략하면 stdio. `http`, 별칭 `streamable-http` 지원. legacy `sse`, WebSocket은 미지원
+- 필드: `command`, `args`, `env`; 계약: stdio 전용 문자열·문자열 배열·문자열 값 객체. shell을 거치지 않는 `QProcess` 실행
+- 필드: `cwd`; 계약: 기본값은 호스트 workspace. 상대 경로도 workspace 기준이며 실제 디렉터리가 있어야 함
+- 필드: `url`, `headers`; 계약: HTTP 전용. URL 사용자 정보·fragment 거부. 기본적으로 HTTPS, loopback HTTP 허용
+- 필드: `appId`; 계약: 호스트가 부여한 검색용 앱 식별자. 설치·서명·계정 소유권을 검증한 결과가 아님
+- 필드: `disabled`; 계약: true면 연결과 도구 등록을 생략. `{ "disabled": true }`만으로 상위 정의를 비활성화 가능
+- 필드: `alwaysLoad`; 계약: 해당 서버 도구를 처음부터 공개. 실행 권한을 부여하지 않음
 
 `command`, `args`, `env` 값, `cwd`, `url`, 헤더 값의 `${VAR}` 및 `${VAR:-default}`를 호스트가 제공한 `QProcessEnvironment`로 한 번 치환한다. 변수는 설정 파일의 다른 `env` 항목을 참조하지 않는다. 변수가 존재하면 빈 문자열도 그 값으로 사용한다. 변수와 기본값이 모두 없으면 설정을 거부한다. `$()`, backtick, `$VAR`는 실행·치환하지 않는다. 호스트가 명시적으로 shell을 command로 설정하면 그 shell의 실행 계약이 적용된다.
 

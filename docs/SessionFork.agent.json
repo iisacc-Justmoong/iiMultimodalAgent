@@ -10,7 +10,7 @@
   },
   "source": {
     "path": "docs/SessionFork.md",
-    "sha256": "f456a745212bac9e9ce161ae8ab31ff6e9bbb103294a1f4ae0c06da20dc9ed4d",
+    "sha256": "2bf4a6e712c911f176a8db248852bd62db8b7c3031577f9d6ca000906da76b54",
     "bytes": 8388,
     "line_count": 58,
     "encoding": "utf-8",
@@ -378,7 +378,7 @@
       "kind": "paragraph",
       "start_line": 56,
       "end_line": 56,
-      "raw": "참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.\n"
+      "raw": "참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `Entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.\n"
     },
     {
       "id": "b000046",
@@ -519,7 +519,7 @@
       {
         "block_id": "b000045",
         "line": 56,
-        "text": "참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.",
+        "text": "참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `Entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }

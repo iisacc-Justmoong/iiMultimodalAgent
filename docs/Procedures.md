@@ -11,43 +11,39 @@
 
 `EventKind::Procedure`는 JSON에서 `event: "procedure"`이다. `data`는 `iisacc.procedure/1` 객체이며 다음 정보를 포함한다.
 
-| 필드 | 의미 |
-|---|---|
-| `procedure_id` | 한 번의 절차 실행에 부여한 UUID |
-| `parent_procedure_id` | 부모 실행 또는 도구 절차 ID |
-| `owner_session_id` | 호스트 제어 권한이 속한 부모 대화 |
-| `session_id`, `run_id` | 실제 수행 중인 대화와 실행 |
-| `agent_id` | 별도 자식 에이전트일 때 해당 ID |
-| `turn`, `tool_call_id` | 모델 턴과 도구 호출 연결 |
-| `kind` | 실제 절차 종류 |
-| `phase` | started, returned, waiting, completed, failed, cancelled, expired |
-| `input` | 해당 절차 입력 또는 입력 요약 |
-| `output` | 절차가 실제로 반환한 원래 값 |
-| `effective_output` | 호스트 응답을 적용한 값 |
-| `replaceable` | 해당 반환값의 교체 가능 여부 |
-| `controllable` | 진행·교체·취소 응답 수락 여부; run은 false |
-| `action`, `reason` | continue/replace/cancel 및 호스트의 이유 |
-| `sequence` | 상태가 갱신될 때 증가하는 채널 순번 |
-| `created_at`, `updated_at`, `duration_ms` | UTC 시각과 완료된 절차의 경과 시간 |
-| `error`, `error_code` | 확정된 오류 또는 시간 초과 |
+- 필드: `procedure_id`; 의미: 한 번의 절차 실행에 부여한 UUID
+- 필드: `parent_procedure_id`; 의미: 부모 실행 또는 도구 절차 ID
+- 필드: `owner_session_id`; 의미: 호스트 제어 권한이 속한 부모 대화
+- 필드: `session_id`, `run_id`; 의미: 실제 수행 중인 대화와 실행
+- 필드: `agent_id`; 의미: 별도 자식 에이전트일 때 해당 ID
+- 필드: `turn`, `tool_call_id`; 의미: 모델 턴과 도구 호출 연결
+- 필드: `kind`; 의미: 실제 절차 종류
+- 필드: `phase`; 의미: started, returned, waiting, completed, failed, cancelled, expired
+- 필드: `input`; 의미: 해당 절차 입력 또는 입력 요약
+- 필드: `output`; 의미: 절차가 실제로 반환한 원래 값
+- 필드: `effective_output`; 의미: 호스트 응답을 적용한 값
+- 필드: `replaceable`; 의미: 해당 반환값의 교체 가능 여부
+- 필드: `controllable`; 의미: 진행·교체·취소 응답 수락 여부; run은 false
+- 필드: `action`, `reason`; 의미: continue/replace/cancel 및 호스트의 이유
+- 필드: `sequence`; 의미: 상태가 갱신될 때 증가하는 채널 순번
+- 필드: `created_at`, `updated_at`, `duration_ms`; 의미: UTC 시각과 완료된 절차의 경과 시간
+- 필드: `error`, `error_code`; 의미: 확정된 오류 또는 시간 초과
 
 `run`은 실행 전체, `input`은 최초 입력 준비, `context`는 모델 문맥 조합, `compaction`은 압축 후보 반환, `model`은 모델 응답, `tool`은 도구 호출 전체, `tool_validation`은 입력 검증, `tool_preparation`은 대상 준비, `permission`은 실행 허용 판단, `tool_execution`은 실제 실행과 출력 검증, `completion`은 일반 최종 답변 반환이다. 시작 이벤트는 실제 함수 실행 전에 발생하며 반환 이벤트는 실행 이후, 다음 단계 반영 전에 발생한다. 기존 입력 큐·메모리·훅·Task 전용 상태 이벤트도 계속 제공한다. 이번 절차 채널이 모든 유지 관리 작업을 새 절차로 재구현하는 것은 아니다.
 
-| 절차 | 반환 `output` |
-|---|---|
-| run | RunResult: status, text, turns, usage, error_code, error_message 및 실행/세션 ID |
-| input | 준비된 text |
-| decision_input | 호스트 value_unit/estimates/evidence; 실제 후보·정책은 input에 고정 |
-| decision | iiDecision 계산 후 execute/defer, 선택 ID, 후보별 확률·기대가치·이유; 교체 불가 |
-| context | model, context_id, message_count, tools, instruction_fingerprint |
-| compaction | 기존 CompactionCheckpoint JSON |
-| model | text, tool_calls: id/name/arguments |
-| tool_validation | valid, 두 번째 검증에서는 훅 적용 후 arguments도 포함 |
-| tool_preparation | 실제 준비한 ToolDefinition JSON |
-| permission | allowed, reason, 최종 arguments와 준비된 target |
-| tool_execution | 실행·출력 검증 후 text, data, is_error |
-| tool | 훅·큰 결과 처리까지 적용한 text, data, is_error |
-| completion | 일반 최종 답변 text |
+- 절차: run; 반환 `output`: RunResult: status, text, turns, usage, error_code, error_message 및 실행/세션 ID
+- 절차: input; 반환 `output`: 준비된 text
+- 절차: decision_input; 반환 `output`: 호스트 value_unit/estimates/evidence; 실제 후보·정책은 input에 고정
+- 절차: decision; 반환 `output`: iiDecision 계산 후 execute/defer, 선택 ID, 후보별 확률·기대가치·이유; 교체 불가
+- 절차: context; 반환 `output`: model, context_id, message_count, tools, instruction_fingerprint
+- 절차: compaction; 반환 `output`: 기존 CompactionCheckpoint JSON
+- 절차: model; 반환 `output`: text, tool_calls: id/name/arguments
+- 절차: tool_validation; 반환 `output`: valid, 두 번째 검증에서는 훅 적용 후 arguments도 포함
+- 절차: tool_preparation; 반환 `output`: 실제 준비한 ToolDefinition JSON
+- 절차: permission; 반환 `output`: allowed, reason, 최종 arguments와 준비된 target
+- 절차: tool_execution; 반환 `output`: 실행·출력 검증 후 text, data, is_error
+- 절차: tool; 반환 `output`: 훅·큰 결과 처리까지 적용한 text, data, is_error
+- 절차: completion; 반환 `output`: 일반 최종 답변 text
 
 `completed`는 해당 절차의 반환 처리가 완료되었다는 뜻이다. 전체 작업 성공은 `run`의 확정 결과로 판단한다. `payload_omitted:true`는 실패 기록이 용량을 초과하여 입력/출력 본문을 생략한 경우이다.
 
@@ -55,11 +51,9 @@
 
 `ProcedureOptions.intercept`에 지정한 절차는 반환 시 `waiting` 상태가 되며 호스트 응답을 기다린다. 빈 목록은 대기 없이 관측한다. C++ `ProcedureCallback`을 연결하면 해당 콜백의 반환을 사용한다. 콜백과 이벤트 수신자에서 동시에 응답하면 먼저 확정된 응답이 유지된다. 콜백은 채널·Engine·세션을 파괴하거나 자신의 실행 완료를 동기 대기하면 안 된다.
 
-| 동작 | 계약 |
-|---|---|
-| `continue` | 원래 반환값을 다음 단계에 전달 |
-| `replace` | 검증된 호스트 반환값을 다음 단계에 전달 |
-| `cancel` | 현재 실행을 취소 결과로 종료 |
+- 동작: `continue`; 계약: 원래 반환값을 다음 단계에 전달
+- 동작: `replace`; 계약: 검증된 호스트 반환값을 다음 단계에 전달
+- 동작: `cancel`; 계약: 현재 실행을 취소 결과로 종료
 
 교체 가능한 반환값은 최초 `input`의 `{text}`, `model`의 `{text, tool_calls}`, 최종 `tool`의 `{text, data, is_error}`, 일반 `completion`의 `{text}`이다. 나머지 절차는 관측·진행·취소를 지원하고 내부 검증/권한 결과를 교체하지 않는다. `run`은 전체 결과를 관측하는 경계이며 응답 대기나 콜백 개입 대상이 아니다.
 

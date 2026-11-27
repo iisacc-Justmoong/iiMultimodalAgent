@@ -23,15 +23,13 @@
 
 레코드는 `iisacc.mcp-app/1` 스키마의 JSON이며 아래 8개 필드만 허용한다.
 
-| 필드 | 값 |
-|---|---|
-| `schema` | `iisacc.mcp-app/1` |
-| `app_id` | 영문자로 시작하는 1~80자의 영문·숫자·점·하이픈 |
-| `name`, `version` | 각각 최대 128자·64자, 제어 문자 제외 |
-| `instance_id` | 정규 소문자 UUID, 파일 이름은 `<instance_id>.json` |
-| `pid` | 살아 있는 프로세스의 양의 정수 PID |
-| `endpoint` | `http://127.0.0.1:<port>/mcp`, 사용자 정보·query·fragment 제외 |
-| `bearer_token` | 시스템 난수 32바이트를 URL-safe Base64로 인코딩한 43자 비밀값 |
+- 필드: `schema`; 값: `iisacc.mcp-app/1`
+- 필드: `app_id`; 값: 영문자로 시작하는 1~80자의 영문·숫자·점·하이픈
+- 필드: `name`, `version`; 값: 각각 최대 128자·64자, 제어 문자 제외
+- 필드: `instance_id`; 값: 정규 소문자 UUID, 파일 이름은 `<instance_id>.json`
+- 필드: `pid`; 값: 살아 있는 프로세스의 양의 정수 PID
+- 필드: `endpoint`; 값: `http://127.0.0.1:<port>/mcp`, 사용자 정보·query·fragment 제외
+- 필드: `bearer_token`; 값: 시스템 난수 32바이트를 URL-safe Base64로 인코딩한 43자 비밀값
 
 디렉터리는 현재 effective UID 소유이고 다른 사용자 권한이 없어야 한다. 생성 모드는 0700이며 기존의 공개 디렉터리를 임의로 chmod하지 않고 거절한다. 파일은 같은 UID의 비공개 일반 파일, 링크 수 1개, 최대 64KiB여야 한다. 최종 디렉터리·파일 심볼릭 링크와 FIFO를 거절한다. 디렉터리 descriptor와 `openat/O_NOFOLLOW`로 파일을 읽고 한 번에 최대 4096개 디렉터리 항목을 검사한다. 결과의 `rejectedRecords`, `staleRecords`, `truncated`, `error`로 직접 호출자가 제한·거절을 확인할 수 있다.
 
@@ -51,10 +49,8 @@
 
 MCP 도구 결과의 `structuredContent`는 모델이 읽을 실제 데이터이다. 서버 bridge는 이 JSON을 text content에도 넣고, 클라이언트 어댑터는 상대 서버가 설명 문장만 반환해도 구조화된 값을 모델용 텍스트에 보존한다. 이미 동일한 JSON 텍스트가 있으면 중복하지 않는다. host용 `_meta`를 모델 텍스트로 변환하지 않는다. [MCP 구조화 결과 규격](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)의 텍스트 호환 권고를 따른다.
 
-| 앱 | 실제 컨트롤러의 도구 |
-|---|---|
-| Society | `status`, `open_section`, `navigate`, `refresh`, `list_entries` |
-| Dreamscapes | `status`, `models`, `jobs`, `select_model`, `refresh_models`, `generate`, `cancel` |
+- 앱: Society; 실제 컨트롤러의 도구: `status`, `open_section`, `navigate`, `refresh`, `list_entries`
+- 앱: Dreamscapes; 실제 컨트롤러의 도구: `status`, `models`, `jobs`, `select_model`, `refresh_models`, `generate`, `cancel`
 
 Society는 현재 컨테이너의 탐색과 제한된 디렉터리 목록을 제공한다. Dreamscapes는 로컬 모델과 실제 생성 큐를 조작한다. 동기화는 Society가 소유하며 Dreamscapes에 원격 추론·Sync 서버를 추가하지 않는다. 새 HTTP listener는 데스크톱 POSIX에서만 컴파일한다. iOS·Android 앱과 Windows 서버의 발견·게시 경로는 미구현이다. Congregation·Thinking Space도 아직 연동하지 않았다.
 

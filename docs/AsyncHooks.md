@@ -19,10 +19,8 @@ EngineOptions.maxAsyncHookWakeRuns 기본값은 명시적 실행당 8이며 0이
 
 C++ 호스트는 Engine::hookStatus(sessionId, offset=0, limit=32)와 cancelHooks(sessionId, hookId={})로 제어한다. 훅 하나를 지정하면 해당 작업만 취소한다. hookId를 생략하면 세션의 현재 명령들과 진행 중 자동 실행을 취소하고 추가 자동 기동을 억제한다. 대기 문맥은 보존하고, 다음 명시적 실행에서 새 기동 예산을 시작한다. 기존 run handle의 취소도 그 실행에서 시작한 명령으로 전파한다. now 입력의 연산 중단은 배경 훅을 취소하지 않는다.
 
-| 전송 | 조회 | 취소 | 소유권 |
-| --- | --- | --- | --- |
-| 인증 HTTP/native IPC 및 iillm rpc |Agent.hooks.status {session_id, 오프셋?, 제한?}|Agent.hooks.cancel {session_id, hook_id?}| API 인증 클라이언트의 세션 |
-| MCP |iisacc/후크/상태 {오프셋?, 제한?}|iisacc/후크/취소 {hook_id?}| 현재 MCP 연결만 |
+- 전송: 인증 HTTP/native IPC 및 iillm rpc; 조회: Agent.hooks.status {session_id, 오프셋?, 제한?}; 취소: Agent.hooks.cancel {session_id, hook_id?}; 소유권: API 인증 클라이언트의 세션
+- 전송: MCP; 조회: iisacc/후크/상태 {오프셋?, 제한?}; 취소: iisacc/후크/취소 {hook_id?}; 소유권: 현재 MCP 연결만
 
 MCP는 experimental.iisacc/asyncHooks에 iisacc.async-hooks/1과 두 메서드를 공개한다. HTTP RPC의 정상 응답 정리는 수락된 백그라운드 훅을 취소하지 않는다. 아직 끝나지 않은 요청의 연결 중단·기한 만료는 기존 취소 경로를 따른다. 제어 메서드는 모델용 도구가 아니며 등록된 별도 제어 용량을 사용한다. 외부 session_id나 설정/명령 입력은 받지 않는다. Engine 없는 MCP 내보내기도 연결별 수명·조회·취소를 제공하지만 문맥 큐와 자동 모델 실행은 없다. 조회는 count/hooks/next_offset을 반환하고 Engine의 활성 훅 상태가 있으면 wake_runs/pending_wake_inputs/wake_disabled/wake_error를, 자동 실행이 있으면 wake_run을 추가 제공한다. max_wake_runs는 엔진의 설정값이다. 기동 상태는 조회 시점의 관측이며 페이지 사이 원자적 스냅샷은 아니다.
 

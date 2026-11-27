@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/MemoryDream.md",
-    "sha256": "5c52a1686656eba921db23dacee89bbd4ad6fd06c1a427aaafe500e6950bb2c9",
-    "bytes": 11711,
-    "line_count": 69,
+    "sha256": "9500fbc896be391b24f17c84e5ec58bf5e6da1a68a37ce74d3f5bd5fa6b7e7ba",
+    "bytes": 11764,
+    "line_count": 67,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -329,73 +329,68 @@
     },
     {
       "id": "b000043",
-      "kind": "table",
       "start_line": 53,
-      "end_line": 57,
-      "raw": "| 인증 API 메서드 | 입력 | 결과 |\n|---|---|---|\n|Agent.memory.dream| session_id | queued 또는 unavailable/no_context 접수 |\n|Agent.memory.dream.status| session_id, 선택 offset/limit |활성/보류/has_context, 개수/기록/next_offset|\n|Agent.memory.dream.cancel| session_id | 취소 요청 뒤 현재 상태 |\n",
-      "columns": [
-        "인증 API 메서드",
-        "입력",
-        "결과"
-      ],
-      "rows": [
-        [
-          "Agent.memory.dream",
-          "session_id",
-          "queued 또는 unavailable/no_context 접수"
-        ],
-        [
-          "Agent.memory.dream.status",
-          "session_id, 선택 offset/limit",
-          "활성/보류/has_context, 개수/기록/next_offset"
-        ],
-        [
-          "Agent.memory.dream.cancel",
-          "session_id",
-          "취소 요청 뒤 현재 상태"
-        ]
+      "end_line": 55,
+      "raw": "- 인증 API 메서드: Agent.memory.dream; 입력: session_id; 결과: queued 또는 unavailable/no_context 접수\n- 인증 API 메서드: Agent.memory.dream.status; 입력: session_id, 선택 offset/limit; 결과: 활성/보류/has_context, 개수/기록/next_offset\n- 인증 API 메서드: Agent.memory.dream.cancel; 입력: session_id; 결과: 취소 요청 뒤 현재 상태\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: Agent.memory.dream; 입력: session_id; 결과: queued 또는 unavailable/no_context 접수",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: Agent.memory.dream.status; 입력: session_id, 선택 offset/limit; 결과: 활성/보류/has_context, 개수/기록/next_offset",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: Agent.memory.dream.cancel; 입력: session_id; 결과: 취소 요청 뒤 현재 상태",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000044",
+      "kind": "blank",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "데몬은 `--agent-auto-dream`, agent MCP는 `--auto-dream`으로 켠다. 필요한 메모리·대화 검색을 끄거나 MCP 모델을 지정하지 않으면 자동 활성화 요청을 거절한다. API의 `agent.info.memory_dream_available`과 `auto_dream_enabled`를 구분한다. 데몬의 앱별 상태는 격리되며 MCP는 [SessionHistory.md](SessionHistory.md)에 명시한 호스트 작업공간을 공유한다.\n"
+    },
+    {
+      "id": "b000046",
       "kind": "blank",
       "start_line": 58,
       "end_line": 58,
       "raw": "\n"
     },
     {
-      "id": "b000045",
+      "id": "b000047",
       "kind": "paragraph",
       "start_line": 59,
       "end_line": 59,
-      "raw": "데몬은 `--agent-auto-dream`, agent MCP는 `--auto-dream`으로 켠다. 필요한 메모리·대화 검색을 끄거나 MCP 모델을 지정하지 않으면 자동 활성화 요청을 거절한다. API의 `agent.info.memory_dream_available`과 `auto_dream_enabled`를 구분한다. 데몬의 앱별 상태는 격리되며 MCP는 [SessionHistory.md](SessionHistory.md)에 명시한 호스트 작업공간을 공유한다.\n"
+      "raw": "MCP 도구는 API 이름 앞에 `iiMultimodalAgent.`을 붙이며 연결 소유 대화를 사용하므로 session_id를 받지 않는다. `iisacc/memoryDream`은 `iisacc.memory-dream/1`, automatic, requestTool/statusTool/cancelTool 및 예약 제어 메서드 `iisacc/memory/dream/status`, `iisacc/memory/dream/cancel`을 알린다. 상태·취소는 주 작업 용량과 분리된 제어 경로를 사용한다. CLI는 `iillm --auth-file TOKEN_FILE agent memory dream SESSION`, `dream.status SESSION [PARAMS_FILE]`, `dream.cancel SESSION`이다.\n"
     },
     {
-      "id": "b000046",
+      "id": "b000048",
       "kind": "blank",
       "start_line": 60,
       "end_line": 60,
       "raw": "\n"
     },
     {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 61,
-      "end_line": 61,
-      "raw": "MCP 도구는 API 이름 앞에 `iiMultimodalAgent.`을 붙이며 연결 소유 대화를 사용하므로 session_id를 받지 않는다. `iisacc/memoryDream`은 `iisacc.memory-dream/1`, automatic, requestTool/statusTool/cancelTool 및 예약 제어 메서드 `iisacc/memory/dream/status`, `iisacc/memory/dream/cancel`을 알린다. 상태·취소는 주 작업 용량과 분리된 제어 경로를 사용한다. CLI는 `iillm --auth-file TOKEN_FILE agent memory dream SESSION`, `dream.status SESSION [PARAMS_FILE]`, `dream.cancel SESSION`이다.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 62,
-      "end_line": 62,
-      "raw": "\n"
-    },
-    {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "## 참조와 남은 범위\n",
       "level": 2,
       "title": "참조와 남은 범위"
@@ -403,43 +398,43 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 65,
-      "end_line": 65,
+      "start_line": 63,
+      "end_line": 63,
       "raw": "참조 커밋은 `c8cd253554319f32ff64ff7000636199f720c9bc`이다. `source/src/services/autoDream/autoDream.ts`, `config.ts`, `consolidationLock.ts`, `consolidationPrompt.ts`와 `source/src/tasks/DreamTask/DreamTask.ts`를 기준으로 비교한다. 독립적으로 작성한 C++ 구현과 지시이며 TS 코드를 제품 런타임에 포함하지 않는다.\n"
     },
     {
       "id": "b000052",
+      "kind": "blank",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "paragraph",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "참조는 사용자 설정을 캐시된 기능 플래그보다 우선하고, 원격/KAIROS/메모리 비활성 조건 등을 검사한다. 참조 잠금은 메모리 안에 PID와 mtime을 함께 두고 획득 시 성공 시각을 낙관적으로 기록하며 실패 때 되돌린다. iiLocalLLM은 잠금과 마지막 성공 시각을 분리하고 완료 후 시각을 기록한다. 참조의 PID 쓰기/다시 읽기 경쟁 및 1시간 경과 잠금 회수 동작을 그대로 복제하지 않는다. 참조 호출부에 명시적 maxTurns가 없는 것과 iiLocalLLM의 30턴 기본값은 동일한 계약이라고 주장하지 않는다.\n"
+    },
+    {
+      "id": "b000054",
       "kind": "blank",
       "start_line": 66,
       "end_line": 66,
       "raw": "\n"
     },
     {
-      "id": "b000053",
+      "id": "b000055",
       "kind": "paragraph",
       "start_line": 67,
       "end_line": 67,
-      "raw": "참조는 사용자 설정을 캐시된 기능 플래그보다 우선하고, 원격/KAIROS/메모리 비활성 조건 등을 검사한다. 참조 잠금은 메모리 안에 PID와 mtime을 함께 두고 획득 시 성공 시각을 낙관적으로 기록하며 실패 때 되돌린다. iiLocalLLM은 잠금과 마지막 성공 시각을 분리하고 완료 후 시각을 기록한다. 참조의 PID 쓰기/다시 읽기 경쟁 및 1시간 경과 잠금 회수 동작을 그대로 복제하지 않는다. 참조 호출부에 명시적 maxTurns가 없는 것과 iiLocalLLM의 30턴 기본값은 동일한 계약이라고 주장하지 않는다.\n"
-    },
-    {
-      "id": "b000054",
-      "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "\n"
-    },
-    {
-      "id": "b000055",
-      "kind": "paragraph",
-      "start_line": 69,
-      "end_line": 69,
       "raw": "원격 기능 플래그·전체 설정 우선순위, Git worktree 공유, 전문 에이전트/팀 메모리, 모델 기반 의미 세션 검색, 전체 앱 작업 UI, 다른 플랫폼과 원격 동기화는 남은 범위이다. 최신 30개 작업 요약을 API로 제공하는 것과 참조의 전체 UI를 구현한 것은 구분한다. 실제 검사 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)를 따른다. 전체 memory 및 하네스 영역은 partial이다.\n"
     }
   ],
@@ -482,7 +477,7 @@
       "level": 2,
       "title": "참조와 남은 범위",
       "anchor": "참조와-남은-범위",
-      "start_line": 63
+      "start_line": 61
     }
   ],
   "indexes": {
@@ -531,14 +526,14 @@
       },
       {
         "block_id": "b000051",
-        "line": 65,
+        "line": 63,
         "text": "참조 커밋은 `c8cd253554319f32ff64ff7000636199f720c9bc`이다. `source/src/services/autoDream/autoDream.ts`, `config.ts`, `consolidationLock.ts`, `consolidationPrompt.ts`와 `source/src/tasks/DreamTask/DreamTask.ts`를 기준으로 비교한다. 독립적으로 작성한 C++ 구현과 지시이며 TS 코드를 제품 런타임에 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000053",
-        "line": 67,
+        "line": 65,
         "text": "참조는 사용자 설정을 캐시된 기능 플래그보다 우선하고, 원격/KAIROS/메모리 비활성 조건 등을 검사한다. 참조 잠금은 메모리 안에 PID와 mtime을 함께 두고 획득 시 성공 시각을 낙관적으로 기록하며 실패 때 되돌린다. iiLocalLLM은 잠금과 마지막 성공 시각을 분리하고 완료 후 시각을 기록한다. 참조의 PID 쓰기/다시 읽기 경쟁 및 1시간 경과 잠금 회수 동작을 그대로 복제하지 않는다. 참조 호출부에 명시적 maxTurns가 없는 것과 iiLocalLLM의 30턴 기본값은 동일한 계약이라고 주장하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -572,43 +567,17 @@
         "label": "SessionHistory.md",
         "target": "SessionHistory.md",
         "kind": "relative",
-        "line": 59
+        "line": 57
       },
       {
         "block_id": "b000055",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 69
+        "line": 67
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000043",
-        "columns": [
-          "인증 API 메서드",
-          "입력",
-          "결과"
-        ],
-        "rows": [
-          [
-            "Agent.memory.dream",
-            "session_id",
-            "queued 또는 unavailable/no_context 접수"
-          ],
-          [
-            "Agent.memory.dream.status",
-            "session_id, 선택 offset/limit",
-            "활성/보류/has_context, 개수/기록/next_offset"
-          ],
-          [
-            "Agent.memory.dream.cancel",
-            "session_id",
-            "취소 요청 뒤 현재 상태"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

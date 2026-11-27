@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Lsp.md",
-    "sha256": "9c975abd9a842fb6d8f41e434d82182e1869d75d719d75d6176aa6d138d74c2f",
-    "bytes": 8398,
-    "line_count": 77,
+    "sha256": "294d1e78269899b1bf263f1e5d56366375f1a10b0c25493fd9600ded4850345e",
+    "bytes": 8451,
+    "line_count": 75,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -335,49 +335,50 @@
     },
     {
       "id": "b000043",
-      "kind": "table",
       "start_line": 63,
-      "end_line": 69,
-      "raw": "| 기본 한도 | 값 |\n|---|---|\n| 요청 / 초기화 기한 | 30초 / 15초 |\n| 프레임 / 문서 |16 MiB / 10,000,000 바이트|\n| 표시 결과 | 100,000 UTF-16 코드 단위 |\n| 서버 인스턴스 / 열린 문서 / 대기 요청 | 16 / 인스턴스당 128 / 16 |\n| 진단 | 열린 문서당 512항목·64 KiB |\n",
-      "columns": [
-        "기본 한도",
-        "값"
-      ],
-      "rows": [
-        [
-          "요청 / 초기화 기한",
-          "30초 / 15초"
-        ],
-        [
-          "프레임 / 문서",
-          "16 MiB / 10,000,000 바이트"
-        ],
-        [
-          "표시 결과",
-          "100,000 UTF-16 코드 단위"
-        ],
-        [
-          "서버 인스턴스 / 열린 문서 / 대기 요청",
-          "16 / 인스턴스당 128 / 16"
-        ],
-        [
-          "진단",
-          "열린 문서당 512항목·64 KiB"
-        ]
+      "end_line": 67,
+      "raw": "- 기본 한도: 요청 / 초기화 기한; 값: 30초 / 15초\n- 기본 한도: 프레임 / 문서; 값: 16 MiB / 10,000,000 바이트\n- 기본 한도: 표시 결과; 값: 100,000 UTF-16 코드 단위\n- 기본 한도: 서버 인스턴스 / 열린 문서 / 대기 요청; 값: 16 / 인스턴스당 128 / 16\n- 기본 한도: 진단; 값: 열린 문서당 512항목·64 KiB\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "기본 한도: 요청 / 초기화 기한; 값: 30초 / 15초",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본 한도: 프레임 / 문서; 값: 16 MiB / 10,000,000 바이트",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본 한도: 표시 결과; 값: 100,000 UTF-16 코드 단위",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본 한도: 서버 인스턴스 / 열린 문서 / 대기 요청; 값: 16 / 인스턴스당 128 / 16",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본 한도: 진단; 값: 열린 문서당 512항목·64 KiB",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "## 참조·의존성·남은 범위\n",
       "level": 2,
       "title": "참조·의존성·남은 범위"
@@ -385,43 +386,43 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "고정 참조 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/tools/LSPTool/`와 `source/src/services/lsp/`를 대조한다. 9개 연산, lazy 문서 열기, 호출 계층의 두 단계 요청, 읽기 권한, ignored 결과 제외와 표시용 위치에 대응한다. 실제 디스크 변경을 버전 갱신해 보내는 경로와 소유 세션별 프로세스 격리를 추가한다.\n"
     },
     {
       "id": "b000048",
+      "kind": "blank",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "외부 라이브러리를 검토한 결과, 참조의 vscode-jsonrpc/TypeScript 런타임 대신 기존 Qt Core의 QProcess와 JSON을 사용한다. 표준 전송·수명 구현은 `LspProtocol.cpp`, 호스트 설정·권한·도구 결과는 `Lsp.cpp`로 분리한다. 분석 엔진은 직접 구현하지 않고 [clangd](https://clangd.llvm.org/) 등 호스트가 설치한 언어 서버를 사용한다. 표준 계약은 [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/)을 기준으로 한다.\n"
+    },
+    {
+      "id": "b000050",
       "kind": "blank",
       "start_line": 74,
       "end_line": 74,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000051",
       "kind": "paragraph",
       "start_line": 75,
       "end_line": 75,
-      "raw": "외부 라이브러리를 검토한 결과, 참조의 vscode-jsonrpc/TypeScript 런타임 대신 기존 Qt Core의 QProcess와 JSON을 사용한다. 표준 전송·수명 구현은 `LspProtocol.cpp`, 호스트 설정·권한·도구 결과는 `Lsp.cpp`로 분리한다. 분석 엔진은 직접 구현하지 않고 [clangd](https://clangd.llvm.org/) 등 호스트가 설치한 언어 서버를 사용한다. 표준 계약은 [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/)을 기준으로 한다.\n"
-    },
-    {
-      "id": "b000050",
-      "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
-      "raw": "\n"
-    },
-    {
-      "id": "b000051",
-      "kind": "paragraph",
-      "start_line": 77,
-      "end_line": 77,
       "raw": "IDE 연결·편집기 미저장 버퍼, 파일 시스템 watcher의 전체 프로젝트 알림, 동적 capability 등록, TCP 서버, 플러그인 자동 설치/추천, 모든 언어 서버와 플랫폼의 검증은 남아 있다. 문서 동기화는 호출 시 디스크 내용을 기준으로 한다. 실제 clangd·모델·전송·설치 소비자 검증 결과는 Verification.md에 별도로 기록한다.\n"
     }
   ],
@@ -464,7 +465,7 @@
       "level": 2,
       "title": "참조·의존성·남은 범위",
       "anchor": "참조의존성남은-범위",
-      "start_line": 71
+      "start_line": 69
     }
   ],
   "indexes": {
@@ -567,47 +568,17 @@
         "label": "clangd",
         "target": "https://clangd.llvm.org/",
         "kind": "external",
-        "line": 75
+        "line": 73
       },
       {
         "block_id": "b000049",
         "label": "LSP 3.17",
         "target": "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/",
         "kind": "external",
-        "line": 75
+        "line": 73
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000043",
-        "columns": [
-          "기본 한도",
-          "값"
-        ],
-        "rows": [
-          [
-            "요청 / 초기화 기한",
-            "30초 / 15초"
-          ],
-          [
-            "프레임 / 문서",
-            "16 MiB / 10,000,000 바이트"
-          ],
-          [
-            "표시 결과",
-            "100,000 UTF-16 코드 단위"
-          ],
-          [
-            "서버 인스턴스 / 열린 문서 / 대기 요청",
-            "16 / 인스턴스당 128 / 16"
-          ],
-          [
-            "진단",
-            "열린 문서당 512항목·64 KiB"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

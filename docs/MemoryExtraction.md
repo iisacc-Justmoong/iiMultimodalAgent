@@ -46,11 +46,9 @@ auto retry = engine.extractMemory(sessionId); // 보존된 완료 상태의 가�
 engine.drainMemoryExtractions(60000, sessionId);
 ```
 
-| 인증 API 메서드 | 입력 | 결과 |
-|---|---|---|
-| `agent.memory.extract` | `session_id` | queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태 |
-| `agent.memory.extraction.status` | `session_id`, 선택 `offset`, `limit` |활성/보류/커서, 개수, 레코드, next_offset|
-| `agent.memory.extraction.cancel` | `session_id` | 취소 요청 뒤 현재 상태 |
+- 인증 API 메서드: `agent.memory.extract`; 입력: `session_id`; 결과: queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태
+- 인증 API 메서드: `agent.memory.extraction.status`; 입력: `session_id`, 선택 `offset`, `limit`; 결과: 활성/보류/커서, 개수, 레코드, next_offset
+- 인증 API 메서드: `agent.memory.extraction.cancel`; 입력: `session_id`; 결과: 취소 요청 뒤 현재 상태
 
 API 세션과 메모리는 인증 앱 소유자별로 분리한다. status/cancel에는 기존 제어 요청용 예약 용량을 사용한다. 원격 입력으로 대화 스냅샷·모델·도구 권한을 주입할 수 없다. `agent.info.memory_extraction_enabled`로 기능을 확인한다.
 

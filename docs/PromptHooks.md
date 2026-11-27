@@ -23,15 +23,13 @@
 
 daemon에는 `--agent-hooks FILE`, MCP에는 `--hooks FILE`을 지정한다. 파일은 기존 호스트 설정처럼 workspace 밖의 비공개 JSON이어야 한다. MCP 프롬프트 훅은 `--model model://id --models CATALOG`가 필요하며, 모델 없이 설정하면 서비스 초기화 전에 거부한다. API·CLI·MCP 요청 데이터로 훅 설정을 추가하거나 덮어쓸 수 없다. C++ 호스트는 `CommandHooks(settings, options).callback()`을 `EngineOptions.hooks`에 연결한다.
 
-| 설정 | 계약 |
-|---|---|
-| `type` | `prompt` |
-| `prompt` | 비어 있지 않은 조건 문자열, NUL 제외·최대 65,536 문자 |
-| `model` | 선택한 호스트 모델 식별자. 생략하면 현재 대화 모델, 독립 ToolRunner에서는 `hookModelName` |
-| `timeout` | 초 단위, 0 초과 3,600 이하. 기본 30초 |
-| `if` | 기존 단일 도구 권한 규칙. 호출 이름/입력에 대한 조건이며 권한 부여가 아님 |
-| `once` | 프로세스 내 세션·설정 엔트리별 한 번. 모델 실행 시작 후 실패해도 소비됨 |
-| `statusMessage` | 진단에 포함하는 호스트 표시 문자열 |
+- 설정: `type`; 계약: `prompt`
+- 설정: `prompt`; 계약: 비어 있지 않은 조건 문자열, NUL 제외·최대 65,536 문자
+- 설정: `model`; 계약: 선택한 호스트 모델 식별자. 생략하면 현재 대화 모델, 독립 ToolRunner에서는 `hookModelName`
+- 설정: `timeout`; 계약: 초 단위, 0 초과 3,600 이하. 기본 30초
+- 설정: `if`; 계약: 기존 단일 도구 권한 규칙. 호출 이름/입력에 대한 조건이며 권한 부여가 아님
+- 설정: `once`; 계약: 프로세스 내 세션·설정 엔트리별 한 번. 모델 실행 시작 후 실패해도 소비됨
+- 설정: `statusMessage`; 계약: 진단에 포함하는 호스트 표시 문자열
 
 지원 이벤트는 [CommandHooks.md](CommandHooks.md)의 16개 이벤트이다. 같은 이벤트에서 매칭된 `prompt + if`가 같으면 마지막 설정의 모델·기한·once·표시 문자열을 사용한다. 서로 다른 조건은 별도로 실행한다. 기본 `maxConcurrentProcesses=4`는 명령·HTTP·프롬프트·에이전트에 공유되는 슬롯이며, 모델 훅만 별도 무제한 풀을 만들지 않는다. 호스트의 `Model` 구현은 기존 Engine 계약처럼 동시 호출과 협력 취소를 지원해야 한다.
 

@@ -32,13 +32,11 @@ The existing pinned llama.cpp commit also supplies `libmtmd`, its `stb_image` im
 
 2026-09-14 에이전트 입력/출력 검증에 [jsoncons 1.9.0](https://github.com/danielaparker/jsoncons/releases/tag/v1.9.0)을 추가했다. 2026-08-07 릴리스와 JSON Schema 2020-12 지원을 공식 소스에서 확인했다. 약 1.7 MB 압축 아카이브의 header-only C++ 의존성이며 실행 프로세스·Python·네트워크 서비스는 추가하지 않는다. CMake는 아카이브 SHA-256 `f1017b36e4e034acd5c0f5f616bacf5d7a161d6d3a43ff9ddb73fd8dca4d3cd9`를 고정한다. Boost Software License 1.0 및 포함된 A5HASH의 MIT 고지를 `third_party/jsoncons`와 설치 패키지 licenses에 보존한다. 외부 공개 헤더에는 jsoncons 타입이 없다.
 
-| 의존성 | 도입 이유·규모 | 라이선스·유지보수 |
-| --- | --- | --- |
-| Qt 6.8.3 Core/Network | 기존 Core에 Network 추가. Local Socket, QProcess, QJsonDocument, Unicode 변환, QCryptographicHash, QSaveFile, QLockFile 재사용 | 기존 Qt 설치 조건. 모듈별 LGPL/GPL/상용 배포 조건 적용 |
-| llama.cpp | GGUF, tokenizer, chat template, ggml 장치 검사, CPU/Metal/CUDA/Vulkan, sampler, KV. 기본 ON이며 명시적 OFF 가능, SDK에 정적 링크 | MIT. API 변경을 관리하기 위해 커밋·아카이브 SHA-256 고정 |
-| MLX / mlx-lm | Apple Silicon, sampler, prompt cache. 별도 Python 환경으로 기본 C++ 의존성 규모 제한 | MIT. 검증 릴리스 mlx 0.32.2 / mlx-lm 0.31.3 |
-| cpp-httplib 0.54.1 | HTTP/1.1 parsing, body 상한, thread pool, chunked streaming, disconnect 검사. 약 767 KiB 단일 헤더를 내부에서 사용 | MIT. 배포 태그와 SHA-256 고정, 원본 고지 설치. TLS·압축 외부 의존성 비활성화 |
-| OS 하드웨어 API | Metal/sysctl, DXGI, sysfs/sysconf. 별도 SDK 라이브러리 배포 없이 OS API를 재사용 | 플랫폼 제공 API. 추가 vendoring 없음 |
+- 의존성: Qt 6.8.3 Core/Network; 도입 이유·규모: 기존 Core에 Network 추가. Local Socket, QProcess, QJsonDocument, Unicode 변환, QCryptographicHash, QSaveFile, QLockFile 재사용; 라이선스·유지보수: 기존 Qt 설치 조건. 모듈별 LGPL/GPL/상용 배포 조건 적용
+- 의존성: llama.cpp; 도입 이유·규모: GGUF, tokenizer, chat template, ggml 장치 검사, CPU/Metal/CUDA/Vulkan, sampler, KV. 기본 ON이며 명시적 OFF 가능, SDK에 정적 링크; 라이선스·유지보수: MIT. API 변경을 관리하기 위해 커밋·아카이브 SHA-256 고정
+- 의존성: MLX / mlx-lm; 도입 이유·규모: Apple Silicon, sampler, prompt cache. 별도 Python 환경으로 기본 C++ 의존성 규모 제한; 라이선스·유지보수: MIT. 검증 릴리스 mlx 0.32.2 / mlx-lm 0.31.3
+- 의존성: cpp-httplib 0.54.1; 도입 이유·규모: HTTP/1.1 parsing, body 상한, thread pool, chunked streaming, disconnect 검사. 약 767 KiB 단일 헤더를 내부에서 사용; 라이선스·유지보수: MIT. 배포 태그와 SHA-256 고정, 원본 고지 설치. TLS·압축 외부 의존성 비활성화
+- 의존성: OS 하드웨어 API; 도입 이유·규모: Metal/sysctl, DXGI, sysfs/sysconf. 별도 SDK 라이브러리 배포 없이 OS API를 재사용; 라이선스·유지보수: 플랫폼 제공 API. 추가 vendoring 없음
 
 가속 모듈 빌드에는 플랫폼에 따라 Apple SDK, NVIDIA CUDA Toolkit, 또는 Vulkan SDK(glslc/SPIRV-Headers)가 필요하다. 설치되어 있는 도구 체인만 탐지하며 자동 다운로드·설치는 하지 않는다. CUDA Toolkit 및 GPU 드라이버의 배포 조건은 각 공급자 조건을 따른다. 모델 장치 선택은 ggml의 고정된 API를 사용하므로 GPU 탐지 라이브러리를 별도로 추가하지 않는다.
 

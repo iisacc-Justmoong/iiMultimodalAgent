@@ -39,13 +39,11 @@
 
 임베딩 호스트는 `EngineOptions::worktrees.enabled=true`로 켠다. 도구는 기본 deferred이며 `worktrees.deferred=false`로 바로 공개할 수 있다. daemon의 에이전트 모드와 모델이 지정된 MCP CLI는 기본으로 활성화한다.
 
-| 경계 | 진입점 |
-|---|---|
-| C++ | `Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus` |
-|HTTP·네이티브 IPC| `agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status` |
-| CLI | `iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]` |
-| MCP | `EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status` |
-| 발견 | `agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees` |
+- 경계: C++; 진입점: `Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus`
+- 경계: HTTP·네이티브 IPC; 진입점: `agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status`
+- 경계: CLI; 진입점: `iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]`
+- 경계: MCP; 진입점: `EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status`
+- 경계: 발견; 진입점: `agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees`
 
 API 인수는 `session_id`와 해당 도구 인수이다. MCP는 연결 소유 대화에만 적용한다. 호스트 직접 호출은 transcript에 메시지를 추가하지 않는다. `agent.sessions.get.working_directory`는 실제 실행 경로이며 인증은 원래 헤더로 검사한다.
 

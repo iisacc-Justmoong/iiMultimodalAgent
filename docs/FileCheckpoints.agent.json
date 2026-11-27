@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/FileCheckpoints.md",
-    "sha256": "b8924984666834b7aa46df9a55f69a7f403646bc28c69f11c363e3955bb8339a",
-    "bytes": 8595,
-    "line_count": 68,
+    "sha256": "cbd5f6157c1926c072b5870e07e52de067f72fe07dcb55ea4276c396db0ca928",
+    "bytes": 8622,
+    "line_count": 66,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -57,7 +57,7 @@
       "kind": "paragraph",
       "start_line": 6,
       "end_line": 6,
-      "raw": "0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.\n"
+      "raw": "0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `Entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.\n"
     },
     {
       "id": "b000006",
@@ -310,55 +310,54 @@
     },
     {
       "id": "b000035",
-      "kind": "table",
       "start_line": 48,
-      "end_line": 52,
-      "raw": "| 메서드 | 파라미터 |\n|---|---|\n| `agent.checkpoints.list` | `session_id` |\n| `agent.checkpoints.create` | `session_id` |\n| `agent.checkpoints.rewind` | `session_id`, `message_id`, 선택 `dry_run` boolean |\n",
-      "columns": [
-        "메서드",
-        "파라미터"
-      ],
-      "rows": [
-        [
-          "`agent.checkpoints.list`",
-          "`session_id`"
-        ],
-        [
-          "`agent.checkpoints.create`",
-          "`session_id`"
-        ],
-        [
-          "`agent.checkpoints.rewind`",
-          "`session_id`, `message_id`, 선택 `dry_run` boolean"
-        ]
+      "end_line": 50,
+      "raw": "- 메서드: `agent.checkpoints.list`; 파라미터: `session_id`\n- 메서드: `agent.checkpoints.create`; 파라미터: `session_id`\n- 메서드: `agent.checkpoints.rewind`; 파라미터: `session_id`, `message_id`, 선택 `dry_run` boolean\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "메서드: `agent.checkpoints.list`; 파라미터: `session_id`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메서드: `agent.checkpoints.create`; 파라미터: `session_id`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메서드: `agent.checkpoints.rewind`; 파라미터: `session_id`, `message_id`, 선택 `dry_run` boolean",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000036",
+      "kind": "blank",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "`agent.info.file_checkpoints_enabled`가 기능 가용성을 표시한다. rewind는 기존 도구 응답 형태인 `text`, `result`, `is_error`를 반환한다. `result`에는 `canRewind`, `message_id`, `dryRun`, `complete`, `filesChanged`, `changes`, `filesRestored`, `fingerprint`가 있으며 실제 적용 결과에 `errors`가 포함된다. 현재 `changes`는 생성·수정·삭제와 바이트 크기를 제공하며 행 삽입/삭제 통계는 제공하지 않는다. checkpoint를 찾을 수 없거나 preview 자체가 실패하면 ToolResult 오류이다.\n"
+    },
+    {
+      "id": "b000038",
       "kind": "blank",
       "start_line": 53,
       "end_line": 53,
       "raw": "\n"
     },
     {
-      "id": "b000037",
-      "kind": "paragraph",
-      "start_line": 54,
-      "end_line": 54,
-      "raw": "`agent.info.file_checkpoints_enabled`가 기능 가용성을 표시한다. rewind는 기존 도구 응답 형태인 `text`, `result`, `is_error`를 반환한다. `result`에는 `canRewind`, `message_id`, `dryRun`, `complete`, `filesChanged`, `changes`, `filesRestored`, `fingerprint`가 있으며 실제 적용 결과에 `errors`가 포함된다. 현재 `changes`는 생성·수정·삭제와 바이트 크기를 제공하며 행 삽입/삭제 통계는 제공하지 않는다. checkpoint를 찾을 수 없거나 preview 자체가 실패하면 ToolResult 오류이다.\n"
-    },
-    {
-      "id": "b000038",
-      "kind": "blank",
-      "start_line": 55,
-      "end_line": 55,
-      "raw": "\n"
-    },
-    {
       "id": "b000039",
       "kind": "fenced_code",
-      "start_line": 56,
-      "end_line": 60,
+      "start_line": 54,
+      "end_line": 58,
       "raw": "```sh\niillm --auth-file FILE agent checkpoints list SESSION\niillm --auth-file FILE agent checkpoints create SESSION\niillm --auth-file FILE agent checkpoints rewind SESSION PARAMS_JSON_FILE\n```\n",
       "language": "sh",
       "code": "iillm --auth-file FILE agent checkpoints list SESSION\niillm --auth-file FILE agent checkpoints create SESSION\niillm --auth-file FILE agent checkpoints rewind SESSION PARAMS_JSON_FILE\n",
@@ -367,29 +366,29 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "MCP는 `experimental[\"iisacc/fileCheckpoints\"]`와 `iiMultimodalAgent.agent.checkpoints.list/create/rewind`를 공개한다. MCP 도구의 인자는 API와 같지만 `session_id`를 받지 않으며 연결 소유자에 고정한다. 동일 네이티브 Write/Edit/NotebookEdit 핸들러가 원본을 기록한다. 임의 세션 ID나 백업 경로를 wire 입력으로 받지 않는다.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "heading",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "## 남은 참조 대응\n",
       "level": 2,
       "title": "남은 참조 대응"
@@ -397,29 +396,29 @@
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
+      "start_line": 63,
+      "end_line": 63,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 64,
+      "end_line": 64,
       "raw": "대화 자체 rewind/메시지 선택 UI, 변경 행 수·IDE 알림, 부모·팀과 자식의 공동 체크포인트, Bash의 제한된 simulated-sed 경로 연결은 아직 구현되지 않았다. 일반 Bash/외부 프로그램의 미추적 파일 수정은 포착하지 않는다. 이미 추적된 파일의 다음 사용자 경계 상태만 포착한다. 외부에서 만든 수정도 복원 대상 원본과 다르면 덮어쓸 수 있으므로 preview의 변경 파일을 확인해야 한다.\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
+      "start_line": 65,
+      "end_line": 65,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "0.47부터 artifact와 파일 체크포인트를 새 세션으로 독립 복사한다. 전체/메시지 경계 분기와 실패 계약은 [SessionFork.md](SessionFork.md)를 따른다. files와 sessions의 대응 상태는 partial이다. SDK 검증은 제품 앱 재설치나 모든 플랫폼의 실기기 동작을 의미하지 않는다.\n"
     }
   ],
@@ -462,7 +461,7 @@
       "level": 2,
       "title": "남은 참조 대응",
       "anchor": "남은-참조-대응",
-      "start_line": 64
+      "start_line": 62
     }
   ],
   "indexes": {
@@ -470,7 +469,7 @@
       {
         "block_id": "b000005",
         "line": 6,
-        "text": "0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.",
+        "text": "0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `Entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -504,21 +503,21 @@
       },
       {
         "block_id": "b000037",
-        "line": 54,
+        "line": 52,
         "text": "`agent.info.file_checkpoints_enabled`가 기능 가용성을 표시한다. rewind는 기존 도구 응답 형태인 `text`, `result`, `is_error`를 반환한다. `result`에는 `canRewind`, `message_id`, `dryRun`, `complete`, `filesChanged`, `changes`, `filesRestored`, `fingerprint`가 있으며 실제 적용 결과에 `errors`가 포함된다. 현재 `changes`는 생성·수정·삭제와 바이트 크기를 제공하며 행 삽입/삭제 통계는 제공하지 않는다. checkpoint를 찾을 수 없거나 preview 자체가 실패하면 ToolResult 오류이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000045",
-        "line": 66,
+        "line": 64,
         "text": "대화 자체 rewind/메시지 선택 UI, 변경 행 수·IDE 알림, 부모·팀과 자식의 공동 체크포인트, Bash의 제한된 simulated-sed 경로 연결은 아직 구현되지 않았다. 일반 Bash/외부 프로그램의 미추적 파일 수정은 포착하지 않는다. 이미 추적된 파일의 다음 사용자 경계 상태만 포착한다. 외부에서 만든 수정도 복원 대상 원본과 다르면 덮어쓸 수 있으므로 preview의 변경 파일을 확인해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 68,
+        "line": 66,
         "text": "0.47부터 artifact와 파일 체크포인트를 새 세션으로 독립 복사한다. 전체/메시지 경계 분기와 실패 계약은 [SessionFork.md](SessionFork.md)를 따른다. files와 sessions의 대응 상태는 partial이다. SDK 검증은 제품 앱 재설치나 모든 플랫폼의 실기기 동작을 의미하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -551,32 +550,10 @@
         "label": "SessionFork.md",
         "target": "SessionFork.md",
         "kind": "relative",
-        "line": 68
+        "line": 66
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000035",
-        "columns": [
-          "메서드",
-          "파라미터"
-        ],
-        "rows": [
-          [
-            "`agent.checkpoints.list`",
-            "`session_id`"
-          ],
-          [
-            "`agent.checkpoints.create`",
-            "`session_id`"
-          ],
-          [
-            "`agent.checkpoints.rewind`",
-            "`session_id`, `message_id`, 선택 `dry_run` boolean"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

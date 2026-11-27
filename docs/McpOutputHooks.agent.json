@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/McpOutputHooks.md",
-    "sha256": "723f6acfd78ccd431efa9daac364471f18455b6b0824c47150db1fec50a7fd0a",
-    "bytes": 6206,
-    "line_count": 64,
+    "sha256": "128fdace5db4c5b9b77152cf9d0ae5f209550bae443a68ee1221347d13c81d87",
+    "bytes": 6309,
+    "line_count": 62,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -279,63 +279,64 @@
     },
     {
       "id": "b000033",
-      "kind": "table",
       "start_line": 54,
-      "end_line": 60,
-      "raw": "| 참조 위치 | 확인한 동작 |\n|---|---|\n| `source/src/types/hooks.ts`, PostToolUse 스키마 | 선택 `updatedMCPToolOutput` 필드 |\n| `source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성 | truthy 값만 전달 |\n| `source/src/services/tools/toolHooks.ts`, runPostToolUseHooks | MCP 도구에만 결과 변경 전달 |\n| `source/src/services/tools/toolExecution.ts`, PostToolUse 처리 | 변경된 MCP 관측으로 tool_result 구성 |\n| `source/src/utils/mcpValidation.ts`, MCPToolResult | 문자열 또는 공급자 콘텐츠 블록 배열 |\n",
-      "columns": [
-        "참조 위치",
-        "확인한 동작"
-      ],
-      "rows": [
-        [
-          "`source/src/types/hooks.ts`, PostToolUse 스키마",
-          "선택 `updatedMCPToolOutput` 필드"
-        ],
-        [
-          "`source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성",
-          "truthy 값만 전달"
-        ],
-        [
-          "`source/src/services/tools/toolHooks.ts`, runPostToolUseHooks",
-          "MCP 도구에만 결과 변경 전달"
-        ],
-        [
-          "`source/src/services/tools/toolExecution.ts`, PostToolUse 처리",
-          "변경된 MCP 관측으로 tool_result 구성"
-        ],
-        [
-          "`source/src/utils/mcpValidation.ts`, MCPToolResult",
-          "문자열 또는 공급자 콘텐츠 블록 배열"
-        ]
+      "end_line": 58,
+      "raw": "- 참조 위치: `source/src/types/hooks.ts`, PostToolUse 스키마; 확인한 동작: 선택 `updatedMCPToolOutput` 필드\n- 참조 위치: `source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성; 확인한 동작: truthy 값만 전달\n- 참조 위치: `source/src/services/tools/toolHooks.ts`, runPostToolUseHooks; 확인한 동작: MCP 도구에만 결과 변경 전달\n- 참조 위치: `source/src/services/tools/toolExecution.ts`, PostToolUse 처리; 확인한 동작: 변경된 MCP 관측으로 tool_result 구성\n- 참조 위치: `source/src/utils/mcpValidation.ts`, MCPToolResult; 확인한 동작: 문자열 또는 공급자 콘텐츠 블록 배열\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "참조 위치: `source/src/types/hooks.ts`, PostToolUse 스키마; 확인한 동작: 선택 `updatedMCPToolOutput` 필드",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "참조 위치: `source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성; 확인한 동작: truthy 값만 전달",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "참조 위치: `source/src/services/tools/toolHooks.ts`, runPostToolUseHooks; 확인한 동작: MCP 도구에만 결과 변경 전달",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "참조 위치: `source/src/services/tools/toolExecution.ts`, PostToolUse 처리; 확인한 동작: 변경된 MCP 관측으로 tool_result 구성",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "참조 위치: `source/src/utils/mcpValidation.ts`, MCPToolResult; 확인한 동작: 문자열 또는 공급자 콘텐츠 블록 배열",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000034",
+      "kind": "blank",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "참조 스키마의 `unknown`을 그대로 모든 JSON 허용으로 옮기지는 않았다. iiLocalLLM은 문자열과 MCP 프로토콜 콘텐츠 배열을 검증하며, Anthropic 전용 이미지/source·tool_use 블록이나 임의 객체는 허용하지 않는다. 구조화 관측을 바꾸려면 JSON을 text 블록에 직렬화한다. 원격 `_meta` 유지와 C++ 호스트 콘텐츠 계약을 구분한다.\n"
+    },
+    {
+      "id": "b000036",
       "kind": "blank",
       "start_line": 61,
       "end_line": 61,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000037",
       "kind": "paragraph",
       "start_line": 62,
       "end_line": 62,
-      "raw": "참조 스키마의 `unknown`을 그대로 모든 JSON 허용으로 옮기지는 않았다. iiLocalLLM은 문자열과 MCP 프로토콜 콘텐츠 배열을 검증하며, Anthropic 전용 이미지/source·tool_use 블록이나 임의 객체는 허용하지 않는다. 구조화 관측을 바꾸려면 JSON을 text 블록에 직렬화한다. 원격 `_meta` 유지와 C++ 호스트 콘텐츠 계약을 구분한다.\n"
-    },
-    {
-      "id": "b000036",
-      "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
-      "raw": "\n"
-    },
-    {
-      "id": "b000037",
-      "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 64,
       "raw": "회귀 테스트는 `tests/mcp_output_hooks_tests.cpp`에 둔다. 실제 모델·설치본·전체 테스트의 실행 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. 이 기능의 검증은 전체 하네스, Society/Dreamscapes의 실제 앱 UI, 다른 운영체제의 완료를 뜻하지 않는다.\n"
     }
   ],
@@ -391,14 +392,14 @@
       },
       {
         "block_id": "b000035",
-        "line": 62,
+        "line": 60,
         "text": "참조 스키마의 `unknown`을 그대로 모든 JSON 허용으로 옮기지는 않았다. iiLocalLLM은 문자열과 MCP 프로토콜 콘텐츠 배열을 검증하며, Anthropic 전용 이미지/source·tool_use 블록이나 임의 객체는 허용하지 않는다. 구조화 관측을 바꾸려면 JSON을 text 블록에 직렬화한다. 원격 `_meta` 유지와 C++ 호스트 콘텐츠 계약을 구분한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
-        "line": 64,
+        "line": 62,
         "text": "회귀 테스트는 `tests/mcp_output_hooks_tests.cpp`에 둔다. 실제 모델·설치본·전체 테스트의 실행 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. 이 기능의 검증은 전체 하네스, Society/Dreamscapes의 실제 앱 UI, 다른 운영체제의 완료를 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -425,40 +426,10 @@
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 64
+        "line": 62
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000033",
-        "columns": [
-          "참조 위치",
-          "확인한 동작"
-        ],
-        "rows": [
-          [
-            "`source/src/types/hooks.ts`, PostToolUse 스키마",
-            "선택 `updatedMCPToolOutput` 필드"
-          ],
-          [
-            "`source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성",
-            "truthy 값만 전달"
-          ],
-          [
-            "`source/src/services/tools/toolHooks.ts`, runPostToolUseHooks",
-            "MCP 도구에만 결과 변경 전달"
-          ],
-          [
-            "`source/src/services/tools/toolExecution.ts`, PostToolUse 처리",
-            "변경된 MCP 관측으로 tool_result 구성"
-          ],
-          [
-            "`source/src/utils/mcpValidation.ts`, MCPToolResult",
-            "문자열 또는 공급자 콘텐츠 블록 배열"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

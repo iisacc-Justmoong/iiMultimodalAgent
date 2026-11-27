@@ -11,11 +11,9 @@
 
 데몬과 모델을 설정한 MCP CLI는 기본으로 켠다. `--agent-no-user-questions`·`--no-user-questions`로 끄며 `--agent-question-preview html`·`--question-preview html`로 미리보기 형식을 선택한다. 기본 형식은 markdown이다. 실제 답은 기존 C++ PermissionResponse 콜백, PermissionRequest 훅 또는 `--agent-permission-requests`·`--permission-requests` 채널에서 받는다. 응답 처리기가 없으면 도구는 거부되고 답을 만들지 않는다. 검증 에이전트에는 질문 도구를 제공하지 않으며 하위 Engine은 이 자동 등록 옵션을 상속하지 않는다.
 
-| 경로 | 요청/인식 | 응답 |
-|---|---|---|
-| C++ | `Engine::runQuestionTool` 또는 모델의 `AskUserQuestion` | `PermissionResponse.updatedArguments` |
-| API·IPC | `agent.questions.ask`, `agent.info.user_questions_enabled` | `agent.permissions.pending/respond` |
-|MCP stdio·HTTP| `AskUserQuestion`, `capabilities.experimental["iisacc/userQuestions"]` | `iisacc/permissions/pending`, `iisacc/permissions/respond` |
+- 경로: C++; 요청/인식: `Engine::runQuestionTool` 또는 모델의 `AskUserQuestion`; 응답: `PermissionResponse.updatedArguments`
+- 경로: API·IPC; 요청/인식: `agent.questions.ask`, `agent.info.user_questions_enabled`; 응답: `agent.permissions.pending/respond`
+- 경로: MCP stdio·HTTP; 요청/인식: `AskUserQuestion`, `capabilities.experimental["iisacc/userQuestions"]`; 응답: `iisacc/permissions/pending`, `iisacc/permissions/respond`
 
 API 호출은 질문 객체에 `session_id`를 추가한다. MCP 호출에서는 소유자를 연결의 실제 Engine 세션으로 결정한다. 질문은 일반 실행 용량을 사용하며 답변·취소에는 기존 예약 제어 경로를 사용한다. MCP 표준 elicitation과 이 확장 채널은 별도 계약이다.
 
@@ -53,13 +51,11 @@ API 호출은 질문 객체에 `session_id`를 추가한다. MCP 호출에서는
 
 결과 객체는 questions·answers·선택적 annotations이다. metadata는 출력에서 제외한다. 텍스트 결과에도 동일한 내용을 JSON으로 포함하고 미응답을 구분한다. 큰 텍스트는 기존 ToolRunner 결과 보관·축약 계약을 따른다.
 
-| 제한 | 값 |
-|---|---|
-| 전체 입력 | compact JSON UTF-8 262,144바이트 |
-| 질문·선택지 설명 | 각 8,192문자 |
-|헤더/레이블/메타데이터.source| 128 / 512 / 512문자 |
-| 미리보기·답·메모 | 각각 32,768문자 |
-| 요청 수·대기 시간·페이지·응답 크기 | 기존 PermissionRequests 호스트 설정 |
+- 제한: 전체 입력; 값: compact JSON UTF-8 262,144바이트
+- 제한: 질문·선택지 설명; 값: 각 8,192문자
+- 제한: 헤더/레이블/메타데이터.source; 값: 128 / 512 / 512문자
+- 제한: 미리보기·답·메모; 값: 각각 32,768문자
+- 제한: 요청 수·대기 시간·페이지·응답 크기; 값: 기존 PermissionRequests 호스트 설정
 
 header 12문자는 표시 권고이며 강제 제한은 128이다. 빈 질문·header·label, NUL을 거부한다. HTML 모드는 태그가 있는 조각인지 검사하고 html/body/doctype/script/style 태그를 거부한다. 이는 참조의 의도 검사이며 **HTML 정화기가 아니다**. 이벤트 속성·URL 등은 별도 정화가 필요하고 앱은 원문을 그대로 innerHTML에 넣어서는 안 된다. Markdown도 호스트 렌더러의 안전한 처리가 필요하다. 이 SDK는 HTML·Markdown을 실행하거나 렌더링하지 않는다.
 

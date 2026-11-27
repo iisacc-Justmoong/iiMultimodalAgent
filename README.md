@@ -22,15 +22,13 @@ MCP client/server, authenticated API, and iiDecision admission/model routing.
 Host-configured GraphQL endpoints are available to the agent, direct API clients,
 the CLI and MCP through the same permission-controlled tool. See [agent API](docs/AgentAPI.md).
 
-| Module | Responsibility |
-| --- | --- |
-| iiMultimodalAgent | Agent lifecycle, tool/model orchestration, media delivery, decision integration |
-| iiLocalLLM 0.56.1 | Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models |
-| iiDecision 0.0.5 | Independent decision library; the agent owns host economics and admission/routing policy |
-| iiLocalDiffusion 0.6 | In-process native image generation |
-| iiAudioGen 0.3 | Host-selected audio generation backend and float32 PCM |
-| iiVoiceOver 0.2 | In-process Piper/ONNX speech synthesis |
-| iiFileProvider / Native 0.8.2 | Exclusive file publication, metadata and preview pipeline |
+- Module: iiMultimodalAgent; Responsibility: Agent lifecycle, tool/model orchestration, media delivery, decision integration
+- Module: iiLocalLLM 0.56.1; Responsibility: Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models
+- Module: iiDecision 0.0.5; Responsibility: Independent decision library; the agent owns host economics and admission/routing policy
+- Module: iiLocalDiffusion 0.6; Responsibility: In-process native image generation
+- Module: iiAudioGen 0.3; Responsibility: Host-selected audio generation backend and float32 PCM
+- Module: iiVoiceOver 0.2; Responsibility: In-process Piper/ONNX speech synthesis
+- Module: iiFileProvider / Native 0.8.2; Responsibility: Exclusive file publication, metadata and preview pipeline
 
 Dependency direction is `iiMultimodalAgent -> inference/generation/decision modules`.
 Neither iiLocalLLM nor iiDecision depends on the agent. Models and destinations

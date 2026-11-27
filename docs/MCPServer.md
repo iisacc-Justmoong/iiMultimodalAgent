@@ -47,10 +47,8 @@ build/iimagent-mcp --workspace /absolute/project \
 
 `--sessions` 기본값은 작업 폴더의 `.iilocal-llm/sessions`, `--artifacts`는 `.iilocal-llm/artifacts`다. `--request-timeout`은 밀리초 단위이며 기본 60초다. `--temperature`, `--context`, `--max-tokens`는 호스트 시작 설정이다. MCP 요청의 파라미터는 아래 도구 계약에 한정한다.
 
-| 도구 | 입력 | 동작 |
-|---|---|---|
-|iiMultimodalAgent.agent.run| prompt, 선택 new_session·max_turns·context_paths | 해당 MCP 연결의 로컬 대화에서 에이전트 실행. 상태·텍스트·턴·사용량·실행/세션 ID를 structuredContent로 반환 |
-|iiMultimodalAgent.agent.session| 선택 include_messages | 해당 연결의 대화 ID·모델·메시지 수, 선택 transcript 반환. 다른 세션 ID를 입력받지 않음 |
+- 도구: iiMultimodalAgent.agent.run; 입력: prompt, 선택 new_session·max_turns·context_paths; 동작: 해당 MCP 연결의 로컬 대화에서 에이전트 실행. 상태·텍스트·턴·사용량·실행/세션 ID를 structuredContent로 반환
+- 도구: iiMultimodalAgent.agent.session; 입력: 선택 include_messages; 동작: 해당 연결의 대화 ID·모델·메시지 수, 선택 transcript 반환. 다른 세션 ID를 입력받지 않음
 
 에이전트 이벤트는 요청의 progressToken이 있을 때 증가하는 progress와 `_meta["iisacc/agentEvent"]`로 전달한다. 클라이언트 취소는 MCP 요청 → Engine RunHandle → 실제 추론·도구로 전파한다. 완료·실패 후 도구 결과는 기존 JSONL 복구 계약을 따른다. 연결 종료 시 연결과 대화 사이의 메모리 매핑을 제거하고 영속 transcript는 보존한다. 다른 연결의 기존 대화를 자동으로 재개하지 않는다. 0.47은 연결 소유 대화의 분기와 새 대화 전환을 제공한다. 과거 대화의 선택·재개는 아직 남아 있다. [SessionFork.md](SessionFork.md)를 따른다.
 
@@ -87,14 +85,12 @@ resources/subscribe 핸들러는 호스트가 해당 URI의 구독을 허용하�
 
 협상 버전은 2025-11-25·2025-06-18·2025-03-26이다. 2025-03-26에서 요구하는 JSON-RPC 배열 수신과 응답 결합을 stdio·HTTP 전송에 적용한다. 큰 결과를 한도 오류로 바꿀 때에도 해당 오류를 원래 배열 안에 유지한다. 이후 버전에서는 배열 프레임을 거부한다. 구형 서버 응답의 structuredContent·resource_link는 텍스트로 전달하고 outputSchema 광고를 생략한다. 최신 2026-07-28 규격은 아직 지원 목록에 없다.
 
-| 한도 | 기본값 |
-|---|---:|
-| 실행 중 요청 / 대기 요청 | 8 / 32 |
-| 역방향 요청 | 8 |
-| 프레임 / 출력 대기열 / 목록 스냅샷 전체 용량 | 8 MiB / 16 MiB / 16 MiB |
-| 목록 페이지 / 전체 항목 / 활성 커서 | 64 / 10,000 / 8 |
-| 알림·구독 / 한 배열의 항목 | 128 / 128 |
-| 연결 내 고유 요청 ID | 100,000 |
+- 한도: 실행 중 요청 / 대기 요청; 기본값: 8 / 32
+- 한도: 역방향 요청; 기본값: 8
+- 한도: 프레임 / 출력 대기열 / 목록 스냅샷 전체 용량; 기본값: 8 MiB / 16 MiB / 16 MiB
+- 한도: 목록 페이지 / 전체 항목 / 활성 커서; 기본값: 64 / 10,000 / 8
+- 한도: 알림·구독 / 한 배열의 항목; 기본값: 128 / 128
+- 한도: 연결 내 고유 요청 ID; 기본값: 100,000
 
 요청 ID를 재사용하면 연결을 종료한다. 입력·출력·대기열 상한 및 비정상 전송을 무시하고 계속 실행하지 않는다. 클라이언트 취소는 응답을 생략하고, 서버 시간 초과는 오류를 반환한다. 취소된 핸들러가 종료할 때까지 실행 슬롯을 점유하므로 호스트 핸들러는 취소 토큰에 협력해야 한다. 종료는 모든 수락된 핸들러를 취소하고 합류한 다음 onClosed를 호출한다. 이미 완료한 파일 변경을 취소가 되돌리는 것은 아니다.
 
@@ -104,7 +100,7 @@ stdio는 응답이 없는 유휴 상태에도 출력 파이프의 연결 종료�
 
 기본 CTest mcp_server는 독립 연결, 초기화, 용량, 취소·역방향 요청, 목록·구독·구형 배열, 스키마·정책, 실행 순서·파일 읽기 상태·대화 격리를 검사한다. 공식 SDK 1.26.0을 설정하면 mcp_server_official이 실제 실행 파일의 파일 읽기·허용/거부·입력 검증·경로 제한과 Bash 및 자식 프로세스 취소를 확인한다. Qwen fixture를 설정하면 mcp_server_inference가 외부 MCP 클라이언트 → C++ 서버 → 실제 로컬 모델 → Read → 최종 답변·transcript·진행 알림을 검증한다. 관측 결과와 설치 소비자 증거는 Verification.md에 별도로 기록한다.
 
-분석 참조는 Exhen/claude-code-2.1.88의 c8cd253554319f32ff64ff7000636199f720c9bc에서 entrypoints/mcp.ts의 도구 공개·stdio 경로다. 독립 C++ 구현의 기준은 공식 [수명 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), [stdio 전송](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), [도구 규격](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), [2025-03 배열 규칙](https://modelcontextprotocol.io/specification/2025-03-26/basic), [2025-06 변경 기록](https://modelcontextprotocol.io/specification/2025-06-18/changelog)이다.
+분석 참조는 Exhen/claude-code-2.1.88의 c8cd253554319f32ff64ff7000636199f720c9bc에서 Entrypoints/mcp.ts의 도구 공개·stdio 경로다. 독립 C++ 구현의 기준은 공식 [수명 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), [stdio 전송](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), [도구 규격](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), [2025-03 배열 규칙](https://modelcontextprotocol.io/specification/2025-03-26/basic), [2025-06 변경 기록](https://modelcontextprotocol.io/specification/2025-06-18/changelog)이다.
 
 프로젝트 지침은 0.5.0부터 내부 Engine에서 매 모델 호출 전에 조합한다. `context_paths`는 최대 128개 파일 경로이며 해당 연결의 세션에만 유지한다. 경로별 규칙을 첫 호출 전에 적용하려면 이 값을 지정한다. `instructions_loaded` 이벤트는 기존 agent progress metadata로 전달한다. 상세 계약은 [ProjectContext.md](ProjectContext.md)에 있다.
 

@@ -10,7 +10,7 @@
   },
   "source": {
     "path": "docs/PermissionRequest.md",
-    "sha256": "c46e8df17436117f2b1e0358c2e672f6f49e6bbfc2415871563c21580bf874f7",
+    "sha256": "03903f2db423aed8d3959a7fa319e84ed872e1d23e45931dd0c87073b882ba8a",
     "bytes": 9903,
     "line_count": 78,
     "encoding": "utf-8",
@@ -403,7 +403,7 @@
       "kind": "paragraph",
       "start_line": 76,
       "end_line": 76,
-      "raw": "참조는 미러 커밋 c8cd253554319f32ff64ff7000636199f720c9bc의 entrypoints/sdk/coreSchemas.ts:425/875, utils/hooks.ts:4157, hooks/toolPermission/PermissionContext.ts:217, cli/structuredIO.ts:787, utils/permissions/permissions.ts:398이다. 구조와 호출 순서를 관찰하여 C++로 작성했으며 참조 TypeScript를 이식하지 않았다. SDK는 입력 수정 후 호스트 Deny를 다시 검사하고 명령들이 끝날 때까지 기다린다는 자체 경계를 둔다.\n"
+      "raw": "참조는 미러 커밋 c8cd253554319f32ff64ff7000636199f720c9bc의 Entrypoints/sdk/coreSchemas.ts:425/875, utils/hooks.ts:4157, hooks/toolPermission/PermissionContext.ts:217, cli/structuredIO.ts:787, utils/permissions/permissions.ts:398이다. 구조와 호출 순서를 관찰하여 C++로 작성했으며 참조 TypeScript를 이식하지 않았다. SDK는 입력 수정 후 호스트 Deny를 다시 검사하고 명령들이 끝날 때까지 기다린다는 자체 경계를 둔다.\n"
     },
     {
       "id": "b000048",

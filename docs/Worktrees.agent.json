@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Worktrees.md",
-    "sha256": "98de9d3cf418b981cbb0d074f04d557a7ffd5fa5c75cfaf52de8c3c0ea4be068",
-    "bytes": 9560,
-    "line_count": 64,
+    "sha256": "402de466710c6a9dd39bf9443b664f1da15651e13ac4a74ef0772fade906232f",
+    "bytes": 9609,
+    "line_count": 62,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -317,77 +317,78 @@
     },
     {
       "id": "b000039",
-      "kind": "table",
       "start_line": 42,
-      "end_line": 48,
-      "raw": "| 경계 | 진입점 |\n|---|---|\n| C++ | `Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus` |\n|HTTP·네이티브 IPC| `agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status` |\n| CLI | `iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]` |\n| MCP | `EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status` |\n| 발견 | `agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees` |\n",
-      "columns": [
-        "경계",
-        "진입점"
-      ],
-      "rows": [
-        [
-          "C++",
-          "`Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus`"
-        ],
-        [
-          "HTTP·네이티브 IPC",
-          "`agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status`"
-        ],
-        [
-          "CLI",
-          "`iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]`"
-        ],
-        [
-          "MCP",
-          "`EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status`"
-        ],
-        [
-          "발견",
-          "`agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees`"
-        ]
+      "end_line": 46,
+      "raw": "- 경계: C++; 진입점: `Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus`\n- 경계: HTTP·네이티브 IPC; 진입점: `agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status`\n- 경계: CLI; 진입점: `iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]`\n- 경계: MCP; 진입점: `EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status`\n- 경계: 발견; 진입점: `agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees`\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "경계: C++; 진입점: `Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "경계: HTTP·네이티브 IPC; 진입점: `agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "경계: CLI; 진입점: `iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "경계: MCP; 진입점: `EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "경계: 발견; 진입점: `agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees`",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000040",
+      "kind": "blank",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "API 인수는 `session_id`와 해당 도구 인수이다. MCP는 연결 소유 대화에만 적용한다. 호스트 직접 호출은 transcript에 메시지를 추가하지 않는다. `agent.sessions.get.working_directory`는 실제 실행 경로이며 인증은 원래 헤더로 검사한다.\n"
+    },
+    {
+      "id": "b000042",
       "kind": "blank",
       "start_line": 49,
       "end_line": 49,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 50,
       "end_line": 50,
-      "raw": "API 인수는 `session_id`와 해당 도구 인수이다. MCP는 연결 소유 대화에만 적용한다. 호스트 직접 호출은 transcript에 메시지를 추가하지 않는다. `agent.sessions.get.working_directory`는 실제 실행 경로이며 인증은 원래 헤더로 검사한다.\n"
+      "raw": "daemon은 `--agent-no-worktrees`, `--agent-worktree-config FILE`, MCP는 `--no-worktrees`, `--worktree-config FILE`을 제공한다. 설정 파일은 기존 private-file 읽기 계약을 따른다. 허용 필드는 아래와 같으며 모두 선택적이다.\n"
     },
     {
-      "id": "b000042",
+      "id": "b000044",
       "kind": "blank",
       "start_line": 51,
       "end_line": 51,
       "raw": "\n"
     },
     {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 52,
-      "raw": "daemon은 `--agent-no-worktrees`, `--agent-worktree-config FILE`, MCP는 `--no-worktrees`, `--worktree-config FILE`을 제공한다. 설정 파일은 기존 private-file 읽기 계약을 따른다. 허용 필드는 아래와 같으며 모두 선택적이다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "fenced_code",
-      "start_line": 54,
-      "end_line": 56,
+      "start_line": 52,
+      "end_line": 54,
       "raw": "```json\n{\"directory\":\"/absolute/worktrees\",\"base_ref\":\"HEAD\",\"fetch_missing_base\":false,\"sparse_paths\":[\"src\",\"tests\"],\"command_timeout_ms\":30000}\n```\n",
       "language": "json",
       "code": "{\"directory\":\"/absolute/worktrees\",\"base_ref\":\"HEAD\",\"fetch_missing_base\":false,\"sparse_paths\":[\"src\",\"tests\"],\"command_timeout_ms\":30000}\n",
@@ -396,15 +397,15 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 55,
+      "end_line": 55,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "heading",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 56,
+      "end_line": 56,
       "raw": "## 참조와 의존성\n",
       "level": 2,
       "title": "참조와 의존성"
@@ -412,43 +413,43 @@
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 57,
+      "end_line": 57,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 60,
-      "end_line": 60,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "고정 참조 `c8cd253554319f32ff64ff7000636199f720c9bc`의 두 도구와 `utils/worktree.ts`를 대조했다. 참조 설명의 HEAD 기반 문구와 실제 캐시된 원격 기본 브랜치 우선 동작은 다르다. 실제 기준 커밋을 증거로 사용한다. 기존 브랜치 초기화, 실패를 숨기는 cleanup, 승인 뒤 재검사 부족을 그대로 옮기지 않았다.\n"
     },
     {
       "id": "b000050",
+      "kind": "blank",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "기존 Qt Core와 설치된 Git 명령을 사용한다. 새 라이브러리나 Python/TypeScript 런타임을 추가하지 않는다. Git은 유지보수되는 [GPLv2 외부 실행 도구](https://github.com/git/git/blob/master/COPYING)이며 SDK에 소스를 포함하거나 링크하지 않는다. 명령은 C++ 실행기의 program/argv 경로로 실행하고 취소·기한·출력 한도와 자식 프로세스 정리를 적용한다. 동작 근거는 [git-worktree](https://git-scm.com/docs/git-worktree), [NUL 구분 git-status](https://git-scm.com/docs/git-status), [git-update-ref](https://git-scm.com/docs/git-update-ref)이다.\n"
+    },
+    {
+      "id": "b000052",
       "kind": "blank",
       "start_line": 61,
       "end_line": 61,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000053",
       "kind": "paragraph",
       "start_line": 62,
       "end_line": 62,
-      "raw": "기존 Qt Core와 설치된 Git 명령을 사용한다. 새 라이브러리나 Python/TypeScript 런타임을 추가하지 않는다. Git은 유지보수되는 [GPLv2 외부 실행 도구](https://github.com/git/git/blob/master/COPYING)이며 SDK에 소스를 포함하거나 링크하지 않는다. 명령은 C++ 실행기의 program/argv 경로로 실행하고 취소·기한·출력 한도와 자식 프로세스 정리를 적용한다. 동작 근거는 [git-worktree](https://git-scm.com/docs/git-worktree), [NUL 구분 git-status](https://git-scm.com/docs/git-status), [git-update-ref](https://git-scm.com/docs/git-update-ref)이다.\n"
-    },
-    {
-      "id": "b000052",
-      "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
-      "raw": "\n"
-    },
-    {
-      "id": "b000053",
-      "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 64,
       "raw": "검증 범위는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. startup/tmux/PR 생성, ignored 파일 복사와 symlink 설정, 전체 WorktreeCreate/Remove 설정 훅, stale worktree 자동 정리, 원격·Windows·모바일 및 실제 앱 UI는 남아 있다. 이 구현으로 전체 Git 요구나 전체 하네스가 완료된 것은 아니다.\n"
     }
   ],
@@ -499,7 +500,7 @@
       "level": 2,
       "title": "참조와 의존성",
       "anchor": "참조와-의존성",
-      "start_line": 58
+      "start_line": 56
     }
   ],
   "indexes": {
@@ -562,14 +563,14 @@
       },
       {
         "block_id": "b000041",
-        "line": 50,
+        "line": 48,
         "text": "API 인수는 `session_id`와 해당 도구 인수이다. MCP는 연결 소유 대화에만 적용한다. 호스트 직접 호출은 transcript에 메시지를 추가하지 않는다. `agent.sessions.get.working_directory`는 실제 실행 경로이며 인증은 원래 헤더로 검사한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 62,
+        "line": 60,
         "text": "기존 Qt Core와 설치된 Git 명령을 사용한다. 새 라이브러리나 Python/TypeScript 런타임을 추가하지 않는다. Git은 유지보수되는 [GPLv2 외부 실행 도구](https://github.com/git/git/blob/master/COPYING)이며 SDK에 소스를 포함하거나 링크하지 않는다. 명령은 C++ 실행기의 program/argv 경로로 실행하고 취소·기한·출력 한도와 자식 프로세스 정리를 적용한다. 동작 근거는 [git-worktree](https://git-scm.com/docs/git-worktree), [NUL 구분 git-status](https://git-scm.com/docs/git-status), [git-update-ref](https://git-scm.com/docs/git-update-ref)이다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -596,68 +597,38 @@
         "label": "GPLv2 외부 실행 도구",
         "target": "https://github.com/git/git/blob/master/COPYING",
         "kind": "external",
-        "line": 62
+        "line": 60
       },
       {
         "block_id": "b000051",
         "label": "git-worktree",
         "target": "https://git-scm.com/docs/git-worktree",
         "kind": "external",
-        "line": 62
+        "line": 60
       },
       {
         "block_id": "b000051",
         "label": "NUL 구분 git-status",
         "target": "https://git-scm.com/docs/git-status",
         "kind": "external",
-        "line": 62
+        "line": 60
       },
       {
         "block_id": "b000051",
         "label": "git-update-ref",
         "target": "https://git-scm.com/docs/git-update-ref",
         "kind": "external",
-        "line": 62
+        "line": 60
       },
       {
         "block_id": "b000053",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 64
+        "line": 62
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000039",
-        "columns": [
-          "경계",
-          "진입점"
-        ],
-        "rows": [
-          [
-            "C++",
-            "`Worktrees`, `Engine::worktreeTool`, `runWorktreeTool`, `worktreeStatus`"
-          ],
-          [
-            "HTTP·네이티브 IPC",
-            "`agent.worktrees.enter`, `agent.worktrees.exit`, `agent.worktrees.status`"
-          ],
-          [
-            "CLI",
-            "`iillm --auth-file FILE agent worktrees enter/exit/status SESSION [PARAMS_JSON_FILE]`"
-          ],
-          [
-            "MCP",
-            "`EnterWorktree`, `ExitWorktree`, `iiMultimodalAgent.agent.worktrees.status`"
-          ],
-          [
-            "발견",
-            "`agent.info.worktrees_enabled`, MCP `experimental.iisacc/worktrees`"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

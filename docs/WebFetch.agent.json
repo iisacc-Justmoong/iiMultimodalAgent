@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/WebFetch.md",
-    "sha256": "70927449c820364315019012bd606bf1b83d47040dbdaefe9431a7d506452b7e",
-    "bytes": 10153,
-    "line_count": 68,
+    "sha256": "88019ec52c73dea6d19c3ee74b01a2ef40b9e839b80f0be9d3fc0e2efe1b1653",
+    "bytes": 10232,
+    "line_count": 66,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -348,71 +348,74 @@
     },
     {
       "id": "b000045",
-      "kind": "table",
       "start_line": 50,
-      "end_line": 58,
-      "raw": "| 항목 | 기본값 |\n|---|---|\n| URL / 추출 요청 | 2,000 / 16,000 UTF-16 코드 단위 |\n| 네트워크 / 추출 기한 | 각각 60초 |\n| 응답 / Markdown | 10 MiB / 100,000 UTF-16 코드 단위 |\n| HTML 토큰 / 순회 노드 / 깊이 | 각각 200,000 / 200,000 / 256 |\n| 추출 최대 토큰 / 응답 byte | 2,048 / 400,000 |\n| 리디렉션 / 인스턴스 동시 호출 | 10 / 2 |\n| 캐시 TTL / byte / 항목 수 | 15분 / 50 MiB / 128 |\n",
-      "columns": [
-        "항목",
-        "기본값"
-      ],
-      "rows": [
-        [
-          "URL / 추출 요청",
-          "2,000 / 16,000 UTF-16 코드 단위"
-        ],
-        [
-          "네트워크 / 추출 기한",
-          "각각 60초"
-        ],
-        [
-          "응답 / Markdown",
-          "10 MiB / 100,000 UTF-16 코드 단위"
-        ],
-        [
-          "HTML 토큰 / 순회 노드 / 깊이",
-          "각각 200,000 / 200,000 / 256"
-        ],
-        [
-          "추출 최대 토큰 / 응답 byte",
-          "2,048 / 400,000"
-        ],
-        [
-          "리디렉션 / 인스턴스 동시 호출",
-          "10 / 2"
-        ],
-        [
-          "캐시 TTL / byte / 항목 수",
-          "15분 / 50 MiB / 128"
-        ]
+      "end_line": 56,
+      "raw": "- 항목: URL / 추출 요청; 기본값: 2,000 / 16,000 UTF-16 코드 단위\n- 항목: 네트워크 / 추출 기한; 기본값: 각각 60초\n- 항목: 응답 / Markdown; 기본값: 10 MiB / 100,000 UTF-16 코드 단위\n- 항목: HTML 토큰 / 순회 노드 / 깊이; 기본값: 각각 200,000 / 200,000 / 256\n- 항목: 추출 최대 토큰 / 응답 byte; 기본값: 2,048 / 400,000\n- 항목: 리디렉션 / 인스턴스 동시 호출; 기본값: 10 / 2\n- 항목: 캐시 TTL / byte / 항목 수; 기본값: 15분 / 50 MiB / 128\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "항목: URL / 추출 요청; 기본값: 2,000 / 16,000 UTF-16 코드 단위",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 네트워크 / 추출 기한; 기본값: 각각 60초",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 응답 / Markdown; 기본값: 10 MiB / 100,000 UTF-16 코드 단위",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: HTML 토큰 / 순회 노드 / 깊이; 기본값: 각각 200,000 / 200,000 / 256",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 추출 최대 토큰 / 응답 byte; 기본값: 2,048 / 400,000",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 리디렉션 / 인스턴스 동시 호출; 기본값: 10 / 2",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 캐시 TTL / byte / 항목 수; 기본값: 15분 / 50 MiB / 128",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000046",
+      "kind": "blank",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 58,
+      "end_line": 58,
+      "raw": "문자 잘림은 surrogate pair를 나누지 않는다. 응답 크기는 디코딩된 네트워크 body에도 적용하며 압축 안전 검사도 유지한다. 병렬 호출이 상한에 닿으면 대기열을 추가하지 않고 ResourceLimit을 반환한다. 네트워크 조회, HTML chunk/토큰 처리, 모델 스트림과 종료는 취소를 확인한다. 모델 어댑터는 취소에 협조해야 하며, 이미 저장된 artifact는 취소로 삭제하지 않는다. 브라우저 렌더링·쿠키 로그인·기업 프록시·원격 도메인 평판 서비스·일반 MIME/멀티모달 분석은 이 기능의 완료 증거에 포함하지 않는다.\n"
+    },
+    {
+      "id": "b000048",
       "kind": "blank",
       "start_line": 59,
       "end_line": 59,
       "raw": "\n"
     },
     {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "문자 잘림은 surrogate pair를 나누지 않는다. 응답 크기는 디코딩된 네트워크 body에도 적용하며 압축 안전 검사도 유지한다. 병렬 호출이 상한에 닿으면 대기열을 추가하지 않고 ResourceLimit을 반환한다. 네트워크 조회, HTML chunk/토큰 처리, 모델 스트림과 종료는 취소를 확인한다. 모델 어댑터는 취소에 협조해야 하며, 이미 저장된 artifact는 취소로 삭제하지 않는다. 브라우저 렌더링·쿠키 로그인·기업 프록시·원격 도메인 평판 서비스·일반 MIME/멀티모달 분석은 이 기능의 완료 증거에 포함하지 않는다.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
-      "raw": "\n"
-    },
-    {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "## 참조와 의존성\n",
       "level": 2,
       "title": "참조와 의존성"
@@ -420,43 +423,43 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "참조 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/tools/WebFetchTool/{WebFetchTool.ts,utils.ts,prompt.ts}`를 대조했다. url/prompt, 도메인 규칙, 지연 공개, HTML 변환, 15분/50MiB 캐시, HTTP 업그레이드와 별도 모델 추출에 대응한다. 전용 Anthropic 도메인 조회와 Haiku는 각각 로컬 주소 정책과 `Model` 인터페이스로 교체했다. 참조의 www 자동 허용보다 origin을 엄격히 구분하며, 같은 호스트의 반복 요청에 개별 기한 대신 묶음 기한을 적용한다. 참조처럼 바이너리를 문자로 잘못 해석하는 경로는 제공하지 않는다. 공급자별 사전 승인 문서 원문 반환과 완전한 터미널 UI는 남아 있다.\n"
     },
     {
       "id": "b000052",
+      "kind": "blank",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "paragraph",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "외부 라이브러리 검토: Qt Core/Network는 기존 의존성을 유지한다. HTML 정규식 구현이나 GUI QTextDocument 대신 [Lexbor 3.0.0](https://github.com/lexbor/lexbor/releases/tag/v3.0.0)의 유지보수 중인 HTML5 파서를 사용한다. 원본 5,777,325바이트 archive SHA-256은 `eafaa79ef9871f0bbb1978eda8677d184f7ecdcaa203d7cd25b3f86e32c014c2`이다. core/dom/ns/tag/html/encoding과 플랫폼 메모리/파일 모듈만 비공개 object로 빌드한다. 추가 실행 라이브러리나 파서 공개 ABI는 없다. Apache-2.0의 LICENSE와 NOTICE를 설치한다. 선언·변환만 Qt 타입을 공개하므로 파서 교체는 C++ 소비자 인터페이스와 분리된다.\n"
+    },
+    {
+      "id": "b000054",
       "kind": "blank",
       "start_line": 65,
       "end_line": 65,
       "raw": "\n"
     },
     {
-      "id": "b000053",
+      "id": "b000055",
       "kind": "paragraph",
       "start_line": 66,
       "end_line": 66,
-      "raw": "외부 라이브러리 검토: Qt Core/Network는 기존 의존성을 유지한다. HTML 정규식 구현이나 GUI QTextDocument 대신 [Lexbor 3.0.0](https://github.com/lexbor/lexbor/releases/tag/v3.0.0)의 유지보수 중인 HTML5 파서를 사용한다. 원본 5,777,325바이트 archive SHA-256은 `eafaa79ef9871f0bbb1978eda8677d184f7ecdcaa203d7cd25b3f86e32c014c2`이다. core/dom/ns/tag/html/encoding과 플랫폼 메모리/파일 모듈만 비공개 object로 빌드한다. 추가 실행 라이브러리나 파서 공개 ABI는 없다. Apache-2.0의 LICENSE와 NOTICE를 설치한다. 선언·변환만 Qt 타입을 공개하므로 파서 교체는 C++ 소비자 인터페이스와 분리된다.\n"
-    },
-    {
-      "id": "b000054",
-      "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "\n"
-    },
-    {
-      "id": "b000055",
-      "kind": "paragraph",
-      "start_line": 68,
-      "end_line": 68,
       "raw": "검증은 `tests/web_fetch_tests.cpp`, `web_fetch_tls.py`, 실제 전송 및 모델 fixture와 설치 소비자로 수행하며 최종 수치는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. 전체 하네스·WebSearch·모든 앱과 플랫폼의 완료 선언은 아니다.\n"
     }
   ],
@@ -507,7 +510,7 @@
       "level": 2,
       "title": "참조와 의존성",
       "anchor": "참조와-의존성",
-      "start_line": 62
+      "start_line": 60
     }
   ],
   "indexes": {
@@ -577,14 +580,14 @@
       },
       {
         "block_id": "b000047",
-        "line": 60,
+        "line": 58,
         "text": "문자 잘림은 surrogate pair를 나누지 않는다. 응답 크기는 디코딩된 네트워크 body에도 적용하며 압축 안전 검사도 유지한다. 병렬 호출이 상한에 닿으면 대기열을 추가하지 않고 ResourceLimit을 반환한다. 네트워크 조회, HTML chunk/토큰 처리, 모델 스트림과 종료는 취소를 확인한다. 모델 어댑터는 취소에 협조해야 하며, 이미 저장된 artifact는 취소로 삭제하지 않는다. 브라우저 렌더링·쿠키 로그인·기업 프록시·원격 도메인 평판 서비스·일반 MIME/멀티모달 분석은 이 기능의 완료 증거에 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 64,
+        "line": 62,
         "text": "참조 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/tools/WebFetchTool/{WebFetchTool.ts,utils.ts,prompt.ts}`를 대조했다. url/prompt, 도메인 규칙, 지연 공개, HTML 변환, 15분/50MiB 캐시, HTTP 업그레이드와 별도 모델 추출에 대응한다. 전용 Anthropic 도메인 조회와 Haiku는 각각 로컬 주소 정책과 `Model` 인터페이스로 교체했다. 참조의 www 자동 허용보다 origin을 엄격히 구분하며, 같은 호스트의 반복 요청에 개별 기한 대신 묶음 기한을 적용한다. 참조처럼 바이너리를 문자로 잘못 해석하는 경로는 제공하지 않는다. 공급자별 사전 승인 문서 원문 반환과 완전한 터미널 UI는 남아 있다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -622,55 +625,17 @@
         "label": "Lexbor 3.0.0",
         "target": "https://github.com/lexbor/lexbor/releases/tag/v3.0.0",
         "kind": "external",
-        "line": 66
+        "line": 64
       },
       {
         "block_id": "b000055",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 68
+        "line": 66
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000045",
-        "columns": [
-          "항목",
-          "기본값"
-        ],
-        "rows": [
-          [
-            "URL / 추출 요청",
-            "2,000 / 16,000 UTF-16 코드 단위"
-          ],
-          [
-            "네트워크 / 추출 기한",
-            "각각 60초"
-          ],
-          [
-            "응답 / Markdown",
-            "10 MiB / 100,000 UTF-16 코드 단위"
-          ],
-          [
-            "HTML 토큰 / 순회 노드 / 깊이",
-            "각각 200,000 / 200,000 / 256"
-          ],
-          [
-            "추출 최대 토큰 / 응답 byte",
-            "2,048 / 400,000"
-          ],
-          [
-            "리디렉션 / 인스턴스 동시 호출",
-            "10 / 2"
-          ],
-          [
-            "캐시 TTL / byte / 항목 수",
-            "15분 / 50 MiB / 128"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

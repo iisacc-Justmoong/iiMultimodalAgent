@@ -3,7 +3,7 @@
 
 # 파일 체크포인트와 복원
 
-0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.
+0.46은 C++ `FileCheckpoints`와 Engine의 사용자 메시지 경계를 연결한다. 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`, `source/src/utils/fileHistory.ts`, `cli/print.ts`의 `rewind_files`, `Entrypoints/sdk/controlSchemas.ts`이다. 해당 구현의 동작을 분석하고 iiLocalLLM의 Qt·세션·권한 계약으로 구현했다. 소스 복사나 TypeScript 실행 의존성을 추가하지 않는다.
 
 ## 기록 계약
 
@@ -45,11 +45,9 @@ auto result = engine.rewindFiles(sessionId, point["message_id"].toString());
 
 인증 HTTP `/v1/rpc`와 native IPC는 동일한 메서드를 제공한다.
 
-| 메서드 | 파라미터 |
-|---|---|
-| `agent.checkpoints.list` | `session_id` |
-| `agent.checkpoints.create` | `session_id` |
-| `agent.checkpoints.rewind` | `session_id`, `message_id`, 선택 `dry_run` boolean |
+- 메서드: `agent.checkpoints.list`; 파라미터: `session_id`
+- 메서드: `agent.checkpoints.create`; 파라미터: `session_id`
+- 메서드: `agent.checkpoints.rewind`; 파라미터: `session_id`, `message_id`, 선택 `dry_run` boolean
 
 `agent.info.file_checkpoints_enabled`가 기능 가용성을 표시한다. rewind는 기존 도구 응답 형태인 `text`, `result`, `is_error`를 반환한다. `result`에는 `canRewind`, `message_id`, `dryRun`, `complete`, `filesChanged`, `changes`, `filesRestored`, `fingerprint`가 있으며 실제 적용 결과에 `errors`가 포함된다. 현재 `changes`는 생성·수정·삭제와 바이트 크기를 제공하며 행 삽입/삭제 통계는 제공하지 않는다. checkpoint를 찾을 수 없거나 preview 자체가 실패하면 ToolResult 오류이다.
 

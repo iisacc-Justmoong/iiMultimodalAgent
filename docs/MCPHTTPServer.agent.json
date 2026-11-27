@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/MCPHTTPServer.md",
-    "sha256": "1914dbfab9109ae9a64357fdc1f140f4e9f172fd0b0be9a04613b8316be1f0aa",
-    "bytes": 10908,
-    "line_count": 80,
+    "sha256": "a2cc7e00bf06509e2e5f6cb0e89b90aa4450a8aed9fc87835bdfec7b3965d135",
+    "bytes": 11051,
+    "line_count": 78,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -348,89 +348,93 @@
     },
     {
       "id": "b000045",
-      "kind": "table",
       "start_line": 59,
-      "end_line": 68,
-      "raw": "| 전송 한도 | 기본값 |\n|---|---:|\n| 전체 세션 / 일반 활성 SSE | 32 / 64 |\n| 세션별 일반 보존 스트림 | 64 |\n| 제어 활성 SSE / 세션별 제어 보존 스트림 | 4 / 4 |\n| 대기 TCP 연결 | 64 |\n| POST 본문 / 세션별 재개 데이터 | 8 MiB / 16 MiB |\n| 세션별 이벤트 / 호스트 수신 알림 | 1,024 / 128 |\n| 완료 스트림 보존 / 유휴 세션 | 60초 / 10분 |\n| HTTP 읽기·쓰기 제한 / heartbeat / retry | 5초 / 15초 / 1초 |\n",
-      "columns": [
-        "전송 한도",
-        "기본값"
-      ],
-      "rows": [
-        [
-          "전체 세션 / 일반 활성 SSE",
-          "32 / 64"
-        ],
-        [
-          "세션별 일반 보존 스트림",
-          "64"
-        ],
-        [
-          "제어 활성 SSE / 세션별 제어 보존 스트림",
-          "4 / 4"
-        ],
-        [
-          "대기 TCP 연결",
-          "64"
-        ],
-        [
-          "POST 본문 / 세션별 재개 데이터",
-          "8 MiB / 16 MiB"
-        ],
-        [
-          "세션별 이벤트 / 호스트 수신 알림",
-          "1,024 / 128"
-        ],
-        [
-          "완료 스트림 보존 / 유휴 세션",
-          "60초 / 10분"
-        ],
-        [
-          "HTTP 읽기·쓰기 제한 / heartbeat / retry",
-          "5초 / 15초 / 1초"
-        ]
+      "end_line": 66,
+      "raw": "- 전송 한도: 전체 세션 / 일반 활성 SSE; 기본값: 32 / 64\n- 전송 한도: 세션별 일반 보존 스트림; 기본값: 64\n- 전송 한도: 제어 활성 SSE / 세션별 제어 보존 스트림; 기본값: 4 / 4\n- 전송 한도: 대기 TCP 연결; 기본값: 64\n- 전송 한도: POST 본문 / 세션별 재개 데이터; 기본값: 8 MiB / 16 MiB\n- 전송 한도: 세션별 이벤트 / 호스트 수신 알림; 기본값: 1,024 / 128\n- 전송 한도: 완료 스트림 보존 / 유휴 세션; 기본값: 60초 / 10분\n- 전송 한도: HTTP 읽기·쓰기 제한 / heartbeat / retry; 기본값: 5초 / 15초 / 1초\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "전송 한도: 전체 세션 / 일반 활성 SSE; 기본값: 32 / 64",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: 세션별 일반 보존 스트림; 기본값: 64",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: 제어 활성 SSE / 세션별 제어 보존 스트림; 기본값: 4 / 4",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: 대기 TCP 연결; 기본값: 64",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: POST 본문 / 세션별 재개 데이터; 기본값: 8 MiB / 16 MiB",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: 세션별 이벤트 / 호스트 수신 알림; 기본값: 1,024 / 128",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: 완료 스트림 보존 / 유휴 세션; 기본값: 60초 / 10분",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송 한도: HTTP 읽기·쓰기 제한 / heartbeat / retry; 기본값: 5초 / 15초 / 1초",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000046",
+      "kind": "blank",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "SSE 외에 네 개의 HTTP worker 여유를 두어 취소·역방향 응답·DELETE를 처리한다. 세션·스트림 한도는 429다. 오래된 완료 스트림은 보존 기한 또는 용량 압박에서 제거한다. 이벤트 데이터는 세션 전체에서 오래된 순으로 제거하며, reader가 뒤처지면 누락 데이터를 건너뛰지 않고 연결을 종료한다. 유휴 만료는 reader와 미완료 요청이 모두 없는 세션에 적용한다. 취소가 끝나지 않은 호스트 작업은 종료 합류와 세션 용량 회수를 지연시킨다. 새 정리 스레드를 만들 수 없는 자원 오류에서는 닫힌 세션을 계속 용량에 산입하고 서버 close에서 합류한다.\n"
+    },
+    {
+      "id": "b000048",
       "kind": "blank",
       "start_line": 69,
       "end_line": 69,
       "raw": "\n"
     },
     {
-      "id": "b000047",
+      "id": "b000049",
       "kind": "paragraph",
       "start_line": 70,
       "end_line": 70,
-      "raw": "SSE 외에 네 개의 HTTP worker 여유를 두어 취소·역방향 응답·DELETE를 처리한다. 세션·스트림 한도는 429다. 오래된 완료 스트림은 보존 기한 또는 용량 압박에서 제거한다. 이벤트 데이터는 세션 전체에서 오래된 순으로 제거하며, reader가 뒤처지면 누락 데이터를 건너뛰지 않고 연결을 종료한다. 유휴 만료는 reader와 미완료 요청이 모두 없는 세션에 적용한다. 취소가 끝나지 않은 호스트 작업은 종료 합류와 세션 용량 회수를 지연시킨다. 새 정리 스레드를 만들 수 없는 자원 오류에서는 닫힌 세션을 계속 용량에 산입하고 서버 close에서 합류한다.\n"
+      "raw": "TLS listener·원격 proxy 배치·OAuth·legacy SSE·2026 규격·tasks·자동 앱 발견은 이 구현의 지원 범위에 포함되지 않는다. 실제 Society/Dreamscapes 제품 등록·배포도 별도 작업이다. 표준 기준은 [MCP 2025-11-25 전송 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)이며, 검증 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다.\n"
     },
     {
-      "id": "b000048",
+      "id": "b000050",
       "kind": "blank",
       "start_line": 71,
       "end_line": 71,
       "raw": "\n"
     },
     {
-      "id": "b000049",
-      "kind": "paragraph",
-      "start_line": 72,
-      "end_line": 72,
-      "raw": "TLS listener·원격 proxy 배치·OAuth·legacy SSE·2026 규격·tasks·자동 앱 발견은 이 구현의 지원 범위에 포함되지 않는다. 실제 Society/Dreamscapes 제품 등록·배포도 별도 작업이다. 표준 기준은 [MCP 2025-11-25 전송 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)이며, 검증 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다.\n"
-    },
-    {
-      "id": "b000050",
-      "kind": "blank",
-      "start_line": 73,
-      "end_line": 73,
-      "raw": "\n"
-    },
-    {
       "id": "b000051",
       "kind": "heading",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 72,
+      "end_line": 72,
       "raw": "## 0.9.0 MCP 연결 관리와 도구 검색\n",
       "level": 2,
       "title": "0.9.0 MCP 연결 관리와 도구 검색"
@@ -438,29 +442,29 @@
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 75,
-      "end_line": 75,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "호스트가 지정한 MCP 설정 파일의 연결·복구, 대화별 `ToolSearch`, 인증된 `agent.mcp.status` 및 CLI 옵션을 추가했다. 설정과 실행 권한, 수명 및 미지원 범위는 [ToolDiscovery.md](ToolDiscovery.md)를 참조한다.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "heading",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "## 0.28 제어 스트림 용량\n",
       "level": 2,
       "title": "0.28 제어 스트림 용량"
@@ -468,15 +472,15 @@
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 77,
+      "end_line": 77,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 78,
+      "end_line": 78,
       "raw": "maxStreams/maxStreamsPerSession은 일반 활성·보관 스트림 한도이다. maxControlStreams(기본 4)는 별도 전역 활성·연결별 보관 제어 스트림 한도이며 등록된 controlHandlers와 ping에 적용한다. 일반 용량 포화 중에도 제어 응답을 처리한다. 재접속은 원래 분류를 유지하고 일반 요청이 섞인 2025-03-26 배치는 일반 용량을 사용한다. CLI 설정·검증 및 연결 큐 등 남은 자원 제한은 [ControlCapacity.md](../../iiLocalLLM/docs/ControlCapacity.md)를 따른다.\n"
     }
   ],
@@ -527,7 +531,7 @@
       "level": 2,
       "title": "0.9.0 MCP 연결 관리와 도구 검색",
       "anchor": "090-mcp-연결-관리와-도구-검색",
-      "start_line": 74
+      "start_line": 72
     },
     {
       "block_id": "b000055",
@@ -535,7 +539,7 @@
       "level": 2,
       "title": "0.28 제어 스트림 용량",
       "anchor": "028-제어-스트림-용량",
-      "start_line": 78
+      "start_line": 76
     }
   ],
   "indexes": {
@@ -652,73 +656,31 @@
         "label": "MCP 2025-11-25 전송 규격",
         "target": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
         "kind": "external",
-        "line": 72
+        "line": 70
       },
       {
         "block_id": "b000049",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 72
+        "line": 70
       },
       {
         "block_id": "b000053",
         "label": "ToolDiscovery.md",
         "target": "ToolDiscovery.md",
         "kind": "relative",
-        "line": 76
+        "line": 74
       },
       {
         "block_id": "b000057",
         "label": "ControlCapacity.md",
         "target": "../../iiLocalLLM/docs/ControlCapacity.md",
         "kind": "relative",
-        "line": 80
+        "line": 78
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000045",
-        "columns": [
-          "전송 한도",
-          "기본값"
-        ],
-        "rows": [
-          [
-            "전체 세션 / 일반 활성 SSE",
-            "32 / 64"
-          ],
-          [
-            "세션별 일반 보존 스트림",
-            "64"
-          ],
-          [
-            "제어 활성 SSE / 세션별 제어 보존 스트림",
-            "4 / 4"
-          ],
-          [
-            "대기 TCP 연결",
-            "64"
-          ],
-          [
-            "POST 본문 / 세션별 재개 데이터",
-            "8 MiB / 16 MiB"
-          ],
-          [
-            "세션별 이벤트 / 호스트 수신 알림",
-            "1,024 / 128"
-          ],
-          [
-            "완료 스트림 보존 / 유휴 세션",
-            "60초 / 10분"
-          ],
-          [
-            "HTTP 읽기·쓰기 제한 / heartbeat / retry",
-            "5초 / 15초 / 1초"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

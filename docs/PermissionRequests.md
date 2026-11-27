@@ -20,23 +20,19 @@ iimagent-mcp ... --permission-requests /private/requests.json
 {"timeout_ms":120000,"max_pending":64,"max_history":512,"max_request_bytes":1048576,"max_pending_bytes":8388608}
 ```
 
-| 설정 | 기본값 | 범위 |
-|---|---:|---:|
-| timeout_ms | 120000 | 1–3600000 |
-| max_pending | 64 | 1–1024 |
-| max_history | 512 | 1–65536 |
-| max_request_bytes | 1048576 | 1024–4194304 |
-| max_pending_bytes | 8388608 | max_request_bytes 이상, 67108864 이하 |
+- 설정: timeout_ms; 기본값: 120000; 범위: 1–3600000
+- 설정: max_pending; 기본값: 64; 범위: 1–1024
+- 설정: max_history; 기본값: 512; 범위: 1–65536
+- 설정: max_request_bytes; 기본값: 1048576; 범위: 1024–4194304
+- 설정: max_pending_bytes; 기본값: 8388608; 범위: max_request_bytes 이상, 67108864 이하
 
 활성화한 CLI의 기본 모드는 default이며 명시한 호스트 모드·설정 모드가 우선한다. 비활성 CLI는 기존 dontAsk 기본값을 유지한다. 활성화 자체가 정책 deny를 해제하지 않는다. 외부 API/MCP/클라이언트 기한은 승인 대기와 모델 실행에 충분하게 설정해야 한다. 짧은 외부 기한이 먼저 오면 취소된다. API는 단일 프롬프트가 maxResultBytes−256 안에 들어야 시작된다. MCP 브리지는 최대 5 MiB 페이지를 기본 8 MiB 프레임에 담는다. 프레임을 줄인 임베디드 호스트는 요청 크기·페이지 건수도 함께 제한해야 한다.
 
 ## 앱 인터페이스
 
-| 전송 | 대기 조회 | 응답 |
-|---|---|---|
-| 인증 HTTP /v1/rpc, native IPC |에이전트.허가.보류|에이전트.허가.응답|
-| MCP JSON-RPC |iisacc/권한/보류 중|iisacc/권한/응답|
-|iillm --auth-file TOKEN|에이전트 권한 보류 중 [FILE]|에이전트 권한 응답 FILE|
+- 전송: 인증 HTTP /v1/rpc, native IPC; 대기 조회: 에이전트.허가.보류; 응답: 에이전트.허가.응답
+- 전송: MCP JSON-RPC; 대기 조회: iisacc/권한/보류 중; 응답: iisacc/권한/응답
+- 전송: iillm --auth-file TOKEN; 대기 조회: 에이전트 권한 보류 중 [FILE]; 응답: 에이전트 권한 응답 FILE
 
 목록 인자는 `{"after":0,"limit":32}`이며 생략 가능하다. after는 0–2^53−1 정수, limit는 1–128이다. 결과 requests는 현재 대기 중인 항목이다. 다음 페이지가 있으면 next_cursor를 준다. 페이지 순회 후 새 조회는 after=0부터 시작한다. cursor는 영속 이벤트 구독 위치가 아니다. pending_count는 전체 대기 수이고 closed는 채널 종료 여부이다.
 

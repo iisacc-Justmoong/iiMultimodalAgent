@@ -28,17 +28,15 @@ iimagent-plugins --store /private/host/plugins uninstall my-plugin
 
 ## Manifest와 실행기 연결
 
-| 입력 | 처리 |
-|---|---|
-| `skills/**/SKILL.md` | 기존 Skill 파서·권한 검사·인라인/fork 실행 사용 |
-| `commands/**/*.md` | 같은 Skill 실행기로 로드하는 기존 형식의 명령 |
-| `agents/**/*.md` | 기존 프로필·Subagents·Teams에 전달 |
-| `hooks/hooks.json` | 기존 `CommandHooks`의 command/HTTP/prompt/agent 훅 |
-| `.mcp.json` | 기존 `McpConnections`의 stdio·Streamable HTTP |
-| `.lsp.json` | 기존 `Lsp`의 stdio 서버 |
-| manifest의 추가 경로·배열 | 표준 디렉터리와 함께 등록, 같은 파일 중복 제외 |
-|인라인 후크/MCP/LSP| 파일 설정과 같은 실행기에 전달 |
-| `dependencies` | 활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단 |
+- 입력: `skills/**/SKILL.md`; 처리: 기존 Skill 파서·권한 검사·인라인/fork 실행 사용
+- 입력: `commands/**/*.md`; 처리: 같은 Skill 실행기로 로드하는 기존 형식의 명령
+- 입력: `agents/**/*.md`; 처리: 기존 프로필·Subagents·Teams에 전달
+- 입력: `hooks/hooks.json`; 처리: 기존 `CommandHooks`의 command/HTTP/prompt/agent 훅
+- 입력: `.mcp.json`; 처리: 기존 `McpConnections`의 stdio·Streamable HTTP
+- 입력: `.lsp.json`; 처리: 기존 `Lsp`의 stdio 서버
+- 입력: manifest의 추가 경로·배열; 처리: 표준 디렉터리와 함께 등록, 같은 파일 중복 제외
+- 입력: 인라인 후크/MCP/LSP; 처리: 파일 설정과 같은 실행기에 전달
+- 입력: `dependencies`; 처리: 활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단
 
 명령·스킬·에이전트 이름은 `plugin:nested:name` 형태이다. 에이전트는 frontmatter `name`을 우선하고 없으면 파일 이름을 사용한다. 플러그인 내부의 skill `agent`와 agent `skills` 참조는 같은 플러그인의 발견된 이름에 연결한다. 호스트/프로젝트의 기존 우선순위와 하위 에이전트의 도구·모델·권한 제한은 유지한다.
 

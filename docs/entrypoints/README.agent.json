@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "1af745458cf2d41bef5ab493d43818580fdff1bdf333d38c339256481db50cb1",
-    "bytes": 8299,
-    "line_count": 142,
+    "sha256": "3fa7a8d2041944887d1b07958568bb638e1ba6dcc98909c56ef29f141a22dd41",
+    "bytes": 8404,
+    "line_count": 140,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -82,113 +82,116 @@
     },
     {
       "id": "b000009",
-      "kind": "table",
       "start_line": 25,
-      "end_line": 33,
-      "raw": "| Module | Responsibility |\n| --- | --- |\n| iiMultimodalAgent | Agent lifecycle, tool/model orchestration, media delivery, decision integration |\n| iiLocalLLM 0.56.1 | Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models |\n| iiDecision 0.0.5 | Independent decision library; the agent owns host economics and admission/routing policy |\n| iiLocalDiffusion 0.6 | In-process native image generation |\n| iiAudioGen 0.3 | Host-selected audio generation backend and float32 PCM |\n| iiVoiceOver 0.2 | In-process Piper/ONNX speech synthesis |\n| iiFileProvider / Native 0.8.2 | Exclusive file publication, metadata and preview pipeline |\n",
-      "columns": [
-        "Module",
-        "Responsibility"
-      ],
-      "rows": [
-        [
-          "iiMultimodalAgent",
-          "Agent lifecycle, tool/model orchestration, media delivery, decision integration"
-        ],
-        [
-          "iiLocalLLM 0.56.1",
-          "Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models"
-        ],
-        [
-          "iiDecision 0.0.5",
-          "Independent decision library; the agent owns host economics and admission/routing policy"
-        ],
-        [
-          "iiLocalDiffusion 0.6",
-          "In-process native image generation"
-        ],
-        [
-          "iiAudioGen 0.3",
-          "Host-selected audio generation backend and float32 PCM"
-        ],
-        [
-          "iiVoiceOver 0.2",
-          "In-process Piper/ONNX speech synthesis"
-        ],
-        [
-          "iiFileProvider / Native 0.8.2",
-          "Exclusive file publication, metadata and preview pipeline"
-        ]
+      "end_line": 31,
+      "raw": "- Module: iiMultimodalAgent; Responsibility: Agent lifecycle, tool/model orchestration, media delivery, decision integration\n- Module: iiLocalLLM 0.56.1; Responsibility: Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models\n- Module: iiDecision 0.0.5; Responsibility: Independent decision library; the agent owns host economics and admission/routing policy\n- Module: iiLocalDiffusion 0.6; Responsibility: In-process native image generation\n- Module: iiAudioGen 0.3; Responsibility: Host-selected audio generation backend and float32 PCM\n- Module: iiVoiceOver 0.2; Responsibility: In-process Piper/ONNX speech synthesis\n- Module: iiFileProvider / Native 0.8.2; Responsibility: Exclusive file publication, metadata and preview pipeline\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Module: iiMultimodalAgent; Responsibility: Agent lifecycle, tool/model orchestration, media delivery, decision integration",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiLocalLLM 0.56.1; Responsibility: Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiDecision 0.0.5; Responsibility: Independent decision library; the agent owns host economics and admission/routing policy",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiLocalDiffusion 0.6; Responsibility: In-process native image generation",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiAudioGen 0.3; Responsibility: Host-selected audio generation backend and float32 PCM",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiVoiceOver 0.2; Responsibility: In-process Piper/ONNX speech synthesis",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Module: iiFileProvider / Native 0.8.2; Responsibility: Exclusive file publication, metadata and preview pipeline",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "paragraph",
-      "start_line": 35,
-      "end_line": 38,
+      "start_line": 33,
+      "end_line": 36,
       "raw": "Dependency direction is `iiMultimodalAgent -> inference/generation/decision modules`.\nNeither iiLocalLLM nor iiDecision depends on the agent. Models and destinations\nare host configuration, never arbitrary model tool arguments. No model download\nor runtime installation occurs implicitly.\n"
     },
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 39,
-      "end_line": 39,
+      "start_line": 37,
+      "end_line": 37,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 40,
-      "end_line": 48,
+      "start_line": 38,
+      "end_line": 46,
       "raw": "The native image adapter is an internal shared library beside the agent library.\nIt loads on the first actual native image call, after ordinary tool admission;\nstarting a text agent does not load the image/tensor backend. It uses the same\nC++23 tool API and adds no interpreter. Install the complete package, including\n`iiMultimodalAgentImages`, rather than copying the main library alone. Hosts that\ncall iiLocalDiffusion functions directly additionally link that SDK's target.\nThe installed `iiMultimodalAgent::NativeImages` imported target exposes the\nadapter's runtime file to native bundle deployers. Applications link the main\n`iiMultimodalAgent::iiMultimodalAgent` target; the adapter remains loaded on demand.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 49,
-      "end_line": 49,
+      "start_line": 47,
+      "end_line": 47,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 50,
-      "end_line": 53,
+      "start_line": 48,
+      "end_line": 51,
       "raw": "The inherited harness uses Qt 6.8.3 Core/Network; this extraction is not a Qt-free\nrewrite. The adapters add no QtGui dependency. iiAudioGen's existing Diffusers\nbackend runs a Python worker; binding it does not make it native in-process\ninference. Hosts can inject an `iiAudioGen::Backend` without changing the agent.\n"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 58,
+      "start_line": 53,
+      "end_line": 56,
       "raw": "The native LVUI agent-question view and its iiSDKCore-backed C++ presentation\nmodel are described in [Native question view](docs/NativeQuestionView.md).\nThe previous Qt Quick view remains isolated as legacy for existing Qt hosts;\ninstalling the new view does not by itself migrate those applications.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 57,
+      "end_line": 57,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "heading",
-      "start_line": 60,
-      "end_line": 60,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "## Build, install and link\n",
       "level": 2,
       "title": "Build, install and link"
@@ -196,29 +199,29 @@
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 63,
+      "start_line": 60,
+      "end_line": 61,
       "raw": "Build/install the dependencies first, including iiLocalLLM 0.56.1. Preserve their\noptional accelerators and pass the same dependency prefixes to installed consumers.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "fenced_code",
-      "start_line": 65,
-      "end_line": 72,
+      "start_line": 63,
+      "end_line": 70,
       "raw": "```sh\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"<installed SDK and Qt prefixes>\" \\\n  -DCMAKE_INSTALL_PREFIX=\"$HOME/.local/SDK/iiMultimodalAgent\"\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\ncmake --install build\n```\n",
       "language": "sh",
       "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"<installed SDK and Qt prefixes>\" \\\n  -DCMAKE_INSTALL_PREFIX=\"$HOME/.local/SDK/iiMultimodalAgent\"\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\ncmake --install build\n",
@@ -227,29 +230,29 @@
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 74,
-      "end_line": 80,
+      "start_line": 72,
+      "end_line": 78,
       "raw": "`./install.sh` also verifies an installed consumer. SDK-wide installation discovers\nthe package and its six SDK dependencies automatically. Optional real-model\nqualification uses `IIMULTIMODALAGENT_TEST_*` paths. Set\n`IIMULTIMODALAGENT_TEST_BUNDLED_VOICE=ON` for native Hello World synthesis through\nthe new `Speak` tool; an absent fixture is not counted as successful inference.\nThe installed consumer also links iiLocalLLM's host memory/offload options, so an\nolder inference binary cannot silently satisfy the agent installation check.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "fenced_code",
-      "start_line": 82,
-      "end_line": 85,
+      "start_line": 80,
+      "end_line": 83,
       "raw": "```cmake\nfind_package(iiMultimodalAgent 0.1 CONFIG REQUIRED)\ntarget_link_libraries(MyApp PRIVATE iiMultimodalAgent::iiMultimodalAgent)\n```\n",
       "language": "cmake",
       "code": "find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED)\ntarget_link_libraries(MyApp PRIVATE iiMultimodalAgent::iiMultimodalAgent)\n",
@@ -258,15 +261,15 @@
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "fenced_code",
-      "start_line": 87,
-      "end_line": 103,
+      "start_line": 85,
+      "end_line": 101,
       "raw": "```cpp\n#include <iiMultimodalAgent.h>\nnamespace agent = iiMultimodalAgent::agent;\n\nagent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent/sessions\";\noptions.multimodal.outputDirectory = \"/existing/generated/files\";\noptions.multimodal.image = iiLocalDiffusion::NativeGenerationRequest{};\noptions.multimodal.image->modelPath = \"/models/image-model.iildmodel\";\noptions.multimodal.image->width = options.multimodal.image->height = options.multimodal.image->steps = 0; // Use backend defaults.\noptions.multimodal.imageModels[\"moss\"] = \"/models/moss-image\"; // Optional host-approved ID.\noptions.multimodal.audio = hostLoadedAudioGenerator;\noptions.multimodal.speech = hostSpeechSynthesizer;\noptions.decision.valueUnit = \"USD\"; // Same unit as the trusted host estimates.\n// Set trusted decision profiles/inputs and the host permission policy.\nagent::Engine engine(hostModel, hostToolRegistry, hostPermissionPolicy, options);\n```\n",
       "language": "cpp",
       "code": "#include <iiMultimodalAgent.h>\nnamespace agent = iiMultimodalAgent::agent;\n\nagent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent/sessions\";\noptions.multimodal.outputDirectory = \"/existing/generated/files\";\noptions.multimodal.image = iiLocalDiffusion::NativeGenerationRequest{};\noptions.multimodal.image->modelPath = \"/models/image-model.iildmodel\";\noptions.multimodal.image->width = options.multimodal.image->height = options.multimodal.image->steps = 0; // Use backend defaults.\noptions.multimodal.imageModels[\"moss\"] = \"/models/moss-image\"; // Optional host-approved ID.\noptions.multimodal.audio = hostLoadedAudioGenerator;\noptions.multimodal.speech = hostSpeechSynthesizer;\noptions.decision.valueUnit = \"USD\"; // Same unit as the trusted host estimates.\n// Set trusted decision profiles/inputs and the host permission policy.\nagent::Engine engine(hostModel, hostToolRegistry, hostPermissionPolicy, options);\n",
@@ -275,120 +278,120 @@
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 104,
-      "end_line": 104,
+      "start_line": 102,
+      "end_line": 102,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 105,
-      "end_line": 114,
+      "start_line": 103,
+      "end_line": 112,
       "raw": "Configured providers register `GenerateImage`, `GenerateAudio` and `Speak`.\n`ServiceModel` adapts an existing iiLocalLLM `Service` to the agent `Model` interface;\nhosts can also implement `Model` directly. `Api` gives each authenticated client\na private generated-media directory. Direct MCP hosts may add\n`multimodalTools(services)` to their registry.\n`GenerateImage` selects host-approved model IDs, preserves explicit parameters,\nand leaves unspecified dimensions and steps to the image backend. The result and\nPNG record reported applied settings; legacy custom executors that do not report\ntheir settings are identified as unreported. Model support remains the selected\nexecutor's responsibility.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 115,
-      "end_line": 115,
+      "start_line": 113,
+      "end_line": 113,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 116,
-      "end_line": 118,
+      "start_line": 114,
+      "end_line": 116,
       "raw": "Default iiDecision policy defers work without trusted probability/value/cost\nassessments. Permissions remain a separate requirement. Supply host profiles or\nauthenticated decision procedures; never invent economic estimates in model output.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 119,
-      "end_line": 119,
+      "start_line": 117,
+      "end_line": 117,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 120,
-      "end_line": 125,
+      "start_line": 118,
+      "end_line": 123,
       "raw": "Entrypoints are `iiMultimodalAgentD`, `iimagent-service`, `iimagent`, `iimagent-mcp`\n(supported Unix hosts), and `iimagent-plugins`. Existing wire methods and persisted\nschemas stay stable. Inference-only `iiLocalLLMD` and `iillm` remain in iiLocalLLM.\nSee [Migration](docs/Migration.md), [Multimodal services](docs/MultimodalServices.md),\n[DecisionGate](docs/DecisionGate.md), [Agent harness](docs/AgentHarness.md), and\n[Verification](docs/Verification.md).\n"
     },
     {
       "id": "b000036",
+      "kind": "blank",
+      "start_line": 124,
+      "end_line": 124,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "Related implementation contracts: [Native tool turns](docs/NativeToolTurns.md), [Context admission](docs/ContextAdmission.md).\n"
+    },
+    {
+      "id": "b000038",
       "kind": "blank",
       "start_line": 126,
       "end_line": 126,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000039",
       "kind": "paragraph",
       "start_line": 127,
       "end_line": 127,
-      "raw": "Related implementation contracts: [Native tool turns](docs/NativeToolTurns.md), [Context admission](docs/ContextAdmission.md).\n"
+      "raw": "See [MCP startup and lightweight IPC client](docs/McpPeerStartup.md) for managed dependency preparation and client runtime boundaries.\n"
     },
     {
-      "id": "b000038",
+      "id": "b000040",
       "kind": "blank",
       "start_line": 128,
       "end_line": 128,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000041",
       "kind": "paragraph",
       "start_line": 129,
       "end_line": 129,
-      "raw": "See [MCP startup and lightweight IPC client](docs/McpPeerStartup.md) for managed dependency preparation and client runtime boundaries.\n"
+      "raw": "Source files and adjacent headers are organized by responsibility under `src/`; the installed `iiMultimodalAgent/...` include paths remain stable. See [source layout](docs/SourceLayout.md).\n"
     },
     {
-      "id": "b000040",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 130,
       "end_line": 130,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 131,
       "end_line": 131,
-      "raw": "Source files and adjacent headers are organized by responsibility under `src/`; the installed `iiMultimodalAgent/...` include paths remain stable. See [source layout](docs/SourceLayout.md).\n"
+      "raw": "Compilation outputs stay in `build/`; third-party source trees are reused from `resources/dependencies/`. Test outputs use a disposable directory under `resources/.state/` and are cleaned after CTest. See [build layout](docs/BuildLayout.md).\n"
     },
     {
-      "id": "b000042",
+      "id": "b000044",
       "kind": "blank",
       "start_line": 132,
       "end_line": 132,
       "raw": "\n"
     },
     {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 133,
-      "end_line": 133,
-      "raw": "Compilation outputs stay in `build/`; third-party source trees are reused from `resources/dependencies/`. Test outputs use a disposable directory under `resources/.state/` and are cleaned after CTest. See [build layout](docs/BuildLayout.md).\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 134,
-      "end_line": 134,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "html",
-      "start_line": 135,
-      "end_line": 135,
+      "start_line": 133,
+      "end_line": 133,
       "raw": "<!-- workspace-docs:readme:start -->\n"
     },
     {
       "id": "b000046",
       "kind": "heading",
-      "start_line": 136,
-      "end_line": 136,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
@@ -396,15 +399,15 @@
     {
       "id": "b000047",
       "kind": "blank",
-      "start_line": 137,
-      "end_line": 137,
+      "start_line": 135,
+      "end_line": 135,
       "raw": "\n"
     },
     {
       "id": "b000048",
       "kind": "list",
-      "start_line": 138,
-      "end_line": 141,
+      "start_line": 136,
+      "end_line": 139,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -432,8 +435,8 @@
     {
       "id": "b000049",
       "kind": "html",
-      "start_line": 142,
-      "end_line": 142,
+      "start_line": 140,
+      "end_line": 140,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     }
   ],
@@ -452,7 +455,7 @@
       "level": 2,
       "title": "Build, install and link",
       "anchor": "build-install-and-link",
-      "start_line": 60
+      "start_line": 58
     },
     {
       "block_id": "b000046",
@@ -460,28 +463,28 @@
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 136
+      "start_line": 134
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000011",
-        "line": 37,
+        "line": 35,
         "text": "are host configuration, never arbitrary model tool arguments. No model download",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 112,
+        "line": 110,
         "text": "PNG record reported applied settings; legacy custom executors that do not report",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 118,
+        "line": 116,
         "text": "authenticated decision procedures; never invent economic estimates in model output.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -521,139 +524,101 @@
         "label": "Native question view",
         "target": "docs/NativeQuestionView.md",
         "kind": "relative",
-        "line": 56
+        "line": 54
       },
       {
         "block_id": "b000035",
         "label": "Migration",
         "target": "docs/Migration.md",
         "kind": "relative",
-        "line": 123
+        "line": 121
       },
       {
         "block_id": "b000035",
         "label": "Multimodal services",
         "target": "docs/MultimodalServices.md",
         "kind": "relative",
-        "line": 123
+        "line": 121
       },
       {
         "block_id": "b000035",
         "label": "DecisionGate",
         "target": "docs/DecisionGate.md",
         "kind": "relative",
-        "line": 124
+        "line": 122
       },
       {
         "block_id": "b000035",
         "label": "Agent harness",
         "target": "docs/AgentHarness.md",
         "kind": "relative",
-        "line": 124
+        "line": 122
       },
       {
         "block_id": "b000035",
         "label": "Verification",
         "target": "docs/Verification.md",
         "kind": "relative",
-        "line": 125
+        "line": 123
       },
       {
         "block_id": "b000037",
         "label": "Native tool turns",
         "target": "docs/NativeToolTurns.md",
         "kind": "relative",
-        "line": 127
+        "line": 125
       },
       {
         "block_id": "b000037",
         "label": "Context admission",
         "target": "docs/ContextAdmission.md",
         "kind": "relative",
-        "line": 127
+        "line": 125
       },
       {
         "block_id": "b000039",
         "label": "MCP startup and lightweight IPC client",
         "target": "docs/McpPeerStartup.md",
         "kind": "relative",
-        "line": 129
+        "line": 127
       },
       {
         "block_id": "b000041",
         "label": "source layout",
         "target": "docs/SourceLayout.md",
         "kind": "relative",
-        "line": 131
+        "line": 129
       },
       {
         "block_id": "b000043",
         "label": "build layout",
         "target": "docs/BuildLayout.md",
         "kind": "relative",
-        "line": 133
+        "line": 131
       },
       {
         "block_id": "b000048",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 139
+        "line": 137
       },
       {
         "block_id": "b000048",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 140
+        "line": 138
       },
       {
         "block_id": "b000048",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 141
+        "line": 139
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000009",
-        "columns": [
-          "Module",
-          "Responsibility"
-        ],
-        "rows": [
-          [
-            "iiMultimodalAgent",
-            "Agent lifecycle, tool/model orchestration, media delivery, decision integration"
-          ],
-          [
-            "iiLocalLLM 0.56.1",
-            "Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models"
-          ],
-          [
-            "iiDecision 0.0.5",
-            "Independent decision library; the agent owns host economics and admission/routing policy"
-          ],
-          [
-            "iiLocalDiffusion 0.6",
-            "In-process native image generation"
-          ],
-          [
-            "iiAudioGen 0.3",
-            "Host-selected audio generation backend and float32 PCM"
-          ],
-          [
-            "iiVoiceOver 0.2",
-            "In-process Piper/ONNX speech synthesis"
-          ],
-          [
-            "iiFileProvider / Native 0.8.2",
-            "Exclusive file publication, metadata and preview pipeline"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

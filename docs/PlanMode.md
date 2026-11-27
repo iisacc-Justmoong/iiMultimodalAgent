@@ -11,14 +11,12 @@
 
 `<sessionsDirectory>/plans/<sessionId>/state.json`에 상태를, 같은 디렉터리의 `plan.md`에 UTF-8 계획을 저장한다. 모델·API 입력은 소유자 외부 경로, 복원 모드, 승인 여부를 지정할 수 없다. API 소유자는 인증 앱별 Engine으로, MCP 소유자는 연결별 실제 Engine 세션으로 결정된다.
 
-| 동작 | 결과 |
-|---|---|
-| `EnterPlanMode {}` | `planning`으로 전환하고 실제 `plan_file_path`를 반환한다. 이미 planning이면 같은 계획과 revision을 유지한다. |
-| `Read`·`Write`·`Edit` | 해당 세션의 정확한 계획 파일에 접근한다. 기존 파일은 먼저 완전히 읽어야 하며 변경 감지·백업 계약을 유지한다. |
-| `ExitPlanMode {allowedPrompts?}` | 디스크의 내용·존재 여부·revision·SHA-256을 고정하여 호스트 검토에 전달한다. |
-|| 검토한 상태와 파일이 같은지 다시 확인한 뒤 `approved`를 저장한다. 호스트의 수정 내용이 있으면 파일에도 원자적으로 반영한다. |
-| Deny·기한 만료·취소 | planning을 유지한다. interrupt는 기존 권한 응답 계약에 따라 실행도 취소한다. |
-| 승인 뒤 재진입 | revision을 증가시키고 기존 파일을 다시 검토할 수 있게 한다. |
+- 동작: `EnterPlanMode {}`; 결과: `planning`으로 전환하고 실제 `plan_file_path`를 반환한다. 이미 planning이면 같은 계획과 revision을 유지한다.
+- 동작: `Read`·`Write`·`Edit`; 결과: 해당 세션의 정확한 계획 파일에 접근한다. 기존 파일은 먼저 완전히 읽어야 하며 변경 감지·백업 계약을 유지한다.
+- 동작: `ExitPlanMode {allowedPrompts?}`; 결과: 디스크의 내용·존재 여부·revision·SHA-256을 고정하여 호스트 검토에 전달한다.
+- 동작: ; 결과: 검토한 상태와 파일이 같은지 다시 확인한 뒤 `approved`를 저장한다. 호스트의 수정 내용이 있으면 파일에도 원자적으로 반영한다.
+- 동작: Deny·기한 만료·취소; 결과: planning을 유지한다. interrupt는 기존 권한 응답 계약에 따라 실행도 취소한다.
+- 동작: 승인 뒤 재진입; 결과: revision을 증가시키고 기존 파일을 다시 검토할 수 있게 한다.
 
 `ExitPlanMode`는 기본 Allow·bypass 정책에서도 기존 PermissionRequest 경로의 결정을 요구한다. 명시적 Deny와 dontAsk 거부를 우회하지 않는다. 호스트 C++ 콜백, PermissionRequest 훅, 연결된 앱의 응답 채널을 사용할 수 있다. PreToolUse의 단순 allow만으로 검토를 생략하지 않는다. 이것은 SDK가 제공하는 제품 동작이며 이 SDK 개발 작업에 별도 사용자 승인을 요구하는 절차는 아니다.
 
@@ -72,14 +70,12 @@ options.permissionResponse = reviewWithHost;
 // engine.planStatus(sessionId)
 ```
 
-| 전송 | 인터페이스 |
-|---|---|
-| 인증 API·IPC | `agent.plan.enter {session_id}`, `agent.plan.exit {session_id,allowedPrompts?}`, `agent.plan.get {session_id}` |
-| CLI | `iillm ... rpc agent.plan.get parameters.json`; 변경도 동일한 generic RPC 형식 |
-| MCP 모델 도구 | `EnterPlanMode`, `ExitPlanMode`, `iiMultimodalAgent.agent.plan.get`; 소유 session_id를 입력받지 않음 |
-| MCP 제어 | `iisacc/plan/status`; 별도 제어 스트림 용량을 사용하며 도구 목록에는 없음 |
-| 기능 인식 |API `plan_tools_enabled`, MCP 실험적 `iisacc/planMode` (`iisacc.plan/1`)|
-| 검토 응답 | API `agent.permissions.pending/respond`, MCP `iisacc/permissions/pending/respond` |
+- 전송: 인증 API·IPC; 인터페이스: `agent.plan.enter {session_id}`, `agent.plan.exit {session_id,allowedPrompts?}`, `agent.plan.get {session_id}`
+- 전송: CLI; 인터페이스: `iillm ... rpc agent.plan.get parameters.json`; 변경도 동일한 generic RPC 형식
+- 전송: MCP 모델 도구; 인터페이스: `EnterPlanMode`, `ExitPlanMode`, `iiMultimodalAgent.agent.plan.get`; 소유 session_id를 입력받지 않음
+- 전송: MCP 제어; 인터페이스: `iisacc/plan/status`; 별도 제어 스트림 용량을 사용하며 도구 목록에는 없음
+- 전송: 기능 인식; 인터페이스: API `plan_tools_enabled`, MCP 실험적 `iisacc/planMode` (`iisacc.plan/1`)
+- 전송: 검토 응답; 인터페이스: API `agent.permissions.pending/respond`, MCP `iisacc/permissions/pending/respond`
 
 계획 상태 조회는 진행 중인 모델·검토 요청의 transcript 잠금을 기다리지 않는다. API에는 별도 제어 응답 용량과 입력 제어 작업 풀이 있으며 MCP raw status도 예약 제어 처리기를 사용한다. 0.34는 일반/제어/초과 요청을 처리할 스레드를 처음부터 생성한다. 동적으로 늘어나는 cpp-httplib 풀이 아직 idle로 집계된 마지막 스레드에 긴 작업과 제어 요청을 연달아 넣으면, 제어 요청이 긴 작업 뒤에 남는 경합을 실제 검사에서 재현하여 수정했다. 최대 응답·큐·스트림 용량 자체는 기존 값이다.
 
