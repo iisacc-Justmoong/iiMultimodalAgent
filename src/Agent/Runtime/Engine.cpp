@@ -156,6 +156,8 @@ public:
         if(this->options.sessionHistoryEnabled)history=std::make_shared<SessionHistory>(this->options.sessionsDirectory,this->options.sessionHistory);
         if(this->options.fileCheckpointsEnabled)checkpoints=std::make_shared<FileCheckpoints>(QDir(this->options.sessionsDirectory).filePath("file-checkpoints"));
         if(!this->options.lsp.servers.isEmpty()){auto config=this->options.lsp;config.protectedPaths.append(this->options.sessionsDirectory);lsp=std::make_shared<Lsp>(std::move(config),this->policy);}
+        if(this->options.skills.builtins == BuiltinSkillPolicy::Automatic)
+            this->options.skills.builtins = this->options.webFetchEnabled ? BuiltinSkillPolicy::Enabled : BuiltinSkillPolicy::Disabled;
         if(this->options.webFetchEnabled)web=std::make_shared<WebFetch>(this->model,this->options.webFetch);
         if(this->options.worktrees.enabled)worktrees=std::make_shared<Worktrees>(QDir(this->options.sessionsDirectory).filePath("worktrees"),this->options.worktrees);
         mediaTools = multimodalTools(this->options.multimodal);

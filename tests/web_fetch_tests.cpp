@@ -46,12 +46,53 @@ public:
     }
     std::optional<ContextBudget> measure(const a::ModelRequest& r,const CancellationToken&)override {if(!budget)return std::nullopt;return ContextBudget{r.messages.last().text.size(),budget};}
 };
+class IsoFallbackModel final:public a::Model {
+public:
+    QString origin; bool sawSkill = false;
+    a::ModelReply generate(const a::ModelRequest& request,const CancellationToken& token,const TextCallback&) override {
+        token.throwIfCancelled();
+        if (request.systemPromptOnly) {
+            const auto page=QJsonDocument::fromJson(request.messages.last().text.toUtf8()).object();
+            return {page["content"].toString(),{}};
+        }
+        for(const auto& message:request.messages)
+            if(message.text.contains("Find installation media")&&message.text.contains("Debian arm64"))sawSkill=true;
+        const auto& last=request.messages.last();
+        if(last.role!=a::MessageRole::Tool)
+            return {{},{{"search","WebFetch",{{"url",origin+"/search?q=Debian%20arm64%20ISO"},{"prompt","Find the official result"}}}}};
+        if(last.isError)return {"Search failed: "+last.text,{}};
+        if(last.toolCallId=="search")
+            return {{},{{"official","WebFetch",{{"url",origin+"/official"},{"prompt","Check the ISO and checksums"}}}}};
+        return {last.text,{}};
+    }
+};
 a::WebFetchOptions options(const Endpoint& e){a::WebFetchOptions o;o.privateOrigins={e.origin()};o.model="fixture";return o;}
 a::ToolContext context(QString id="owner"){a::ToolContext c;c.sessionId=id;return c;}
 QJsonObject args(const QString& url,QString prompt="Extract facts"){return {{"url",url},{"prompt",prompt}};}
 }
 class WebFetchTests:public QObject {
 public:
+    void builtinIsoSkillCanUseWebFetchFallback() {
+        Endpoint e;QTemporaryDir root{QDir::current().filePath("iso-web-XXXXXX")};
+        const auto work=root.filePath("work");QDir().mkpath(work);
+        e.set([](const auto& req,auto& res){
+            if(req.path=="/search")res.set_content("<a href='/official'>Publisher installation page</a>","text/html");
+            else if(req.path=="/official")res.set_content("<a href='/debian-arm64.iso'>Debian arm64 ISO</a><a href='/SHA256SUMS'>SHA-256 list</a>","text/html");
+            else res.status=404;
+        });
+        auto model=std::make_shared<IsoFallbackModel>();model->origin=e.origin();
+        auto registry=std::make_shared<a::ToolRegistry>();
+        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
+        a::EngineOptions o{.decision={.enabled=false}};o.sessionsDirectory=root.filePath("sessions");
+        o.webFetchEnabled=true;o.webFetch=options(e);o.webFetch.deferred=false;
+        o.projectContext.enabled=false;o.compaction.automatic=false;o.toolSearch.enabled=false;
+        a::Engine engine(model,registry,policy,o);const auto id=engine.createSession("fixture",work).id;
+        a::RunRequest request{id};request.skill="find-iso";request.skillArguments="Debian arm64";
+        const auto result=engine.run(request).result.get();
+        CTEST_COMPARE(result.status,a::RunStatus::Completed);CTEST_CHECK(model->sawSkill);
+        CTEST_COMPARE(e.calls.load(),2);CTEST_CHECK(result.text.contains("debian-arm64.iso"));
+        CTEST_CHECK(result.text.contains("SHA256SUMS"));
+    }
     void htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools() {
         Endpoint e;e.set([](const auto& req,auto& res){
             if(req.has_header("Cookie")||req.has_header("Authorization"))throw std::runtime_error("Leaked credentials");
@@ -214,6 +255,7 @@ int main(int argc, char** argv)
     QCoreApplication application(argc, argv);
     agent_ctest::CTestRunner runner(argc == 2 ? argv[1] : "");
     WebFetchTests tests;
+    runner.run("builtinIsoSkillCanUseWebFetchFallback", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.builtinIsoSkillCanUseWebFetchFallback(); });
     runner.run("htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools(); });
     runner.run("cacheStoresContentAndIsBoundedByOwnerTtlAndBytes", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.cacheStoresContentAndIsBoundedByOwnerTtlAndBytes(); });
     runner.run("redirectsDoNotGrantANewOriginOrRetryErrors", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.redirectsDoNotGrantANewOriginOrRetryErrors(); });

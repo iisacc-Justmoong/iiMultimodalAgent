@@ -269,6 +269,29 @@ public:
         auto other=call(second,3,"iiLocalLLM.agent.agents.list");CTEST_CHECK(other["structuredContent"].toObject()["agents"].toArray().isEmpty());
         CTEST_COMPARE(state["agentId"],id);
     }
+    void builtinIsoSkillUsesTheConnectionConversation() {
+        QTemporaryDir root;
+        auto registry = std::make_shared<a::ToolRegistry>();
+        auto deniedPolicy = std::make_shared<a::RulePolicy>();
+        a::EngineOptions options{.decision={.enabled=false}};
+        options.sessionsDirectory = root.filePath("denied-sessions"); options.webFetchEnabled = true;
+        auto deniedEngine = std::make_shared<a::Engine>(std::make_shared<HistoryModel>(), registry, deniedPolicy, options);
+        a::McpServerOptions deniedConfig; deniedConfig.workingDirectory = root.path(); deniedConfig.engine = deniedEngine; deniedConfig.model = "fixture";
+        m::ServerSession denied(a::mcpServerOptions(registry, deniedPolicy, deniedConfig)); initialize(denied);
+        CTEST_CHECK(call(denied, 2, "iiLocalLLM.agent.run", {{"skill", "find-iso"}, {"skill_arguments", "Windows x64"}})["isError"].toBool());
+        denied.close(); deniedEngine->close();
+        auto policy = std::make_shared<a::RulePolicy>(a::PermissionMode::Default,
+            QList<a::PermissionRule>{{"iiLocalLLM.agent.run", a::PermissionBehavior::Allow}});
+        options.sessionsDirectory = root.filePath("allowed-sessions");
+        auto engine = std::make_shared<a::Engine>(std::make_shared<HistoryModel>(), registry, policy, options);
+        a::McpServerOptions config; config.workingDirectory = root.path(); config.engine = engine; config.model = "fixture";
+        m::ServerSession connection(a::mcpServerOptions(registry, policy, config)); initialize(connection);
+        const auto items = call(connection, 2, "iiLocalLLM.agent.skills.list")["structuredContent"].toObject()["skills"].toArray();
+        CTEST_COMPARE(items.size(), 1); CTEST_COMPARE(items[0].toObject()["name"], "find-iso");
+        const auto run = call(connection, 3, "iiLocalLLM.agent.run", {{"skill", "find-iso"}, {"skill_arguments", "Windows x64"}});
+        CTEST_CHECK_MESSAGE(!run["isError"].toBool(), qPrintable(QJsonDocument(run).toJson()));
+        CTEST_CHECK(run["structuredContent"].toObject()["text"].toString().contains("Windows x64"));
+    }
     void skillCatalogAndInvocationUseTheConnectionConversation() {
         for(bool fork:{false,true}) {
         QTemporaryDir root; const auto path = root.filePath(".claude/skills/inspect"); CTEST_CHECK(QDir().mkpath(path));
@@ -697,7 +720,7 @@ int main(int argc, char** argv)
     runner.run("sessionEndFollowsConversationReplacementAndConnectionClose", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.sessionEndFollowsConversationReplacementAndConnectionClose(); });
     runner.run("permissionInspectionAndFileReloadUseHostWorkspace", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.permissionInspectionAndFileReloadUseHostWorkspace(); });
     runner.run("subagentConnectionsAreIsolatedAndClosedChildrenStop", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.subagentConnectionsAreIsolatedAndClosedChildrenStop(); });
-    runner.run("skillCatalogAndInvocationUseTheConnectionConversation", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.skillCatalogAndInvocationUseTheConnectionConversation(); });
+    runner.run("skillCatalogAndInvocationUseTheConnectionConversation", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.skillCatalogAndInvocationUseTheConnectionConversation(); tests.builtinIsoSkillUsesTheConnectionConversation(); });
     runner.run("urgentInputBypassesTheRunningConversationLock", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.urgentInputBypassesTheRunningConversationLock(); });
     runner.run("newConversationPreservesPreviousBackgroundShells", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.newConversationPreservesPreviousBackgroundShells(); });
     runner.run("shellControlsShareAgentIdentityAndInterruptDuringRun", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.shellControlsShareAgentIdentityAndInterruptDuringRun(); });

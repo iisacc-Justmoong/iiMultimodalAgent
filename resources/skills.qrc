@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/iiMultimodalAgent/skills">
+    <file alias="find-iso/SKILL.md">skills/find-iso/SKILL.md</file>
+  </qresource>
+</RCC>

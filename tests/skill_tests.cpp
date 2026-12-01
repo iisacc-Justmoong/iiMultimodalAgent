@@ -35,9 +35,114 @@ public:
         return {r.messages.last().text, {}};
     }
 };
+// A deterministic host model exercises the skill/tool boundary without a
+// network, real inference, or authority beyond the supplied tool policy.
+class IsoWorkflowModel final : public a::Model {
+public:
+    bool sawInstructions = false;
+    a::ModelReply generate(const a::ModelRequest& request, const CancellationToken&, const TextCallback&) override {
+        for (const auto& message : request.messages)
+            if (message.text.contains("Find installation media") && message.text.contains("Debian arm64"))
+                sawInstructions = true;
+        const auto& last = request.messages.last();
+        if (last.role != a::MessageRole::Tool)
+            return {{}, {{"search", "WebFetch", {{"url", "https://search.example/?q=Debian%20arm64%20ISO"}, {"prompt", "Find official results"}}}}};
+        if (last.isError) return {"Web request denied", {}};
+        if (last.toolCallId == "search")
+            return {{}, {{"official", "WebFetch", {{"url", "https://www.debian.org/CD/"}, {"prompt", "Check official ISO and verification sources"}}}}};
+        return {"Official source: https://www.debian.org/CD/", {}};
+    }
+};
 }
 class SkillTests {
 public:
+    void builtinIsoSkillUsesExistingDiscoveryAndAuthority() {
+        QTemporaryDir d;
+        a::SkillOptions options;
+        CTEST_CHECK(a::discoverSkills(d.path(), options).skills.isEmpty());
+        options.builtins = a::BuiltinSkillPolicy::Enabled;
+        const auto catalog = a::discoverSkills(d.path(), options);
+        CTEST_COMPARE(catalog.skills.size(), 1);
+        const auto skill = catalog.skills.first();
+        CTEST_COMPARE(skill.name, "find-iso");
+        CTEST_CHECK(skill.path.startsWith(":/"));
+        CTEST_CHECK(!skill.sha256.isEmpty());
+        CTEST_CHECK(skill.allowedTools.isEmpty());
+        CTEST_CHECK(skill.unsupportedFeatures.isEmpty());
+        CTEST_CHECK(catalog.message().text.contains("find-iso"));
+        const auto loaded = a::loadSkill(d.path(), "find-iso", "Debian 13 arm64", "s",
+                                          a::SkillInvocationSource::User, options);
+        CTEST_CHECK(loaded.text.contains("Debian 13 arm64"));
+        CTEST_CHECK(loaded.text.contains("WebFetch"));
+        CTEST_CHECK(loaded.text.contains("WebSearch"));
+        CTEST_CHECK(loaded.text.contains("SHA-256"));
+        CTEST_COMPARE(loaded.metadata["iilocal.skill"].toObject()["sha256"].toString(), skill.sha256);
+        auto limited = options; limited.maxFileBytes = 4;
+        error([&] { a::discoverSkills(d.path(), limited); }, ErrorCode::ResourceLimit);
+        limited = options; limited.enabled = false;
+        CTEST_CHECK(a::discoverSkills(d.path(), limited).skills.isEmpty());
+        error([&] { a::loadSkill(d.path(), "find-iso", "", "s", a::SkillInvocationSource::User, limited); }, ErrorCode::RuntimeUnavailable);
+        put(skillPath(d, "find-iso"), "---\ndescription: Local replacement\n---\nLOCAL ISO BODY");
+        const auto shadowed = a::discoverSkills(d.path(), options);
+        CTEST_COMPARE(shadowed.skills.size(), 1); CTEST_COMPARE(shadowed.shadowed.size(), 1);
+        CTEST_CHECK(a::loadSkill(d.path(), "find-iso", "", "s", a::SkillInvocationSource::Model, options).text.contains("LOCAL ISO BODY"));
+    }
+    void webEnabledEngineOffersBuiltinIsoSkill() {
+        QTemporaryDir d;
+        auto model = std::make_shared<Model>();
+        auto registry = std::make_shared<a::ToolRegistry>();
+        auto policy = std::make_shared<a::RulePolicy>();
+        a::EngineOptions options{.decision={.enabled=false}};
+        options.sessionsDirectory = d.filePath("sessions"); options.webFetchEnabled = true;
+        a::Engine engine(model, registry, policy, options);
+        const auto session = engine.createSession("fixture", d.path());
+        CTEST_COMPARE(engine.skills(session.id).skills.size(), 1);
+        CTEST_COMPARE(engine.skills(session.id).skills.first().name, "find-iso");
+        a::RunRequest request{session.id}; request.skill = "find-iso"; request.skillArguments = "Windows Server x64";
+        const auto result = engine.run(request).result.get();
+        CTEST_COMPARE(result.status, a::RunStatus::Completed);
+        CTEST_CHECK(result.text.contains("Windows Server x64"));
+        CTEST_CHECK(engine.session(session.id).messages.first().metadata.contains("iilocal.skill"));
+        engine.close();
+        options.skills.builtins = a::BuiltinSkillPolicy::Disabled;
+        a::Engine disabled(model, registry, policy, options);
+        const auto other = disabled.createSession("fixture", d.path());
+        CTEST_CHECK(disabled.skills(other.id).skills.isEmpty());
+    }
+    void builtinIsoSkillUsesWebToolsUnderHostPermission() {
+        QTemporaryDir d;
+        auto model = std::make_shared<IsoWorkflowModel>();
+        auto registry = std::make_shared<a::ToolRegistry>();
+        QStringList urls;
+        a::Tool web;
+        web.definition.name = "WebFetch"; web.definition.readOnly = true;
+        web.definition.inputSchema = {{"type", "object"}};
+        web.execute = [&](const QJsonObject& args, const a::ToolContext&) {
+            const auto url = args["url"].toString(); urls.append(url);
+            return a::ToolResult{url.contains("search.example") ? "Official result: https://www.debian.org/CD/" : "Official Debian installation media", {}, false};
+        };
+        registry->add(std::move(web));
+        a::EngineOptions options{.decision={.enabled=false}};
+        options.sessionsDirectory = d.filePath("allowed"); options.skills.builtins = a::BuiltinSkillPolicy::Enabled;
+        options.projectContext.enabled = false; options.compaction.automatic = false; options.toolSearch.enabled = false;
+        auto allowed = std::make_shared<a::RulePolicy>(a::PermissionMode::Bypass);
+        a::Engine engine(model, registry, allowed, options);
+        const auto session = engine.createSession("fixture", d.path());
+        a::RunRequest request{session.id}; request.skill = "find-iso"; request.skillArguments = "Debian arm64";
+        const auto result = engine.run(request).result.get();
+        CTEST_COMPARE(result.status, a::RunStatus::Completed); CTEST_CHECK(model->sawInstructions);
+        CTEST_COMPARE(urls, QStringList({"https://search.example/?q=Debian%20arm64%20ISO", "https://www.debian.org/CD/"}));
+        CTEST_CHECK(result.text.contains("https://www.debian.org/CD/"));
+        engine.close(); urls.clear();
+        auto denied = std::make_shared<a::RulePolicy>(a::PermissionMode::Default,
+            QList<a::PermissionRule>{{"WebFetch", a::PermissionBehavior::Deny}});
+        options.sessionsDirectory = d.filePath("denied");
+        a::Engine deniedEngine(model, registry, denied, options);
+        const auto deniedSession = deniedEngine.createSession("fixture", d.path()); request.sessionId = deniedSession.id;
+        const auto deniedResult = deniedEngine.run(request).result.get();
+        CTEST_COMPARE(deniedResult.status, a::RunStatus::Completed);
+        CTEST_CHECK(deniedResult.text.contains("denied")); CTEST_CHECK(urls.isEmpty());
+    }
     void delimiterWhitespaceDoesNotHideInvocationFlags() {
         QTemporaryDir d; put(skillPath(d), "--- \t\r\ndescription: Manual only\r\ndisable-model-invocation: true\r\n--- \t\r\nBody\r\n");
         const auto catalog = a::discoverSkills(d.path()); CTEST_COMPARE(catalog.skills.size(), 1);
@@ -203,6 +308,9 @@ int main(int argc, char** argv)
     QCoreApplication application(argc, argv);
     agent_ctest::CTestRunner runner;
     SkillTests tests;
+    runner.run("builtinIsoSkillUsesExistingDiscoveryAndAuthority", [&] { tests.builtinIsoSkillUsesExistingDiscoveryAndAuthority(); });
+    runner.run("webEnabledEngineOffersBuiltinIsoSkill", [&] { tests.webEnabledEngineOffersBuiltinIsoSkill(); });
+    runner.run("builtinIsoSkillUsesWebToolsUnderHostPermission", [&] { tests.builtinIsoSkillUsesWebToolsUnderHostPermission(); });
     runner.run("delimiterWhitespaceDoesNotHideInvocationFlags", [&] { tests.delimiterWhitespaceDoesNotHideInvocationFlags(); });
     runner.run("compactionDoesNotReplayOldSkillAndOtherToolsCannotInject", [&] { tests.compactionDoesNotReplayOldSkillAndOtherToolsCannotInject(); });
     runner.run("engineInjectsAfterAllResultsAndPreservesSnapshot", [&] { tests.engineInjectsAfterAllResultsAndPreservesSnapshot(); });

@@ -21,7 +21,7 @@
       "document_id": "urn:iisacc:document:94bdbe9425666052ab7b82e3cfa1180e6010a29ca1325a54538a833af352f230",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "3fa7a8d2041944887d1b07958568bb638e1ba6dcc98909c56ef29f141a22dd41",
+      "source_sha256": "5c797137292da1860ecf9015b7fb429be6da2a425f5034f8b1ed92693e9c160e",
       "role": "overview"
     },
     {
@@ -77,7 +77,7 @@
       "document_id": "urn:iisacc:document:fd9248e6538da4519eba0d5500ee5a0d8d85134b727872d6208a741f47bbc32d",
       "source": "docs/BuildLayout.md",
       "agent_json": "docs/BuildLayout.agent.json",
-      "source_sha256": "3a1182fed0b9f7146acc1c666f4db66ebd23039cd7da3d0dbb4da611999e83ca",
+      "source_sha256": "7d91c23069d870b7fc7b9179fa9d5588e0582637428617df26e220c362f92b25",
       "role": "guide"
     },
     {
@@ -420,7 +420,7 @@
       "document_id": "urn:iisacc:document:83d9257fb9e61111c8598369b949e767e40044fb57c760d80237ea80fd570449",
       "source": "docs/Skills.md",
       "agent_json": "docs/Skills.agent.json",
-      "source_sha256": "7cb8bcad5d3c407ed4c0e9a922f99cc9f4430a93bac492e252886c8d575fb3d4",
+      "source_sha256": "daa607eb417854c0f4dd15b69db7dd839fe99fada8e60507824306f5a9d9f54b",
       "role": "guide"
     },
     {
@@ -516,7 +516,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

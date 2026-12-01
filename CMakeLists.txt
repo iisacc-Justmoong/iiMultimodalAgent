@@ -82,7 +82,8 @@ set_target_properties(iiMultimodalAgentImages PROPERTIES
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 add_library(iiMultimodalAgent SHARED ${_agent_sources}
     src/Agent/Tools/MultimodalTools.cpp
-    src/providers/ImageLoader.cpp)
+    src/providers/ImageLoader.cpp
+    resources/skills.qrc)
 add_dependencies(iiMultimodalAgent iiMultimodalAgentImages)
 add_library(iiMultimodalAgent::iiMultimodalAgent ALIAS iiMultimodalAgent)
 target_compile_features(iiMultimodalAgent PUBLIC cxx_std_23)
@@ -103,7 +104,7 @@ target_include_directories(iiMultimodalAgent PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/cpp-httplib")
 set_target_properties(iiMultimodalAgent PROPERTIES
-    AUTOMOC ON CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
+    AUTOMOC ON AUTORCC ON CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN YES VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     INSTALL_RPATH_USE_LINK_PATH TRUE)
@@ -177,11 +178,14 @@ install(DIRECTORY src/Views/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAg
 if(NOT EMSCRIPTEN)
     install(FILES src/python/iiquestion_presentation.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
 endif()
+install(FILES src/python/iimagent_skills.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
 install(DIRECTORY src/Legacy/qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/legacy/qml
     FILES_MATCHING PATTERN "*.qml")
 install(FILES catalog/harness-parity.json README.md LICENSE THIRD_PARTY_NOTICES.md
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/docs)
+install(DIRECTORY resources/skills/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/skills
+    FILES_MATCHING PATTERN "SKILL.md")
 install(FILES third_party/cpp-httplib/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME cpp-httplib.LICENSE)
 install(FILES third_party/jsoncons/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME jsoncons.LICENSE)
 install(FILES third_party/jsoncons/A5HASH-LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME jsoncons-A5HASH.LICENSE)

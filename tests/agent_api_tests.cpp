@@ -62,6 +62,17 @@ template<class F> void error(F fn, ErrorCode expected) {
 }
 class AgentApiTests : public QObject {
 public:
+    void builtinIsoSkillIsAvailableThroughAuthenticatedApi() {
+        QTemporaryDir root; auto config = options(root); config.engine.webFetchEnabled = true;
+        a::Api api(std::make_shared<Model>(), std::make_shared<a::ToolRegistry>(), std::make_shared<a::RulePolicy>(), config);
+        const auto id = call(api, "agent.sessions.create", {{"model", "fixture"}}).value("session_id");
+        const auto items = call(api, "agent.skills.list", {{"session_id", id}})["skills"].toArray();
+        CTEST_COMPARE(items.size(), 1); CTEST_COMPARE(items[0].toObject()["name"], "find-iso");
+        CTEST_CHECK(!items[0].toObject().contains("content"));
+        error([&] { call(api, "agent.skills.list", {{"session_id", id}}, secondToken); }, ErrorCode::NotFound);
+        const auto run = call(api, "agent.run", {{"session_id", id}, {"skill", "find-iso"}, {"skill_arguments", "Debian arm64"}});
+        CTEST_COMPARE(run["status"], "completed"); CTEST_CHECK(run["text"].toString().contains("Debian arm64"));
+    }
     void graphqlDirectApiUsesOwnedSessionsAndPermission() {
         QTemporaryDir root;PresentationCleanup cleanup{std::filesystem::path(root.path().toStdU16String())};
         auto config=options(root);auto registry=std::make_shared<a::ToolRegistry>();
@@ -463,7 +474,7 @@ int main(int argc, char** argv)
     runner.run("liveProfilesShareHostConfigurationButRespectClientIdentity", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.liveProfilesShareHostConfigurationButRespectClientIdentity(); });
     runner.run("childGenerationUsesHostOptionsIndependentlyOfParentRequests", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.childGenerationUsesHostOptionsIndependentlyOfParentRequests(); });
     runner.run("subagentControlsAreAuthenticatedAndRemainResponsive", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.subagentControlsAreAuthenticatedAndRemainResponsive(); });
-    runner.run("skillsAreClientScopedAndRunWithoutPlaceholderPrompt", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.skillsAreClientScopedAndRunWithoutPlaceholderPrompt(); });
+    runner.run("skillsAreClientScopedAndRunWithoutPlaceholderPrompt", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.skillsAreClientScopedAndRunWithoutPlaceholderPrompt(); tests.builtinIsoSkillIsAvailableThroughAuthenticatedApi(); });
     runner.run("inputsReachAnActiveRunWithoutAnAvailableRunWorker", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.inputsReachAnActiveRunWithoutAnAvailableRunWorker(); });
     runner.run("shellOutputHonorsApiDeadlineWithoutStoppingCommand", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.shellOutputHonorsApiDeadlineWithoutStoppingCommand(); });
     runner.run("backgroundShellsAreAuthenticatedAndControlledDuringRuns", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.backgroundShellsAreAuthenticatedAndControlledDuringRuns(); });

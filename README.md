@@ -15,6 +15,11 @@ Embedding-based semantic and hybrid retrieval use a replaceable provider and a
 model-fingerprinted local vector cache; iiLocalLLM 0.56.1 supplies native GGUF
 text embeddings through its service interface.
 
+The built-in `find-iso` skill finds publisher-provided operating system ISO
+media and reports the evidence for architecture, licensing and verification.
+Web-enabled engines expose it automatically; hosts retain control over the
+existing web tools and their permissions. See [Skills](docs/Skills.md).
+
 C++23 multimodal agent orchestration, extracted from iiLocalLLM 0.55.1.
 The initial package version is **0.1.0**. It owns the agent harness, session
 persistence, tools, permissions, hooks, memory, background work, subagents, teams,

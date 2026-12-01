@@ -35,9 +35,19 @@ if(BUILD_TESTING)
         set_tests_properties(iiMultimodalAgent.native_question_model PROPERTIES ENVIRONMENT_MODIFICATION
             "DYLD_LIBRARY_PATH=unset:;DYLD_FALLBACK_LIBRARY_PATH=unset:;DYLD_FRAMEWORK_PATH=unset:;DYLD_FALLBACK_FRAMEWORK_PATH=unset:")
     endif()
-    string(RANDOM LENGTH 16 ALPHABET 0123456789abcdef _test_id)
+    # Keep per-test Unix socket paths short while retaining a random,
+    # project-owned resource directory and refusing existing state.
     set(_test_state "${CMAKE_CURRENT_SOURCE_DIR}/resources/.state")
-    set(_test_output "${_test_state}/tests-${_test_id}")
+    foreach(_attempt RANGE 1 16)
+        string(RANDOM LENGTH 6 ALPHABET 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _test_id)
+        set(_test_output "${_test_state}/${_test_id}")
+        if(NOT EXISTS "${_test_output}" AND NOT IS_SYMLINK "${_test_output}")
+            break()
+        endif()
+    endforeach()
+    if(EXISTS "${_test_output}" OR IS_SYMLINK "${_test_output}")
+        message(FATAL_ERROR "The test resource workspace already exists")
+    endif()
     include(tests/RuntimeBindings.cmake)
     add_executable(iiMultimodalAgentGraphQLTransportTests tests/graphql_transport_tests.cpp
         src/Agent/Integrations/GraphQLTransport.cpp)
@@ -517,6 +527,8 @@ if(BUILD_TESTING)
     add_executable(iiMultimodalAgentSkillTests tests/skill_tests.cpp)
     target_link_libraries(iiMultimodalAgentSkillTests PRIVATE iiMultimodalAgent::iiMultimodalAgent)
     add_test(NAME iiMultimodalAgent.skills COMMAND iiMultimodalAgentSkillTests)
+    add_test(NAME iiMultimodalAgent.iso_skill_python COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/iso_skill_python.py")
     add_executable(iiMultimodalAgentPluginPeer tests/plugin_peer.cpp)
     target_link_libraries(iiMultimodalAgentPluginPeer PRIVATE Qt6::Core)
     add_executable(iiMultimodalAgentPluginTests tests/plugin_tests.cpp)
@@ -923,6 +935,13 @@ if(BUILD_TESTING)
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         add_test(NAME iiMultimodalAgent.permission_symbols COMMAND ${Python3_EXECUTABLE} -B
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/permission_symbols.py "${CMAKE_NM}" "$<TARGET_FILE:iiMultimodalAgent>")
+    endif()
+    if(UNIX)
+        add_executable(iiMultimodalAgentSocketPathTests tests/socket_path_tests.cpp)
+        target_link_libraries(iiMultimodalAgentSocketPathTests PRIVATE Qt6::Core Qt6::Network)
+        add_test(NAME iiMultimodalAgent.test_socket_path COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_socket_path.py" "${_test_output}/tmp"
+            "$<TARGET_FILE:iiMultimodalAgentSocketPathTests>")
     endif()
     get_property(_iilocal_tests DIRECTORY PROPERTY TESTS)
     add_test(NAME iiMultimodalAgent.test_output_guard COMMAND "${CMAKE_COMMAND}" -E env
