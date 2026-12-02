@@ -17,8 +17,10 @@ text embeddings through its service interface.
 
 The built-in `find-iso` skill finds publisher-provided operating system ISO
 media and reports the evidence for architecture, licensing and verification.
-Web-enabled engines expose it automatically; hosts retain control over the
-existing web tools and their permissions. See [Skills](docs/Skills.md).
+Engines expose it automatically when their built-in web fetcher is enabled or
+the host registers `WebSearch` or `WebFetch` before creating the engine.
+Hosts retain control over the tools and their permissions; actual retrieval
+depends on the provider. See [Skills](docs/Skills.md).
 
 C++23 multimodal agent orchestration, extracted from iiLocalLLM 0.55.1.
 The initial package version is **0.1.0**. It owns the agent harness, session

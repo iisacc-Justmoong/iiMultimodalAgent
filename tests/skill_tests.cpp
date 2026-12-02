@@ -53,6 +53,20 @@ public:
         return {"Official source: https://www.debian.org/CD/", {}};
     }
 };
+// This model drives the normal search-then-publisher workflow over host-owned
+// tools. The tools remain deterministic fixtures and receive no network access.
+class IsoSearchModel final : public a::Model {
+public:
+    a::ModelReply generate(const a::ModelRequest& request, const CancellationToken&, const TextCallback&) override {
+        const auto& last = request.messages.last();
+        if (last.role != a::MessageRole::Tool)
+            return {{}, {{"search", "WebSearch", {{"query", "Debian arm64 official ISO"}}}}};
+        if (last.isError) return {"Web search unavailable", {}};
+        if (last.toolCallId == "search")
+            return {{}, {{"publisher", "WebFetch", {{"url", "https://www.debian.org/CD/"}, {"prompt", "Check ISO source"}}}}};
+        return {last.text, {}};
+    }
+};
 }
 class SkillTests {
 public:
@@ -142,6 +156,76 @@ public:
         const auto deniedResult = deniedEngine.run(request).result.get();
         CTEST_COMPARE(deniedResult.status, a::RunStatus::Completed);
         CTEST_CHECK(deniedResult.text.contains("denied")); CTEST_CHECK(urls.isEmpty());
+    }
+    // Host-injected web providers should expose the built-in skill even when
+    // the engine's separate native WebFetch integration is disabled.
+    void injectedWebToolsOfferBuiltinIsoSkill() {
+        QTemporaryDir d;
+        for (const auto& name : QStringList{"WebSearch", "WebFetch"}) {
+            auto registry = std::make_shared<a::ToolRegistry>();
+            a::Tool web;
+            web.definition.name = name;
+            web.definition.deferred = true;
+            web.execute = [](const QJsonObject&, const a::ToolContext&) { return a::ToolResult{"fixture", {}, false}; };
+            registry->add(std::move(web));
+            a::EngineOptions options{.decision={.enabled=false}};
+            options.sessionsDirectory = d.filePath(name);
+            auto model = std::make_shared<Model>();
+            auto policy = std::make_shared<a::RulePolicy>();
+            a::Engine engine(model, registry, policy, options);
+            const auto session = engine.createSession("fixture", d.path());
+            CTEST_COMPARE(engine.skills(session.id).skills.size(), 1);
+            CTEST_COMPARE(engine.skills(session.id).skills.first().name, "find-iso");
+            a::RunRequest request{session.id};
+            request.skill = "find-iso";
+            request.skillArguments = "Debian arm64";
+            CTEST_COMPARE(engine.run(request).result.get().status, a::RunStatus::Completed);
+            engine.close();
+            options.skills.builtins = a::BuiltinSkillPolicy::Disabled;
+            options.sessionsDirectory = d.filePath(name + "-disabled");
+            a::Engine disabled(model, registry, policy, options);
+            const auto disabledSession = disabled.createSession("fixture", d.path());
+            CTEST_CHECK(disabled.skills(disabledSession.id).skills.isEmpty());
+        }
+    }
+    void injectedSearchAndFetchRespectTheHostPolicy() {
+        QTemporaryDir d;
+        auto registry=std::make_shared<a::ToolRegistry>();
+        QStringList visited;
+        a::Tool search;search.definition.name="WebSearch";
+        search.execute=[&](const QJsonObject& args,const a::ToolContext&) {
+            visited.append("search:"+args["query"].toString());
+            return a::ToolResult{"Lead: https://www.debian.org/CD/",{},false};
+        };
+        registry->add(std::move(search));
+        a::Tool fetch;fetch.definition.name="WebFetch";
+        fetch.execute=[&](const QJsonObject& args,const a::ToolContext&) {
+            visited.append("fetch:"+args["url"].toString());
+            return a::ToolResult{"Official Debian source: https://www.debian.org/CD/",{},false};
+        };
+        registry->add(std::move(fetch));
+        a::EngineOptions options{.decision={.enabled=false}};
+        options.sessionsDirectory=d.filePath("allowed-search");
+        options.projectContext.enabled=false;options.compaction.automatic=false;options.toolSearch.enabled=false;
+        auto model=std::make_shared<IsoSearchModel>();
+        auto allowed=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,
+            QList<a::PermissionRule>{{"WebSearch",a::PermissionBehavior::Allow},{"WebFetch",a::PermissionBehavior::Allow}});
+        a::Engine engine(model,registry,allowed,options);
+        const auto session=engine.createSession("fixture",d.path());
+        a::RunRequest request{session.id};request.skill="find-iso";request.skillArguments="Debian arm64";
+        auto result=engine.run(request).result.get();
+        CTEST_COMPARE(result.status,a::RunStatus::Completed);
+        CTEST_COMPARE(visited,QStringList({"search:Debian arm64 official ISO","fetch:https://www.debian.org/CD/"}));
+        CTEST_CHECK(result.text.contains("https://www.debian.org/CD/"));
+        engine.close();visited.clear();
+        options.sessionsDirectory=d.filePath("denied-search");
+        auto denied=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,
+            QList<a::PermissionRule>{{"WebSearch",a::PermissionBehavior::Deny},{"WebFetch",a::PermissionBehavior::Allow}});
+        a::Engine blocked(model,registry,denied,options);
+        request.sessionId=blocked.createSession("fixture",d.path()).id;
+        result=blocked.run(request).result.get();
+        CTEST_COMPARE(result.status,a::RunStatus::Completed);
+        CTEST_CHECK(result.text.contains("unavailable"));CTEST_CHECK(visited.isEmpty());
     }
     void delimiterWhitespaceDoesNotHideInvocationFlags() {
         QTemporaryDir d; put(skillPath(d), "--- \t\r\ndescription: Manual only\r\ndisable-model-invocation: true\r\n--- \t\r\nBody\r\n");
@@ -311,6 +395,8 @@ int main(int argc, char** argv)
     runner.run("builtinIsoSkillUsesExistingDiscoveryAndAuthority", [&] { tests.builtinIsoSkillUsesExistingDiscoveryAndAuthority(); });
     runner.run("webEnabledEngineOffersBuiltinIsoSkill", [&] { tests.webEnabledEngineOffersBuiltinIsoSkill(); });
     runner.run("builtinIsoSkillUsesWebToolsUnderHostPermission", [&] { tests.builtinIsoSkillUsesWebToolsUnderHostPermission(); });
+    runner.run("injectedWebToolsOfferBuiltinIsoSkill", [&] { tests.injectedWebToolsOfferBuiltinIsoSkill(); });
+    runner.run("injectedSearchAndFetchRespectTheHostPolicy", [&] { tests.injectedSearchAndFetchRespectTheHostPolicy(); });
     runner.run("delimiterWhitespaceDoesNotHideInvocationFlags", [&] { tests.delimiterWhitespaceDoesNotHideInvocationFlags(); });
     runner.run("compactionDoesNotReplayOldSkillAndOtherToolsCannotInject", [&] { tests.compactionDoesNotReplayOldSkillAndOtherToolsCannotInject(); });
     runner.run("engineInjectsAfterAllResultsAndPreservesSnapshot", [&] { tests.engineInjectsAfterAllResultsAndPreservesSnapshot(); });

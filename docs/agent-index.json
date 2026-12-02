@@ -21,7 +21,7 @@
       "document_id": "urn:iisacc:document:94bdbe9425666052ab7b82e3cfa1180e6010a29ca1325a54538a833af352f230",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "5c797137292da1860ecf9015b7fb429be6da2a425f5034f8b1ed92693e9c160e",
+      "source_sha256": "fd5d6713bc790baee0739c9ab49ca167b805604004de9e235d0d2e931c7c419b",
       "role": "overview"
     },
     {
@@ -420,7 +420,7 @@
       "document_id": "urn:iisacc:document:83d9257fb9e61111c8598369b949e767e40044fb57c760d80237ea80fd570449",
       "source": "docs/Skills.md",
       "agent_json": "docs/Skills.agent.json",
-      "source_sha256": "daa607eb417854c0f4dd15b69db7dd839fe99fada8e60507824306f5a9d9f54b",
+      "source_sha256": "6b214f7f4df19838c383eed66d8e1fb5d2448ce6f9bafd5bb93ed751c579659a",
       "role": "guide"
     },
     {
@@ -504,7 +504,7 @@
       "document_id": "urn:iisacc:document:6606d91cdd65fb636a74a01fac73d4203a00ebf2eecd17e8196c4ae08cca474e",
       "source": "docs/documentation-structure.md",
       "agent_json": "docs/documentation-structure.agent.json",
-      "source_sha256": "c83d355e9e6242e89a5086ad3ff02d64f8a6cc1b84fd9a3fe9a5bb5114c937a6",
+      "source_sha256": "137bccaca24e9669ac3f03667354a86c5b448556e0375f7b4e4a2d8b53df67de",
       "role": "guide"
     }
   ],

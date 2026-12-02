@@ -30,7 +30,12 @@ Use Read to open $filename, then report its exact contents.
 `find-iso`는 운영체제·버전·아키텍처와 매체 유형에 맞는 공식 ISO 출처를 찾는 내장
 스킬이다. 라이브러리에 포함된 원본은 설치 위치나 현재 작업 디렉터리에 의존하지 않는다.
 `SkillOptions::builtins`의 `BuiltinSkillPolicy::Automatic`은 독립 탐색에서는 내장 스킬을
-포함하지 않고, Engine에서는 WebFetch를 활성화한 경우에 포함한다. 호스트는
+포함하지 않고, Engine에서는 내장 WebFetch를 활성화했거나 생성 시 호스트가
+`WebFetch` 또는 `WebSearch`라는 도구를 등록한 경우에 포함한다. 지연 도구도
+등록된 도구로 취급한다. 자동 판단은 엔진 생성 시점의 도구 목록을 기준으로 하며,
+이후 도구를 추가할 호스트는 `Enabled`를 명시할 수 있다. 이름을 감지해도 해당
+도구가 검색이나 페이지 조회를 실제로 지원한다는 보장은 없으며, 접근 권한은 기존
+정책이 별도로 결정한다. 호스트는
 `BuiltinSkillPolicy::Enabled` 또는 `BuiltinSkillPolicy::Disabled`로
 명시적으로 선택할 수 있다. 사용자 지정 디렉터리·프로젝트·호스트 제공 스킬이 같은
 이름이면 기존 우선순위를 유지하고 내장 항목은 `shadowed`로 보고한다. 내장 항목도
@@ -55,8 +60,8 @@ Use Read to open $filename, then report its exact contents.
 agent::EngineOptions options;
 options.sessionsDirectory = "/private/agent-state/sessions";
 options.webFetchEnabled = true; // 자동 노출; 권한 정책은 호스트가 따로 지정
-// WebFetch 대신 호스트가 검색 도구를 주입할 때는 명시적으로 활성화할 수 있다.
-options.skills.builtins = agent::BuiltinSkillPolicy::Enabled;
+// 또는 엔진 생성 전에 호스트 registry에 WebSearch/WebFetch를 등록해 자동 노출한다.
+// 도구를 나중에 등록할 때는 options.skills.builtins = agent::BuiltinSkillPolicy::Enabled;
 agent::Engine engine(hostModel, hostTools, hostPolicy, options);
 auto session = engine.createSession("model://local-model", "/workspace/project");
 agent::RunRequest request{session.id};
