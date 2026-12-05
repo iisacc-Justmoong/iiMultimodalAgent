@@ -31,8 +31,9 @@ Use Read to open $filename, then report its exact contents.
 스킬이다. 라이브러리에 포함된 원본은 설치 위치나 현재 작업 디렉터리에 의존하지 않는다.
 `SkillOptions::builtins`의 `BuiltinSkillPolicy::Automatic`은 독립 탐색에서는 내장 스킬을
 포함하지 않고, Engine에서는 내장 WebFetch를 활성화했거나 생성 시 호스트가
-`WebFetch` 또는 `WebSearch`라는 도구를 등록한 경우에 포함한다. 지연 도구도
-등록된 도구로 취급한다. 자동 판단은 엔진 생성 시점의 도구 목록을 기준으로 하며,
+`WebFetch` 또는 `WebSearch`라는 도구를 등록한 경우에 포함한다. 도구 레지스트리와
+`additionalTools`, `additionalToolsProvider`가 생성 시 제공한 도구를 모두 살피며,
+지연 도구도 등록된 도구로 취급한다. 자동 판단은 엔진 생성 시점의 도구 목록을 기준으로 하며,
 이후 도구를 추가할 호스트는 `Enabled`를 명시할 수 있다. 이름을 감지해도 해당
 도구가 검색이나 페이지 조회를 실제로 지원한다는 보장은 없으며, 접근 권한은 기존
 정책이 별도로 결정한다. 호스트는
@@ -50,6 +51,26 @@ Use Read to open $filename, then report its exact contents.
 않은 상태에서 파일 해시나 서명을 검증했다고 주장하지 않는다. 링크 만료, 로그인 및
 동적 페이지는 제공자가 확인한 범위만 보고한다. WebSearch 기능 자체는 이 스킬에 의해
 새로 구현되지 않는다.
+
+2026-12-03의 스킬·웹 조회·API·Python 관련 선택 검사는 통과했다. 별도 전체
+회귀에서는 207건 중 6건이 실패했고, 현재 빌드에서 그 여섯 항목을 다시 실행해
+같은 실패를 확인했다. 한 건은 에이전트 훅 진단값, 두 건은 공식 MCP 클라이언트의
+도구 목록 기대값 차이이며, 나머지 세 건은 모델 매니페스트를 읽지 못했다.
+재검사 기록은 `build/iso-skill-previous-failures-recheck-20261203.log`다. 이 검사는
+실제 공개 웹 검색이나 이 스킬을 Virtual Devices에 통합한 검증이 아니다.
+에이전트 훅 검사는 여섯 번 반복했을 때 세 번 실패했다. 훅 결과의 문서화된 병합
+순서는 완료 순서지만 해당 검사는 특정 진단이 첫 번째일 것으로 가정한다. 기록은
+`build/iso-skill-hooks-repro-20261204.log`다. 두 MCP 검사는 기존 `Delete` 도구를
+목록에 포함하지 않는 기대값과 충돌한다.
+2026-12-04에 확인한 기본 설치본 `~/.local/SDK/iiMultimodalAgent`에는 이 내장
+스킬이 아직 포함되지 않았다. 새 구현은 소스 빌드와 iiSDKBuilder의 격리 설치본,
+`~/.local/SDK/iiMultimodalAgent-find-iso` 별도 설치본에 있다. 별도 설치본의 스킬
+파일 해시는 소스와 일치한다. 위 전체 회귀 실패를 해결하지 않은 상태에서 기본
+설치본은 교체하지 않았다.
+구 설치 라이브러리와 새 빌드의 심벌을 비교하면 구 내보내기 31개가 새 파일에 없고
+그중 30개는 iiFileProvider에 속한다. 새 빌드는 다른 FileProvider 동적 의존성을
+사용한다. 이 비교는 전체 ABI 호환성 검사가 아니며 기록은
+`build/iso-skill-abi-audit-20261204.json`이다.
 
 내장 원본은 라이브러리에 포함되며 설치 시 `share/iiMultimodalAgent/skills/`에도 읽을
 수 있는 사본이 놓인다. 예를 들어 [Debian의 이미지 검증 안내](https://www.debian.org/CD/verify)는

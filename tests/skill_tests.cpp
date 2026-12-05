@@ -188,6 +188,34 @@ public:
             CTEST_CHECK(disabled.skills(disabledSession.id).skills.isEmpty());
         }
     }
+    // Static and provider-supplied host tools share the same initial catalog
+    // contract as registry tools; detection itself must not grant permissions.
+    void additionalWebToolsOfferBuiltinIsoSkill() {
+        QTemporaryDir d;
+        for (const auto& name : QStringList{"WebSearch", "WebFetch"}) {
+            for (bool provider : {false, true}) {
+                auto registry = std::make_shared<a::ToolRegistry>();
+                a::Tool web;
+                web.definition.name = name;
+                web.definition.deferred = true;
+                web.execute = [](const QJsonObject&, const a::ToolContext&) { return a::ToolResult{"fixture", {}, false}; };
+                a::EngineOptions options{.decision={.enabled=false}};
+                options.sessionsDirectory = d.filePath(name + (provider ? "-provider" : "-static"));
+                if (provider) options.additionalToolsProvider = [web] { return QList<a::Tool>{web}; };
+                else options.additionalTools.append(web);
+                auto model = std::make_shared<Model>();
+                auto policy = std::make_shared<a::RulePolicy>();
+                a::Engine engine(model, registry, policy, options);
+                const auto session = engine.createSession("fixture", d.path());
+                CTEST_COMPARE(engine.skills(session.id).skills.size(), 1);
+                CTEST_COMPARE(engine.skills(session.id).skills.first().name, "find-iso");
+                a::RunRequest request{session.id};
+                request.skill = "find-iso";
+                request.skillArguments = "Debian arm64";
+                CTEST_COMPARE(engine.run(request).result.get().status, a::RunStatus::Completed);
+            }
+        }
+    }
     void injectedSearchAndFetchRespectTheHostPolicy() {
         QTemporaryDir d;
         auto registry=std::make_shared<a::ToolRegistry>();
@@ -396,6 +424,7 @@ int main(int argc, char** argv)
     runner.run("webEnabledEngineOffersBuiltinIsoSkill", [&] { tests.webEnabledEngineOffersBuiltinIsoSkill(); });
     runner.run("builtinIsoSkillUsesWebToolsUnderHostPermission", [&] { tests.builtinIsoSkillUsesWebToolsUnderHostPermission(); });
     runner.run("injectedWebToolsOfferBuiltinIsoSkill", [&] { tests.injectedWebToolsOfferBuiltinIsoSkill(); });
+    runner.run("additionalWebToolsOfferBuiltinIsoSkill", [&] { tests.additionalWebToolsOfferBuiltinIsoSkill(); });
     runner.run("injectedSearchAndFetchRespectTheHostPolicy", [&] { tests.injectedSearchAndFetchRespectTheHostPolicy(); });
     runner.run("delimiterWhitespaceDoesNotHideInvocationFlags", [&] { tests.delimiterWhitespaceDoesNotHideInvocationFlags(); });
     runner.run("compactionDoesNotReplayOldSkillAndOtherToolsCannotInject", [&] { tests.compactionDoesNotReplayOldSkillAndOtherToolsCannotInject(); });

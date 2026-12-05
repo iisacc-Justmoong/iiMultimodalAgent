@@ -156,23 +156,21 @@ public:
         if(this->options.sessionHistoryEnabled)history=std::make_shared<SessionHistory>(this->options.sessionsDirectory,this->options.sessionHistory);
         if(this->options.fileCheckpointsEnabled)checkpoints=std::make_shared<FileCheckpoints>(QDir(this->options.sessionsDirectory).filePath("file-checkpoints"));
         if(!this->options.lsp.servers.isEmpty()){auto config=this->options.lsp;config.protectedPaths.append(this->options.sessionsDirectory);lsp=std::make_shared<Lsp>(std::move(config),this->policy);}
-        if(this->options.skills.builtins == BuiltinSkillPolicy::Automatic) {
-            // Observe the host's initial registry, including deferred tools;
-            // skill discovery never changes the tool's permissions or lifetime.
-            bool webAvailable = this->options.webFetchEnabled;
-            if (!webAvailable) {
-                const auto definitions = this->registry->definitions();
-                webAvailable = std::any_of(definitions.cbegin(), definitions.cend(), [](const auto& tool) {
-                    return tool.name == "WebSearch" || tool.name == "WebFetch";
-                });
-            }
-            this->options.skills.builtins = webAvailable ? BuiltinSkillPolicy::Enabled : BuiltinSkillPolicy::Disabled;
-        }
         if(this->options.webFetchEnabled)web=std::make_shared<WebFetch>(this->model,this->options.webFetch);
         if(this->options.worktrees.enabled)worktrees=std::make_shared<Worktrees>(QDir(this->options.sessionsDirectory).filePath("worktrees"),this->options.worktrees);
         mediaTools = multimodalTools(this->options.multimodal);
         auto configured = this->registry->snapshot();
         for (const auto& tool : additionalTools()) configured->add(tool);
+        if(this->options.skills.builtins == BuiltinSkillPolicy::Automatic) {
+            // Use the same initial snapshot as the host's tool validation,
+            // including deferred and injected tools. This grants no authority
+            // and does not call a dynamic provider an extra time.
+            const auto definitions = configured->definitions();
+            const bool webAvailable = std::any_of(definitions.cbegin(), definitions.cend(), [](const auto& tool) {
+                return tool.name == "WebSearch" || tool.name == "WebFetch";
+            });
+            this->options.skills.builtins = webAvailable ? BuiltinSkillPolicy::Enabled : BuiltinSkillPolicy::Disabled;
+        }
         if (this->options.skills.enabled) {
             configured->add(detail::skillTool({}, this->options.skills)); // Reserve the native Skill identity.
         }
