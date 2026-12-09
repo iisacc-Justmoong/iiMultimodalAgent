@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(iiMultimodalAgent VERSION 0.1.0 LANGUAGES CXX)
 set(iiMultimodalAgent_SPDX_LICENSE "Apache-2.0")
+include(./cmake/ModuleImports.cmake)
 option(IIMULTIMODALAGENT_BUILD_HARNESS
     "Build the Qt harness and host-dependent tools. OFF configures only the Qt-free diagnostics library and its tests."
     ON)
@@ -11,17 +12,20 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
 include(cmake/SourceHeaders.cmake)
+find_package(iiSDKCore 0.18 CONFIG REQUIRED COMPONENTS Contracts)
 
 add_library(iiMultimodalAgentFailureDiagnostics INTERFACE)
 add_library(iiMultimodalAgent::FailureDiagnostics ALIAS iiMultimodalAgentFailureDiagnostics)
 set_target_properties(iiMultimodalAgentFailureDiagnostics PROPERTIES EXPORT_NAME FailureDiagnostics)
 target_compile_features(iiMultimodalAgentFailureDiagnostics INTERFACE cxx_std_23)
+target_link_libraries(iiMultimodalAgentFailureDiagnostics INTERFACE iiSDKCore::Contracts)
 target_include_directories(iiMultimodalAgentFailureDiagnostics INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src> $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include> $<INSTALL_INTERFACE:include>)
 install(TARGETS iiMultimodalAgentFailureDiagnostics EXPORT iiMultimodalAgentFailureDiagnosticsTargets COMPONENT FailureDiagnostics)
 install(EXPORT iiMultimodalAgentFailureDiagnosticsTargets NAMESPACE iiMultimodalAgent::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiMultimodalAgent COMPONENT FailureDiagnostics)
 install(FILES src/Diagnostics/FailureReport.h DESTINATION include/iiMultimodalAgent/diagnostics COMPONENT FailureDiagnostics)
+install(FILES LICENSE NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent COMPONENT FailureDiagnostics)
 if(BUILD_TESTING)
     add_test(NAME iiMultimodalAgent.license COMMAND ${CMAKE_COMMAND} -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/license.cmake)
     add_test(NAME iiMultimodalAgent.source_layout COMMAND ${CMAKE_COMMAND} -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake)
@@ -68,6 +72,7 @@ find_package(iiVoiceOver 0.2 CONFIG REQUIRED)
 find_package(iiFileProvider 0.6 CONFIG REQUIRED)
 find_package(iiFileProviderNative 0.8.2 CONFIG REQUIRED)
 find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Runtime HINTS "$ENV{HOME}/.local/SDK/iiSDKCore")
+find_package(iiNetwork 0.6 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiNetwork")
 find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Core Network)
 find_package(Threads REQUIRED)
 if(WIN32)
@@ -101,7 +106,8 @@ set_target_properties(iiMultimodalAgentImages PROPERTIES
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 add_library(iiMultimodalAgent SHARED ${_agent_sources}
     src/Agent/Tools/MultimodalTools.cpp
-    src/providers/ImageLoader.cpp)
+    src/providers/ImageLoader.cpp
+    resources/skills.qrc)
 add_dependencies(iiMultimodalAgent iiMultimodalAgentImages)
 add_library(iiMultimodalAgent::iiMultimodalAgent ALIAS iiMultimodalAgent)
 target_compile_features(iiMultimodalAgent PUBLIC cxx_std_23)
@@ -111,7 +117,7 @@ target_link_libraries(iiMultimodalAgent
     PRIVATE "$<LINK_ONLY:iiFileProvider::Native>"
     PUBLIC iiLocalLLM::iiLocalLLM iiDecision::iiDecision
         iiMultimodalAgentImageTypes iiAudioGen::iiAudioGen iiVoiceOver::iiVoiceOver iiSDKCore::Runtime
-    PRIVATE iiFileProvider::iiFileProvider Threads::Threads ${CMAKE_DL_LIBS})
+    PRIVATE iiFileProvider::iiFileProvider iiNetwork::iiNetwork Threads::Threads ${CMAKE_DL_LIBS})
 if(APPLE AND _native_provider_kind STREQUAL "SHARED_LIBRARY")
     target_link_options(iiMultimodalAgent BEFORE PUBLIC
         "LINKER:-needed_library,$<TARGET_FILE:iiFileProvider::Native>")
@@ -122,7 +128,7 @@ target_include_directories(iiMultimodalAgent PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/cpp-httplib")
 set_target_properties(iiMultimodalAgent PROPERTIES
-    AUTOMOC ON CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
+    AUTOMOC ON AUTORCC ON CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN YES VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     INSTALL_RPATH_USE_LINK_PATH TRUE)
@@ -196,11 +202,14 @@ install(DIRECTORY src/Views/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAg
 if(NOT EMSCRIPTEN)
     install(FILES src/python/iiquestion_presentation.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
 endif()
+install(FILES src/python/iimagent_skills.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
 install(DIRECTORY src/Legacy/qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/legacy/qml
     FILES_MATCHING PATTERN "*.qml")
-install(FILES catalog/harness-parity.json README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md
+install(FILES catalog/harness-parity.json README.md THIRD_PARTY_NOTICES.md
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/docs)
+install(DIRECTORY resources/skills/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/skills
+    FILES_MATCHING PATTERN "SKILL.md")
 install(FILES third_party/cpp-httplib/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME cpp-httplib.LICENSE)
 install(FILES third_party/jsoncons/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME jsoncons.LICENSE)
 install(FILES third_party/jsoncons/A5HASH-LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME jsoncons-A5HASH.LICENSE)

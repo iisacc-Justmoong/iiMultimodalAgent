@@ -9,15 +9,13 @@
 
 ## 발생 지점과 기록
 
-| 경로 | 발생 시점과 reason |
-|---|---|
-| C++ endSession(id, reason) | 해당 세션 정리가 끝난 뒤, 지정한 사유 |
-| C++ close(), 소멸자 | 이 Engine이 만진 세션을 정리, 기본 other |
-| 인증 API agent.sessions.end | 호출 앱 소유 세션만 종료, 기본 other |
-| API close(), daemon 정상 종료 | 클라이언트별 활성 세션 종료, other |
-|MCP new_session=true| 교체 전 대화 종료, clear |
-| MCP 연결 종료·HTTP DELETE·서버 종료 | 그 연결의 대화 종료, other |
-| MCP stdio EOF·파이프 단절·SIGINT·SIGTERM | serveStdio 정리와 연결 종료, other |
+- 경로: C++ endSession(id, reason); 발생 시점과 reason: 해당 세션 정리가 끝난 뒤, 지정한 사유
+- 경로: C++ close(), 소멸자; 발생 시점과 reason: 이 Engine이 만진 세션을 정리, 기본 other
+- 경로: 인증 API agent.sessions.end; 발생 시점과 reason: 호출 앱 소유 세션만 종료, 기본 other
+- 경로: API close(), daemon 정상 종료; 발생 시점과 reason: 클라이언트별 활성 세션 종료, other
+- 경로: MCP new_session=true; 발생 시점과 reason: 교체 전 대화 종료, clear
+- 경로: MCP 연결 종료·HTTP DELETE·서버 종료; 발생 시점과 reason: 그 연결의 대화 종료, other
+- 경로: MCP stdio EOF·파이프 단절·SIGINT·SIGTERM; 발생 시점과 reason: serveStdio 정리와 연결 종료, other
 
 허용 사유는 clear, resume, logout, prompt_input_exit, other, bypass_permissions_disabled이다. 사용자에게 새 로그아웃 UI나 권한 모드를 제공한다는 뜻은 아니다. C++ 호스트/API가 실제 동작에 맞는 사유를 선택한다. 잘못된 사유는 취소나 정리 전에 거부한다.
 
@@ -59,7 +57,7 @@ ended는 활성화가 종료되었는지, timed_out은 훅의 공통 예산 소�
 
 ## 근거와 검증
 
-고정 참조 c8cd253554319f32ff64ff7000636199f720c9bc의 utils/hooks.ts(executeSessionEndHooks, executeHooksOutsideREPL, getSessionEndHookTimeoutMs), utils/gracefulShutdown.ts, commands/clear/conversation.ts, entrypoints/sdk/coreSchemas.ts의 실제 호출·출력·사유를 읽었다. 참조의 기본 1.5초 종료 예산과 비차단 정리 의미를 사용한다. JS 실행기나 새 생산 의존성을 도입하지 않고 기존 Qt JSON·QThreadPool·명령 프로세스 실행기와 표준 C++ 스레드를 재사용한다.
+고정 참조 c8cd253554319f32ff64ff7000636199f720c9bc의 utils/hooks.ts(executeSessionEndHooks, executeHooksOutsideREPL, getSessionEndHookTimeoutMs), utils/gracefulShutdown.ts, commands/clear/conversation.ts, Entrypoints/sdk/coreSchemas.ts의 실제 호출·출력·사유를 읽었다. 참조의 기본 1.5초 종료 예산과 비차단 정리 의미를 사용한다. JS 실행기나 새 생산 의존성을 도입하지 않고 기존 Qt JSON·QThreadPool·명령 프로세스 실행기와 표준 C++ 스레드를 재사용한다.
 
 tests/session_end_tests.cpp는 활성화별 중복 방지·기록 보존·재개·직접/대기 실행 취소·네이티브 도구 취소·API 소유권·접수 대기 요청 취소·예외·실제 명령의 공통 예산을 검사한다. tests/mcp_server_tests.cpp는 교체/연결별 정리와 중복 종료를 검사한다. tests/command_hooks_wire.py는 인증 HTTP·native IPC CLI·MCP HTTP DELETE·공식 SDK stdio 종료·SIGINT/SIGTERM 및 선택적 실제 Qwen 추론을 검사한다. 실행 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. 전체 훅 및 하네스 호환은 여전히 [HarnessParity.md](HarnessParity.md)의 partial이다.
 

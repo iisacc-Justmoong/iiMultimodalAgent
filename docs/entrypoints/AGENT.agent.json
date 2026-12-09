@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "5ba9e7e82c91c7a2d6555676c085af79a44f1df6da0718c9b17c7aa056008af7",
-    "bytes": 3512,
-    "line_count": 48,
+    "sha256": "8674a0991826b2604d08eb261c6edf5523c0e39e9a385f26e44b3bc28dd6f962",
+    "bytes": 3660,
+    "line_count": 53,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -129,7 +129,7 @@
       "kind": "paragraph",
       "start_line": 28,
       "end_line": 28,
-      "raw": "`Product` 아래의 iisacc 제품은 GNU Affero General Public License(AGPL)이다.\n"
+      "raw": "제3자와 벤더 코드는 원래 라이선스를 유지한다.\n"
     },
     {
       "id": "b000016",
@@ -140,46 +140,32 @@
     },
     {
       "id": "b000017",
-      "kind": "paragraph",
+      "kind": "html",
       "start_line": 30,
       "end_line": 30,
-      "raw": "제3자와 벤더 코드는 원래 라이선스를 유지한다.\n"
-    },
-    {
-      "id": "b000018",
-      "kind": "blank",
-      "start_line": 31,
-      "end_line": 31,
-      "raw": "\n"
-    },
-    {
-      "id": "b000019",
-      "kind": "html",
-      "start_line": 32,
-      "end_line": 32,
       "raw": "<!-- workspace-docs:agent:start -->\n"
     },
     {
-      "id": "b000020",
+      "id": "b000018",
       "kind": "heading",
-      "start_line": 33,
-      "end_line": 33,
+      "start_line": 31,
+      "end_line": 31,
       "raw": "## 문서 구조와 에이전트 탐색\n",
       "level": 2,
       "title": "문서 구조와 에이전트 탐색"
     },
     {
-      "id": "b000021",
+      "id": "b000019",
       "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000022",
+      "id": "b000020",
       "kind": "list",
-      "start_line": 35,
-      "end_line": 41,
+      "start_line": 33,
+      "end_line": 39,
       "raw": "- 프로젝트 루트의 `README.md`는 사람용 영문 진입 문서이며 `AGENT.md`는 에이전트 진입점이다.\n- 하위 인간용 Markdown과 구조화된 agent JSON을 함께 유지한다. Markdown이 원본이며 JSON은 원문 해시와 줄 범위를 가진 파생 문서이다.\n- 먼저 [docs/agent-index.json](docs/agent-index.json)에서 관련 문서와 JSON 투영을 찾는다. 원문 SHA-256이 다르면 현재 Markdown을 읽고 투영을 갱신한다.\n- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.\n- 기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.\n- 이 문서 재편 지침은 과거 작업의 기능 구현·배포를 자동 재개하라는 요청이 아니다. 현재 사용자의 작업 범위를 우선한다.\n- 문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.\n",
       "items": [
         {
@@ -220,6 +206,20 @@
       ]
     },
     {
+      "id": "b000021",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "paragraph",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.\n"
+    },
+    {
       "id": "b000023",
       "kind": "blank",
       "start_line": 42,
@@ -228,34 +228,78 @@
     },
     {
       "id": "b000024",
-      "kind": "paragraph",
-      "start_line": 43,
-      "end_line": 43,
-      "raw": "Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.\n"
-    },
-    {
-      "id": "b000025",
-      "kind": "blank",
-      "start_line": 44,
-      "end_line": 44,
-      "raw": "\n"
-    },
-    {
-      "id": "b000026",
       "kind": "fenced_code",
-      "start_line": 45,
-      "end_line": 47,
+      "start_line": 43,
+      "end_line": 45,
       "raw": "```sh\npython3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiMultimodalAgent\n```\n",
       "language": "sh",
       "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiMultimodalAgent\n",
       "closed": true
     },
     {
-      "id": "b000027",
+      "id": "b000025",
       "kind": "html",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "<!-- workspace-docs:agent:end -->\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
       "start_line": 48,
       "end_line": 48,
-      "raw": "<!-- workspace-docs:agent:end -->\n"
+      "raw": "---\n",
+      "id": "b000027"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리\n",
+      "id": "b000028"
+    },
+    {
+      "id": "b000029",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000030"
+    },
+    {
+      "id": "b000031",
+      "kind": "blank",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000032"
     }
   ],
   "outline": [
@@ -276,12 +320,20 @@
       "start_line": 24
     },
     {
-      "block_id": "b000020",
+      "block_id": "b000018",
       "parent_id": "b000001",
       "level": 2,
       "title": "문서 구조와 에이전트 탐색",
       "anchor": "문서-구조와-에이전트-탐색",
-      "start_line": 33
+      "start_line": 31
+    },
+    {
+      "block_id": "b000030",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 51
     }
   ],
   "indexes": {
@@ -294,6 +346,13 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000003",
+        "line": 7,
+        "text": "확인한 사실과 추정을 구분하고 원문 오류를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000009",
         "line": 22,
         "text": "취급하지 않는다.",
@@ -301,16 +360,30 @@
         "context": "paragraph"
       },
       {
-        "block_id": "b000022",
-        "line": 38,
+        "block_id": "b000020",
+        "line": 36,
         "text": "- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000020",
+        "line": 37,
+        "text": "- 기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000020",
+        "line": 39,
+        "text": "- 문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.",
         "basis": "lexical_match",
         "context": "list"
       }
     ],
     "commands": [
       {
-        "block_id": "b000026",
+        "block_id": "b000024",
         "language": "sh",
         "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiMultimodalAgent\n"
       }
@@ -338,17 +411,17 @@
         "line": 26
       },
       {
-        "block_id": "b000022",
+        "block_id": "b000020",
         "label": "docs/agent-index.json",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 37
+        "line": 35
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

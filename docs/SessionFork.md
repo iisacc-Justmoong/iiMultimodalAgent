@@ -53,6 +53,6 @@ MCP 네이티브 파일 도구도 Engine 세션의 artifact 디렉터리를 사�
 
 기준은 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/utils/fileHistory.ts:922` `copyFileHistoryForResume`이다. 참조는 이전 백업을 새 세션으로 hardlink하고 실패 시 copy하며 백업 이전에 성공한 snapshot만 기록한다. iiLocalLLM은 독립 복사와 새 transcript 게시 전 전체 실패 처리를 사용한다. Claude SDK와 동일 wire schema라고 주장하지 않는다.
 
-참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.
+참조의 경로들을 같은 구현으로 취급하면 안 된다. `screens/REPL.tsx:1791`은 fork의 계획 파일을 별도로 복사하고, `log.fileHistorySnapshots`가 있을 때 백업 이전을 호출한다. `utils/sessionRestore.ts:470`은 fork가 원본 worktree를 소유하지 않도록 해당 메타데이터를 제외한다. `commands/branch/branch.ts:102`는 메인 대화 메시지와 content-replacement 기록을 새 transcript에 쓰며 파일 이력 레코드는 그 복사 목록에 없다. `Entrypoints/agentSdkTypes.ts:268`의 공개 `forkSession`은 설명 주석과 달리 실제 본문이 미구현 오류를 던진다. 따라서 공개 SDK의 분기 구현이 완성되어 있다고 인용하지 않는다.
 
 `session_fork_tests.cpp`는 바이트/권한·경로·메시지 경계·부모 삭제 후 복원·손상/용량/권한 상속 실패 정리를 검사한다. API·체크포인트·subagent 테스트도 확장했다. `notebook_wire.py --forks`와 `notebook_runtime_smoke --forks`로 실제 전송 및 모델의 자식 백업 읽기를 검증한다. 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다. 대화 rewind UI·팀 공동 이력·원격 재개·전체 앱/플랫폼 검증은 남아 있다.

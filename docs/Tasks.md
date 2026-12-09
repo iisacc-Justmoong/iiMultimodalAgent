@@ -9,15 +9,13 @@
 
 분석 기준은 Exhen/claude-code-2.1.88의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`에서 관찰한 TaskCreate/Get/List/Update, TodoWrite 및 작업 선점 동작이다. TypeScript 구현은 복사하지 않는다. 현재 [Claude Code 공개 문서의 작업 목록](https://code.claude.com/docs/en/interactive-mode#task-list)은 참고 자료이며 고정 분석본과 동일한 버전이라고 가정하지 않는다.
 
-| 도구 | 주요 입력과 결과 |
-|---|---|
-| TaskCreate | `subject`, `description`, 선택 `activeForm`, `metadata`. `pending` 작업과 숫자 문자열 ID 생성 |
-| TaskGet | `taskId`. 전체 작업, 전체 의존 관계, `unresolvedBlockedBy` 반환 |
-| TaskList | 선택 `offset`, `limit`(1..100, 기본 100). 숫자 ID 순서, 요약 목록, 미완료 `blockedBy`, `total`, 필요 시 `nextOffset` |
-| TaskUpdate | `taskId`와 변경 필드. 상태는 `pending`, `in_progress`, `completed`, 삭제 동작 `deleted`. `owner`의 빈 문자열은 담당자 해제 |
-| TaskClaim | `taskId`, `owner`, 선택 `checkOwnerBusy`. 담당자·완료 상태·미완료 선행 작업을 한 잠금 안에서 검사하고 `in_progress`로 선점 |
-| TodoWrite | `todos`: `content`, `activeForm`, `status`를 가진 객체 배열로 전체 교체 |
-| TodoRead | 선택 `offset`, `limit`. 현재 Todo 목록과 페이지 정보 |
+- 도구: TaskCreate; 주요 입력과 결과: `subject`, `description`, 선택 `activeForm`, `metadata`. `pending` 작업과 숫자 문자열 ID 생성
+- 도구: TaskGet; 주요 입력과 결과: `taskId`. 전체 작업, 전체 의존 관계, `unresolvedBlockedBy` 반환
+- 도구: TaskList; 주요 입력과 결과: 선택 `offset`, `limit`(1..100, 기본 100). 숫자 ID 순서, 요약 목록, 미완료 `blockedBy`, `total`, 필요 시 `nextOffset`
+- 도구: TaskUpdate; 주요 입력과 결과: `taskId`와 변경 필드. 상태는 `pending`, `in_progress`, `completed`, 삭제 동작 `deleted`. `owner`의 빈 문자열은 담당자 해제
+- 도구: TaskClaim; 주요 입력과 결과: `taskId`, `owner`, 선택 `checkOwnerBusy`. 담당자·완료 상태·미완료 선행 작업을 한 잠금 안에서 검사하고 `in_progress`로 선점
+- 도구: TodoWrite; 주요 입력과 결과: `todos`: `content`, `activeForm`, `status`를 가진 객체 배열로 전체 교체
+- 도구: TodoRead; 주요 입력과 결과: 선택 `offset`, `limit`. 현재 Todo 목록과 페이지 정보
 
 모든 수정 도구는 선택 `expectedRevision`을 지원한다. 현재 목록의 `revision`과 다르면 효과 없이 실패한다. 호출자는 최신 목록을 읽고 수정 의도를 다시 판단해야 한다. 생성 ID는 삭제 후에도 재사용하지 않는다. 변경 없는 수정은 revision과 저장 파일을 바꾸지 않는다.
 

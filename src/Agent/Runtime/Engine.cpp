@@ -161,6 +161,16 @@ public:
         mediaTools = multimodalTools(this->options.multimodal);
         auto configured = this->registry->snapshot();
         for (const auto& tool : additionalTools()) configured->add(tool);
+        if(this->options.skills.builtins == BuiltinSkillPolicy::Automatic) {
+            // Use the same initial snapshot as the host's tool validation,
+            // including deferred and injected tools. This grants no authority
+            // and does not call a dynamic provider an extra time.
+            const auto definitions = configured->definitions();
+            const bool webAvailable = std::any_of(definitions.cbegin(), definitions.cend(), [](const auto& tool) {
+                return tool.name == "WebSearch" || tool.name == "WebFetch";
+            });
+            this->options.skills.builtins = webAvailable ? BuiltinSkillPolicy::Enabled : BuiltinSkillPolicy::Disabled;
+        }
         if (this->options.skills.enabled) {
             configured->add(detail::skillTool({}, this->options.skills)); // Reserve the native Skill identity.
         }

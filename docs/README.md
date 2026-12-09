@@ -5,77 +5,82 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-| Document | Agent JSON |
-| --- | --- |
-| [`AGENT.md`](../AGENT.md) | [JSON](entrypoints/AGENT.agent.json) |
-| [`README.md`](../README.md) | [JSON](entrypoints/README.agent.json) |
-| [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) | [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json) |
-| [`docs/AgentAPI.md`](AgentAPI.md) | [JSON](AgentAPI.agent.json) |
-| [`docs/AgentHarness.md`](AgentHarness.md) | [JSON](AgentHarness.agent.json) |
-| [`docs/AgentHooks.md`](AgentHooks.md) | [JSON](AgentHooks.agent.json) |
-| [`docs/AgentProfiles.md`](AgentProfiles.md) | [JSON](AgentProfiles.agent.json) |
-| [`docs/AsyncHooks.md`](AsyncHooks.md) | [JSON](AsyncHooks.agent.json) |
-| [`docs/BackgroundTasks.md`](BackgroundTasks.md) | [JSON](BackgroundTasks.agent.json) |
-| [`docs/BuildLayout.md`](BuildLayout.md) | [JSON](BuildLayout.agent.json) |
-| [`docs/CommandHooks.md`](CommandHooks.md) | [JSON](CommandHooks.agent.json) |
-| [`docs/Compaction.md`](Compaction.md) | [JSON](Compaction.agent.json) |
-| [`docs/ContextAdmission.md`](ContextAdmission.md) | [JSON](ContextAdmission.agent.json) |
-| [`docs/DecisionGate.md`](DecisionGate.md) | [JSON](DecisionGate.agent.json) |
-| [`docs/FailureDiagnostics.md`](FailureDiagnostics.md) | [JSON](FailureDiagnostics.agent.json) |
-| [`docs/FileCheckpoints.md`](FileCheckpoints.md) | [JSON](FileCheckpoints.agent.json) |
-| [`docs/HOST_TEST_PATHS.md`](HOST_TEST_PATHS.md) | [JSON](HOST_TEST_PATHS.agent.json) |
-| [`docs/HTTPHooks.md`](HTTPHooks.md) | [JSON](HTTPHooks.agent.json) |
-| [`docs/HarnessParity.md`](HarnessParity.md) | [JSON](HarnessParity.agent.json) |
-| [`docs/InputLifecycle.md`](InputLifecycle.md) | [JSON](InputLifecycle.agent.json) |
-| [`docs/InputQueue.md`](InputQueue.md) | [JSON](InputQueue.agent.json) |
-| [`docs/License.md`](License.md) | [JSON](License.agent.json) |
-| [`docs/LocalApplications.md`](LocalApplications.md) | [JSON](LocalApplications.agent.json) |
-| [`docs/Lsp.md`](Lsp.md) | [JSON](Lsp.agent.json) |
-| [`docs/MCP.md`](MCP.md) | [JSON](MCP.agent.json) |
-| [`docs/MCPHTTP.md`](MCPHTTP.md) | [JSON](MCPHTTP.agent.json) |
-| [`docs/MCPHTTPServer.md`](MCPHTTPServer.md) | [JSON](MCPHTTPServer.agent.json) |
-| [`docs/MCPServer.md`](MCPServer.md) | [JSON](MCPServer.agent.json) |
-| [`docs/McpOutputHooks.md`](McpOutputHooks.md) | [JSON](McpOutputHooks.agent.json) |
-| [`docs/McpPeerStartup.md`](McpPeerStartup.md) | [JSON](McpPeerStartup.agent.json) |
-| [`docs/MemoryDream.md`](MemoryDream.md) | [JSON](MemoryDream.agent.json) |
-| [`docs/MemoryExtraction.md`](MemoryExtraction.md) | [JSON](MemoryExtraction.agent.json) |
-| [`docs/MemoryRecall.md`](MemoryRecall.md) | [JSON](MemoryRecall.agent.json) |
-| [`docs/Migration.md`](Migration.md) | [JSON](Migration.agent.json) |
-| [`docs/MultimodalHarness.md`](MultimodalHarness.md) | [JSON](MultimodalHarness.agent.json) |
-| [`docs/MultimodalServices.md`](MultimodalServices.md) | [JSON](MultimodalServices.agent.json) |
-| [`docs/NativeQuestionView.md`](NativeQuestionView.md) | [JSON](NativeQuestionView.agent.json) |
-| [`docs/NativeToolTurns.md`](NativeToolTurns.md) | [JSON](NativeToolTurns.agent.json) |
-| [`docs/Notebooks.md`](Notebooks.md) | [JSON](Notebooks.agent.json) |
-| [`docs/PERFORMANCE.md`](PERFORMANCE.md) | [JSON](PERFORMANCE.agent.json) |
-| [`docs/PermissionRequest.md`](PermissionRequest.md) | [JSON](PermissionRequest.agent.json) |
-| [`docs/PermissionRequests.md`](PermissionRequests.md) | [JSON](PermissionRequests.agent.json) |
-| [`docs/PermissionSettings.md`](PermissionSettings.md) | [JSON](PermissionSettings.agent.json) |
-| [`docs/PermissionUpdates.md`](PermissionUpdates.md) | [JSON](PermissionUpdates.agent.json) |
-| [`docs/Permissions.md`](Permissions.md) | [JSON](Permissions.agent.json) |
-| [`docs/PlanMode.md`](PlanMode.md) | [JSON](PlanMode.agent.json) |
-| [`docs/Plugins.md`](Plugins.md) | [JSON](Plugins.agent.json) |
-| [`docs/Procedures.md`](Procedures.md) | [JSON](Procedures.agent.json) |
-| [`docs/ProjectContext.md`](ProjectContext.md) | [JSON](ProjectContext.agent.json) |
-| [`docs/ProjectMemory.md`](ProjectMemory.md) | [JSON](ProjectMemory.agent.json) |
-| [`docs/PromptHooks.md`](PromptHooks.md) | [JSON](PromptHooks.agent.json) |
-| [`docs/QuestionUI.md`](QuestionUI.md) | [JSON](QuestionUI.agent.json) |
-| [`docs/Rag.md`](Rag.md) | [JSON](Rag.agent.json) |
-| [`docs/RuntimeRetirement.md`](RuntimeRetirement.md) | [JSON](RuntimeRetirement.agent.json) |
-| [`docs/SessionClear.md`](SessionClear.md) | [JSON](SessionClear.agent.json) |
-| [`docs/SessionEnd.md`](SessionEnd.md) | [JSON](SessionEnd.agent.json) |
-| [`docs/SessionFork.md`](SessionFork.md) | [JSON](SessionFork.agent.json) |
-| [`docs/SessionHistory.md`](SessionHistory.md) | [JSON](SessionHistory.agent.json) |
-| [`docs/Skills.md`](Skills.md) | [JSON](Skills.agent.json) |
-| [`docs/SourceLayout.md`](SourceLayout.md) | [JSON](SourceLayout.agent.json) |
-| [`docs/Subagents.md`](Subagents.md) | [JSON](Subagents.agent.json) |
-| [`docs/Tasks.md`](Tasks.md) | [JSON](Tasks.agent.json) |
-| [`docs/Teams.md`](Teams.md) | [JSON](Teams.agent.json) |
-| [`docs/ToolDiscovery.md`](ToolDiscovery.md) | [JSON](ToolDiscovery.agent.json) |
-| [`docs/UserQuestions.md`](UserQuestions.md) | [JSON](UserQuestions.agent.json) |
-| [`docs/Verification.md`](Verification.md) | [JSON](Verification.agent.json) |
-| [`docs/WebFetch.md`](WebFetch.md) | [JSON](WebFetch.agent.json) |
-| [`docs/WindowsSessionHistory.md`](WindowsSessionHistory.md) | [JSON](WindowsSessionHistory.agent.json) |
-| [`docs/WorkingDirectories.md`](WorkingDirectories.md) | [JSON](WorkingDirectories.agent.json) |
-| [`docs/Worktrees.md`](Worktrees.md) | [JSON](Worktrees.agent.json) |
-| [`docs/documentation-structure.md`](documentation-structure.md) | [JSON](documentation-structure.agent.json) |
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
+- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json)
+- Document: [`docs/AgentAPI.md`](AgentAPI.md); Agent JSON: [JSON](AgentAPI.agent.json)
+- Document: [`docs/AgentHarness.md`](AgentHarness.md); Agent JSON: [JSON](AgentHarness.agent.json)
+- Document: [`docs/AgentHooks.md`](AgentHooks.md); Agent JSON: [JSON](AgentHooks.agent.json)
+- Document: [`docs/AgentProfiles.md`](AgentProfiles.md); Agent JSON: [JSON](AgentProfiles.agent.json)
+- Document: [`docs/AsyncHooks.md`](AsyncHooks.md); Agent JSON: [JSON](AsyncHooks.agent.json)
+- Document: [`docs/BackgroundTasks.md`](BackgroundTasks.md); Agent JSON: [JSON](BackgroundTasks.agent.json)
+- Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)
+- Document: [`docs/CommandHooks.md`](CommandHooks.md); Agent JSON: [JSON](CommandHooks.agent.json)
+- Document: [`docs/Compaction.md`](Compaction.md); Agent JSON: [JSON](Compaction.agent.json)
+- Document: [`docs/ContextAdmission.md`](ContextAdmission.md); Agent JSON: [JSON](ContextAdmission.agent.json)
+- Document: [`docs/DecisionGate.md`](DecisionGate.md); Agent JSON: [JSON](DecisionGate.agent.json)
+- Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)
+- Document: [`docs/FailureDiagnostics.md`](FailureDiagnostics.md); Agent JSON: [JSON](FailureDiagnostics.agent.json)
+- Document: [`docs/FileCheckpoints.md`](FileCheckpoints.md); Agent JSON: [JSON](FileCheckpoints.agent.json)
+- Document: [`docs/HOST_TEST_PATHS.md`](HOST_TEST_PATHS.md); Agent JSON: [JSON](HOST_TEST_PATHS.agent.json)
+- Document: [`docs/HTTPHooks.md`](HTTPHooks.md); Agent JSON: [JSON](HTTPHooks.agent.json)
+- Document: [`docs/HarnessParity.md`](HarnessParity.md); Agent JSON: [JSON](HarnessParity.agent.json)
+- Document: [`docs/InputLifecycle.md`](InputLifecycle.md); Agent JSON: [JSON](InputLifecycle.agent.json)
+- Document: [`docs/InputQueue.md`](InputQueue.md); Agent JSON: [JSON](InputQueue.agent.json)
+- Document: [`docs/LocalApplications.md`](LocalApplications.md); Agent JSON: [JSON](LocalApplications.agent.json)
+- Document: [`docs/Lsp.md`](Lsp.md); Agent JSON: [JSON](Lsp.agent.json)
+- Document: [`docs/MCP.md`](MCP.md); Agent JSON: [JSON](MCP.agent.json)
+- Document: [`docs/MCPHTTP.md`](MCPHTTP.md); Agent JSON: [JSON](MCPHTTP.agent.json)
+- Document: [`docs/MCPHTTPServer.md`](MCPHTTPServer.md); Agent JSON: [JSON](MCPHTTPServer.agent.json)
+- Document: [`docs/MCPServer.md`](MCPServer.md); Agent JSON: [JSON](MCPServer.agent.json)
+- Document: [`docs/McpOutputHooks.md`](McpOutputHooks.md); Agent JSON: [JSON](McpOutputHooks.agent.json)
+- Document: [`docs/McpPeerStartup.md`](McpPeerStartup.md); Agent JSON: [JSON](McpPeerStartup.agent.json)
+- Document: [`docs/MemoryDream.md`](MemoryDream.md); Agent JSON: [JSON](MemoryDream.agent.json)
+- Document: [`docs/MemoryExtraction.md`](MemoryExtraction.md); Agent JSON: [JSON](MemoryExtraction.agent.json)
+- Document: [`docs/MemoryRecall.md`](MemoryRecall.md); Agent JSON: [JSON](MemoryRecall.agent.json)
+- Document: [`docs/Migration.md`](Migration.md); Agent JSON: [JSON](Migration.agent.json)
+- Document: [`docs/MultimodalHarness.md`](MultimodalHarness.md); Agent JSON: [JSON](MultimodalHarness.agent.json)
+- Document: [`docs/MultimodalServices.md`](MultimodalServices.md); Agent JSON: [JSON](MultimodalServices.agent.json)
+- Document: [`docs/NativeQuestionView.md`](NativeQuestionView.md); Agent JSON: [JSON](NativeQuestionView.agent.json)
+- Document: [`docs/NativeToolTurns.md`](NativeToolTurns.md); Agent JSON: [JSON](NativeToolTurns.agent.json)
+- Document: [`docs/Notebooks.md`](Notebooks.md); Agent JSON: [JSON](Notebooks.agent.json)
+- Document: [`docs/PERFORMANCE.md`](PERFORMANCE.md); Agent JSON: [JSON](PERFORMANCE.agent.json)
+- Document: [`docs/PermissionRequest.md`](PermissionRequest.md); Agent JSON: [JSON](PermissionRequest.agent.json)
+- Document: [`docs/PermissionRequests.md`](PermissionRequests.md); Agent JSON: [JSON](PermissionRequests.agent.json)
+- Document: [`docs/PermissionSettings.md`](PermissionSettings.md); Agent JSON: [JSON](PermissionSettings.agent.json)
+- Document: [`docs/PermissionUpdates.md`](PermissionUpdates.md); Agent JSON: [JSON](PermissionUpdates.agent.json)
+- Document: [`docs/Permissions.md`](Permissions.md); Agent JSON: [JSON](Permissions.agent.json)
+- Document: [`docs/PlanMode.md`](PlanMode.md); Agent JSON: [JSON](PlanMode.agent.json)
+- Document: [`docs/Plugins.md`](Plugins.md); Agent JSON: [JSON](Plugins.agent.json)
+- Document: [`docs/Procedures.md`](Procedures.md); Agent JSON: [JSON](Procedures.agent.json)
+- Document: [`docs/ProjectContext.md`](ProjectContext.md); Agent JSON: [JSON](ProjectContext.agent.json)
+- Document: [`docs/ProjectMemory.md`](ProjectMemory.md); Agent JSON: [JSON](ProjectMemory.agent.json)
+- Document: [`docs/PromptHooks.md`](PromptHooks.md); Agent JSON: [JSON](PromptHooks.agent.json)
+- Document: [`docs/QuestionUI.md`](QuestionUI.md); Agent JSON: [JSON](QuestionUI.agent.json)
+- Document: [`docs/Rag.md`](Rag.md); Agent JSON: [JSON](Rag.agent.json)
+- Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)
+- Document: [`docs/SessionClear.md`](SessionClear.md); Agent JSON: [JSON](SessionClear.agent.json)
+- Document: [`docs/SessionEnd.md`](SessionEnd.md); Agent JSON: [JSON](SessionEnd.agent.json)
+- Document: [`docs/SessionFork.md`](SessionFork.md); Agent JSON: [JSON](SessionFork.agent.json)
+- Document: [`docs/SessionHistory.md`](SessionHistory.md); Agent JSON: [JSON](SessionHistory.agent.json)
+- Document: [`docs/Skills.md`](Skills.md); Agent JSON: [JSON](Skills.agent.json)
+- Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)
+- Document: [`docs/Subagents.md`](Subagents.md); Agent JSON: [JSON](Subagents.agent.json)
+- Document: [`docs/Tasks.md`](Tasks.md); Agent JSON: [JSON](Tasks.agent.json)
+- Document: [`docs/Teams.md`](Teams.md); Agent JSON: [JSON](Teams.agent.json)
+- Document: [`docs/ToolDiscovery.md`](ToolDiscovery.md); Agent JSON: [JSON](ToolDiscovery.agent.json)
+- Document: [`docs/UserQuestions.md`](UserQuestions.md); Agent JSON: [JSON](UserQuestions.agent.json)
+- Document: [`docs/Verification.md`](Verification.md); Agent JSON: [JSON](Verification.agent.json)
+- Document: [`docs/WebFetch.md`](WebFetch.md); Agent JSON: [JSON](WebFetch.agent.json)
+- Document: [`docs/WindowsSessionHistory.md`](WindowsSessionHistory.md); Agent JSON: [JSON](WindowsSessionHistory.agent.json)
+- Document: [`docs/WorkingDirectories.md`](WorkingDirectories.md); Agent JSON: [JSON](WorkingDirectories.agent.json)
+- Document: [`docs/Worktrees.md`](Worktrees.md); Agent JSON: [JSON](Worktrees.agent.json)
+- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.

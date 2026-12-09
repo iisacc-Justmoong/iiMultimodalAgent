@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Skills.md",
-    "sha256": "7cb8bcad5d3c407ed4c0e9a922f99cc9f4430a93bac492e252886c8d575fb3d4",
-    "bytes": 14814,
-    "line_count": 96,
+    "sha256": "a4847bb1801e4edd0eff5abad7fb3c6ff1c4fb6b4068f921a5906a494d8871e1",
+    "bytes": 20571,
+    "line_count": 173,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -156,13 +156,13 @@
       "raw": "\n"
     },
     {
-      "id": "b000019",
       "kind": "heading",
       "start_line": 28,
       "end_line": 28,
-      "raw": "## 인라인 실행과 복원\n",
+      "raw": "## 내장 ISO 찾기 스킬 계약\n",
       "level": 2,
-      "title": "인라인 실행과 복원"
+      "title": "내장 ISO 찾기 스킬 계약",
+      "id": "b000019"
     },
     {
       "id": "b000020",
@@ -172,333 +172,453 @@
       "raw": "\n"
     },
     {
-      "id": "b000021",
       "kind": "paragraph",
       "start_line": 30,
-      "end_line": 30,
-      "raw": "모델에는 호출 가능한 스킬의 이름·설명·인자 힌트·실행 컨텍스트를 임시 사용자 컨텍스트로 제공한다. 전체 본문은 호출 시 읽고 치환하여 사용자 역할 메시지로 주입한다. 시스템 프롬프트는 변경하지 않는다. 스킬 리소스 디렉터리와 세션 작업 디렉터리를 구분해 표시하며, 도구의 상대 경로 기준은 세션 작업 디렉터리로 유지한다. 각 호출의 경로·SHA-256·인자·호출 주체를 메시지 메타데이터에 저장한다. 주입된 본문에는 이미 로딩된 호출임을 표시한다. 모델에 전달하는 도구 결과 데이터는 success·status·commandName으로 제한하고 전체 메타데이터를 반복하지 않는다. 모델의 `Skill` 호출 결과와 같은 턴의 모든 도구 결과가 짝을 이룬 후 본문을 주입한다. 저장 직후 관찰자 오류나 프로세스 중단이 발생한 경우, 커밋된 도구 결과에서 누락된 본문을 한 번 복원한다. 복원을 위해 파일을 다시 읽거나 도구를 재실행하지 않는다.\n"
+      "end_line": 45,
+      "raw": "`find-iso`는 운영체제·버전·아키텍처와 매체 유형에 맞는 공식 ISO 출처를 찾는 내장\n스킬이다. 라이브러리에 포함된 원본은 설치 위치나 현재 작업 디렉터리에 의존하지 않는다.\n`SkillOptions::builtins`의 `BuiltinSkillPolicy::Automatic`은 독립 탐색에서는 내장 스킬을\n포함하지 않고, Engine에서는 내장 WebFetch를 활성화했거나 생성 시 호스트가\n`WebFetch` 또는 `WebSearch`라는 도구를 등록한 경우에 포함한다. 도구 레지스트리와\n`additionalTools`, `additionalToolsProvider`가 생성 시 제공한 도구를 모두 살피며,\n지연 도구도 등록된 도구로 취급한다. 자동 판단은 엔진 생성 시점의 도구 목록을 기준으로 하며,\n이후 도구를 추가할 호스트는 `Enabled`를 명시할 수 있다. 이름을 감지해도 해당\n도구가 검색이나 페이지 조회를 실제로 지원한다는 보장은 없으며, 접근 권한은 기존\n정책이 별도로 결정한다. 호스트는\n`BuiltinSkillPolicy::Enabled` 또는 `BuiltinSkillPolicy::Disabled`로\n명시적으로 선택할 수 있다. 사용자 지정 디렉터리·프로젝트·호스트 제공 스킬이 같은\n이름이면 기존 우선순위를 유지하고 내장 항목은 `shadowed`로 보고한다. 내장 항목도\n스킬 수·파일 크기·전체 입력 상한, 취소, 비활성화, 본문 스냅샷과 기존 권한 규칙을\n따른다. 내장 스킬은 추가 도구 권한을 요청하거나 승인하지 않는다.\n`SkillOptions`의 공개 구조체가 확장되므로 기존 C++ 소비자는 다시 빌드해야 한다.\n",
+      "id": "b000021"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 31,
-      "end_line": 31,
+      "start_line": 46,
+      "end_line": 46,
       "raw": "\n"
     },
     {
-      "id": "b000023",
       "kind": "paragraph",
-      "start_line": 32,
-      "end_line": 32,
-      "raw": "세션 재개·분기는 원래의 본문을 유지한다. 이후 스킬 파일이 바뀌거나 삭제되어도 이전 실행 내용은 바뀌지 않는다. 압축은 일반 대화와 같은 원본 보존·요약 규칙을 적용하므로 본문이 영구적으로 모델 컨텍스트에 고정되는 것은 아니다. 이 버전에는 참조 구현의 활성 스킬 전용 재주입 정책이 없다.\n"
+      "start_line": 47,
+      "end_line": 53,
+      "raw": "스킬은 사용 가능한 WebSearch가 있으면 검색하고, 없으면 WebFetch로 검색 결과 페이지와\n공식 배포자의 페이지를 조회한다. 검색 엔진이 차단되거나 도구·권한이 없으면 그 사실을\n알린다. 결과에는 확인한 공식 페이지, ISO 링크 또는 발급 절차, 버전·아키텍처·라이선스,\n제공되는 체크섬·서명 출처와 확인 수준을 구분한다. ISO 파일 자체를 읽거나 다운로드하지\n않은 상태에서 파일 해시나 서명을 검증했다고 주장하지 않는다. 링크 만료, 로그인 및\n동적 페이지는 제공자가 확인한 범위만 보고한다. WebSearch 기능 자체는 이 스킬에 의해\n새로 구현되지 않는다.\n",
+      "id": "b000023"
     },
     {
       "id": "b000024",
-      "kind": "blank",
-      "start_line": 33,
-      "end_line": 33,
-      "raw": "\n"
-    },
-    {
-      "id": "b000025",
-      "kind": "paragraph",
-      "start_line": 34,
-      "end_line": 34,
-      "raw": "`$ARGUMENTS`, `$ARGUMENTS[0]`, `$0`, frontmatter에 선언한 `$filename`, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_SESSION_ID}`를 지원한다. 작은따옴표·큰따옴표로 묶은 인자는 하나의 값이며 작은따옴표 외부의 역슬래시는 다음 문자를 이스케이프한다. 셸 변수·명령·연산자는 실행하거나 확장하지 않는다. 닫히지 않은 따옴표·이스케이프는 실패한다. 존재하지 않는 위치 인자는 빈 문자열이고, 인자 자리표시자가 없으면 비어 있지 않은 전체 인자를 `ARGUMENTS:`로 덧붙인다. 치환은 원문을 한 번만 순회하여 인자 안의 `$ARGUMENTS` 등을 다시 치환하지 않는다. 이는 참조의 shell-quote·단계별 재치환·오류 시 공백 분할과 구별되는 계약이다.\n"
-    },
-    {
-      "id": "b000026",
-      "kind": "blank",
-      "start_line": 35,
-      "end_line": 35,
-      "raw": "\n"
-    },
-    {
-      "id": "b000027",
-      "kind": "fenced_code",
-      "start_line": 36,
-      "end_line": 47,
-      "raw": "```cpp\nagent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.skills.directories = {\"/explicit/shared-skills\"};\nagent::Engine engine(model, tools, policy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nauto catalog = engine.skills(session.id).toJson();\nagent::RunRequest request{session.id};\nrequest.skill = \"inspect\";\nrequest.skillArguments = \"'file with spaces.txt'\";\nauto run = engine.run(request);\n```\n",
-      "language": "cpp",
-      "code": "agent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.skills.directories = {\"/explicit/shared-skills\"};\nagent::Engine engine(model, tools, policy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nauto catalog = engine.skills(session.id).toJson();\nagent::RunRequest request{session.id};\nrequest.skill = \"inspect\";\nrequest.skillArguments = \"'file with spaces.txt'\";\nauto run = engine.run(request);\n",
-      "closed": true
-    },
-    {
-      "id": "b000028",
-      "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
-      "raw": "\n"
-    },
-    {
-      "id": "b000029",
-      "kind": "paragraph",
-      "start_line": 49,
-      "end_line": 49,
-      "raw": "직접 호출은 `skill`과 `skill_arguments`를 지정한다. 선택적인 `prompt`를 함께 주면 본문 뒤에 추가 사용자 요청으로 저장한다. 일반 프롬프트의 `/inspect` 문자열은 자동 슬래시 명령으로 해석하지 않는다. 입력 큐는 아직 직접 스킬 호출 필드를 받지 않는다. `SkillOptions::enabled = false`이면 새 목록과 호출이 비활성화된다. 이미 저장된 대화 내용은 지우지 않는다.\n"
-    },
-    {
-      "id": "b000030",
-      "kind": "blank",
-      "start_line": 50,
-      "end_line": 50,
-      "raw": "\n"
-    },
-    {
-      "id": "b000031",
-      "kind": "heading",
-      "start_line": 51,
-      "end_line": 51,
-      "raw": "## API·MCP·CLI\n",
-      "level": 2,
-      "title": "API·MCP·CLI"
-    },
-    {
-      "id": "b000032",
-      "kind": "blank",
-      "start_line": 52,
-      "end_line": 52,
-      "raw": "\n"
-    },
-    {
-      "id": "b000033",
-      "kind": "paragraph",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "인증 API `agent.skills.list`는 `session_id`를 받아 메타데이터와 `shadowed`를 반환한다. `agent.run`은 `skill`, `skill_arguments`를 선택적으로 받으며 `skill`이 있으면 `prompt`를 생략할 수 있다. 다른 앱의 세션 ID는 기존 정책대로 404이다. `agent.info.skills_enabled`로 호스트 설정을 확인한다. 목록 조회에는 모델 로딩이 필요 없다.\n"
-    },
-    {
-      "id": "b000034",
       "kind": "blank",
       "start_line": 54,
       "end_line": 54,
       "raw": "\n"
     },
     {
-      "id": "b000035",
       "kind": "paragraph",
       "start_line": 55,
-      "end_line": 55,
-      "raw": "MCP에서는 엔진을 연결한 서버가 `iiMultimodalAgent.agent.skills.list`와 `iiMultimodalAgent.agent.run`의 동일한 스킬 인자를 제공한다. 연결마다 다른 대화를 사용한다. `iimagent-mcp`의 `--skills-dir DIR`, `--no-skills`와 데몬의 `--agent-skills-dir DIR`, `--agent-no-skills`로 호스트가 탐색을 제어한다. 이 버전은 MCP 서버에서 내려온 원격 스킬을 소비하거나 `prompts/list`로 로컬 스킬을 공개하지 않는다.\n"
+      "end_line": 73,
+      "raw": "2026-12-03의 스킬·웹 조회·API·Python 관련 선택 검사는 통과했다. 별도 전체\n회귀에서는 207건 중 6건이 실패했고, 현재 빌드에서 그 여섯 항목을 다시 실행해\n같은 실패를 확인했다. 한 건은 에이전트 훅 진단값, 두 건은 공식 MCP 클라이언트의\n도구 목록 기대값 차이이며, 나머지 세 건은 모델 매니페스트를 읽지 못했다.\n재검사 기록은 `build/iso-skill-previous-failures-recheck-20261203.log`다. 이 검사는\n실제 공개 웹 검색이나 이 스킬을 Virtual Devices에 통합한 검증이 아니다.\n에이전트 훅 검사는 여섯 번 반복했을 때 세 번 실패했다. 훅 결과의 문서화된 병합\n순서는 완료 순서지만 해당 검사는 특정 진단이 첫 번째일 것으로 가정한다. 기록은\n`build/iso-skill-hooks-repro-20261204.log`다. 두 MCP 검사는 기존 `Delete` 도구를\n목록에 포함하지 않는 기대값과 충돌한다.\n2026-12-04에 확인한 기본 설치본 `~/.local/SDK/iiMultimodalAgent`에는 이 내장\n스킬이 아직 포함되지 않았다. 새 구현은 소스 빌드와 iiSDKBuilder의 격리 설치본,\n`~/.local/SDK/iiMultimodalAgent-find-iso` 별도 설치본에 있다. 별도 설치본의 스킬\n파일 해시는 소스와 일치한다. 위 전체 회귀 실패를 해결하지 않은 상태에서 기본\n설치본은 교체하지 않았다.\n구 설치 라이브러리와 새 빌드의 심벌을 비교하면 구 내보내기 31개가 새 파일에 없고\n그중 30개는 iiFileProvider에 속한다. 새 빌드는 다른 FileProvider 동적 의존성을\n사용한다. 이 비교는 전체 ABI 호환성 검사가 아니며 기록은\n`build/iso-skill-abi-audit-20261204.json`이다.\n",
+      "id": "b000025"
     },
     {
-      "id": "b000036",
+      "id": "b000026",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 75,
+      "end_line": 78,
+      "raw": "내장 원본은 라이브러리에 포함되며 설치 시 `share/iiMultimodalAgent/skills/`에도 읽을\n수 있는 사본이 놓인다. 예를 들어 [Debian의 이미지 검증 안내](https://www.debian.org/CD/verify)는\n체크섬 목록과 서명을 별도로 검증하는 출처이다. 실제 검색 결과와 권한, 모델의 지시\n이행은 이 예시 자체로 보증되지 않는다.\n",
+      "id": "b000027"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n"
+    },
+    {
       "kind": "fenced_code",
-      "start_line": 57,
-      "end_line": 60,
-      "raw": "```sh\niillm --auth-file /private/token agent skills list SESSION_ID\niillm --auth-file /private/token agent skills run SESSION_ID skill-request.json\n```\n",
-      "language": "sh",
-      "code": "iillm --auth-file /private/token agent skills list SESSION_ID\niillm --auth-file /private/token agent skills run SESSION_ID skill-request.json\n",
-      "closed": true
-    },
-    {
-      "id": "b000038",
-      "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
-      "raw": "\n"
-    },
-    {
-      "id": "b000039",
-      "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
-      "raw": "`skill-request.json`은 `{\"skill\":\"inspect\",\"skill_arguments\":\"input.txt\"}` 형식이다. 실행 실패 시 위 CLI 명령은 종료 코드 1을 반환한다. `iillm`은 기존의 얇은 IPC 클라이언트이며 로컬 파일 탐색·추론은 데몬에서만 실행된다.\n"
-    },
-    {
-      "id": "b000040",
-      "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
-      "raw": "\n"
-    },
-    {
-      "id": "b000041",
-      "kind": "heading",
-      "start_line": 64,
-      "end_line": 64,
-      "raw": "## 제한과 참조 범위\n",
-      "level": 2,
-      "title": "제한과 참조 범위"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
-      "raw": "\n"
-    },
-    {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 66,
-      "end_line": 66,
-      "raw": "기본 제한은 파일당 128 KiB, 읽은 파일 합계 512 KiB, 스킬 128개, 조사 항목 4,096개, 추가 디렉터리 64개이다. YAML 헤더는 16 KiB·깊이 16·이벤트 4,096개 이내이고 인자는 65,536자, 확장된 본문은 512 Ki 문자 이내이다. POSIX에서는 정규 파일 여부와 각 경로 구성요소를 `openat`/`O_NOFOLLOW`로 다시 확인한다. 비-POSIX 구현은 정규 파일과 canonical 경계 검사를 사용하며 동일한 디스크립터 기반 경합 방어를 제공하지 않는다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "\n"
-    },
-    {
-      "id": "b000045",
-      "kind": "paragraph",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 번들·플러그인·설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.\n"
-    },
-    {
-      "id": "b000046",
-      "kind": "blank",
-      "start_line": 69,
-      "end_line": 69,
-      "raw": "\n"
-    },
-    {
-      "id": "b000047",
-      "kind": "heading",
-      "start_line": 70,
-      "end_line": 70,
-      "raw": "## 별도 자식에서 실행\n",
-      "level": 2,
-      "title": "별도 자식에서 실행"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 71,
-      "end_line": 71,
-      "raw": "\n"
-    },
-    {
-      "id": "b000049",
-      "kind": "fenced_code",
-      "start_line": 72,
-      "end_line": 80,
-      "raw": "```markdown\n---\ndescription: Inspect a file in an isolated reader conversation\ncontext: fork\nagent: Explore\nmodel: inherit\n---\nRead $0 and return the observed result.\n```\n",
-      "language": "markdown",
-      "code": "---\ndescription: Inspect a file in an isolated reader conversation\ncontext: fork\nagent: Explore\nmodel: inherit\n---\nRead $0 and return the observed result.\n",
-      "closed": true
-    },
-    {
-      "id": "b000050",
-      "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
-      "raw": "\n"
-    },
-    {
-      "id": "b000051",
-      "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 82,
-      "raw": "`Subagents::attach(options, owner)`가 `EngineOptions::forkedSkill` 콜백도 연결한다. 엔진은 하위 계층에서 Subagents를 참조하지 않는다. C++ 호스트는 `SkillForkExecutor`를 교체할 수 있으며 호출은 동기식이고 취소 토큰에 협력해야 한다. 실행기가 없으면 목록에 `fork-executor-unavailable`을 표시하고 모델용 목록에서 제외하며 직접 호출은 실패한다. 데몬·MCP 실행기는 기존 서브에이전트 설정을 통해 연결한다.\n"
-    },
-    {
-      "id": "b000052",
-      "kind": "blank",
-      "start_line": 83,
-      "end_line": 83,
-      "raw": "\n"
-    },
-    {
-      "id": "b000053",
-      "kind": "paragraph",
-      "start_line": 84,
-      "end_line": 84,
-      "raw": "스킬 본문·인자·경로·SHA-256을 호출하는 부모 세션에서 한 번 읽어 고정한다. `${CLAUDE_SESSION_ID}`는 부모 ID이다. 이 스냅샷과 추가 사용자 요청을 자식의 첫 실행 입력으로 저장한다. 자식은 선택한 프로파일의 시스템 프롬프트·초기 프롬프트·사전 로딩 스킬을 받으며 부모 대화·압축 이력·도구 결과는 복사하지 않는다. `Agent`의 `fork_context`와 구별되는 동작이다. 프로파일의 사전 로딩 스킬은 본문 로딩이므로 그 스킬에 `context: fork`가 있어도 재귀 실행하지 않는다. 자식 엔진에는 fork 실행기를 전달하지 않아 반복 위임을 막는다.\n"
-    },
-    {
-      "id": "b000054",
-      "kind": "blank",
-      "start_line": 85,
-      "end_line": 85,
-      "raw": "\n"
-    },
-    {
-      "id": "b000055",
-      "kind": "paragraph",
-      "start_line": 86,
-      "end_line": 86,
-      "raw": "`agent`가 없으면 `general-purpose`를 선택한다. 지정한 이름을 찾지 못하면 `general-purpose`, 그마저 없으면 첫 활성 프로파일을 선택한다. 해당 이름의 잘못된 파일이 있거나 선택한 프로파일에 미지원 실행 속성이 있으면 우회하지 않고 실패한다. `model`이 없으면 프로파일 모델을 따르고 `inherit`이면 부모 모델을 사용한다. 다른 값은 호스트의 모델 별칭·허용 목록을 거치며 파일이 모델 사용 권한을 추가하지 않는다. 프로파일의 도구 범위와 부모의 Deny/Ask/Plan 정책은 그대로 적용한다.\n"
-    },
-    {
-      "id": "b000056",
-      "kind": "blank",
-      "start_line": 87,
-      "end_line": 87,
-      "raw": "\n"
-    },
-    {
-      "id": "b000057",
-      "kind": "paragraph",
-      "start_line": 88,
-      "end_line": 88,
-      "raw": "직접 `RunRequest.skill`/`agent.run` 호출은 부모 모델을 호출하지 않고 자식의 최종 텍스트·상태·턴 수·사용량을 반환한다. 반환 `run_id`와 `session_id`는 부모 호출의 ID이고 자식 식별자는 마지막 메시지의 `iilocal.skill_fork`에 있다. 부모에는 간단한 호출 메시지와 최종 응답을 저장한다. 모델이 `Skill` 도구를 호출하면 `status: forked`, `success`, `commandName`, `agentId`, `result`, `execution`을 도구 결과로 받고 부모 모델이 후속 턴을 진행한다. 자식 사용량은 `execution.result.usage`에 있으며 부모 모델 실행의 사용량에 중복 합산하지 않는다. 본문을 인라인 주입하는 복원 마커는 생성하지 않는다.\n"
-    },
-    {
-      "id": "b000058",
-      "kind": "blank",
-      "start_line": 89,
-      "end_line": 89,
-      "raw": "\n"
-    },
-    {
-      "id": "b000059",
-      "kind": "paragraph",
-      "start_line": 90,
-      "end_line": 90,
-      "raw": "양쪽 경로 모두 부모 실행의 generation 설정과 명시적 contextPaths를 전달한다. 자식 턴 수는 부모 요청·프로파일·호스트의 최소 한도이며 시간·동시 실행·기록 제한은 Subagents 설정을 따른다. 프로파일의 `background: true`도 fork 호출은 동기 실행한다. 별도 완료 알림을 만들지 않는다. 직접 호출 중 새 큐 입력은 다음 부모 실행까지 대기한다. 모델 도구 호출 중 긴급 큐 입력은 기존 인터럽트 경로로 자식을 취소한다. 취소·기한 초과·자식 실패·턴 한도를 그대로 보고하고, 진행 콜백이 실패해도 자식이 끝날 때까지 기다린다. 재개·재시작은 기존 기록을 읽을 뿐 이 스킬 호출을 자동 재실행하지 않는다.\n"
-    },
-    {
-      "id": "b000060",
-      "kind": "blank",
-      "start_line": 91,
-      "end_line": 91,
-      "raw": "\n"
-    },
-    {
-      "id": "b000061",
-      "kind": "paragraph",
-      "start_line": 92,
+      "start_line": 80,
       "end_line": 92,
-      "raw": "비교 근거는 고정 참조 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/utils/forkedAgent.ts`와 `tools/SkillTool/SkillTool.ts`, `utils/processUserInput/processSlashCommand.tsx`이다. 일반 동기 경로·대화 분리·에이전트 fallback·결과 반환을 구현했으며 KAIROS 예약 호출의 백그라운드 경로, effort 병합, 터미널 진행 UI의 동일성은 포함하지 않는다. 참조 프롬프트를 복사하거나 TypeScript 실행에 의존하지 않는다.\n"
+      "raw": "```cpp\nagent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.webFetchEnabled = true; // 자동 노출; 권한 정책은 호스트가 따로 지정\n// 또는 엔진 생성 전에 호스트 registry에 WebSearch/WebFetch를 등록해 자동 노출한다.\n// 도구를 나중에 등록할 때는 options.skills.builtins = agent::BuiltinSkillPolicy::Enabled;\nagent::Engine engine(hostModel, hostTools, hostPolicy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nagent::RunRequest request{session.id};\nrequest.skill = \"find-iso\";\nrequest.skillArguments = \"Debian stable arm64\";\nauto result = engine.run(request);\n```\n",
+      "language": "cpp",
+      "code": "agent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.webFetchEnabled = true; // 자동 노출; 권한 정책은 호스트가 따로 지정\n// 또는 엔진 생성 전에 호스트 registry에 WebSearch/WebFetch를 등록해 자동 노출한다.\n// 도구를 나중에 등록할 때는 options.skills.builtins = agent::BuiltinSkillPolicy::Enabled;\nagent::Engine engine(hostModel, hostTools, hostPolicy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nagent::RunRequest request{session.id};\nrequest.skill = \"find-iso\";\nrequest.skillArguments = \"Debian stable arm64\";\nauto result = engine.run(request);\n",
+      "closed": true,
+      "id": "b000029"
     },
     {
-      "id": "b000062",
+      "id": "b000030",
       "kind": "blank",
       "start_line": 93,
       "end_line": 93,
       "raw": "\n"
     },
     {
-      "id": "b000063",
       "kind": "paragraph",
       "start_line": 94,
-      "end_line": 94,
-      "raw": "관찰한 참조는 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`의 [loadSkillsDir.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/skills/loadSkillsDir.ts), [SkillTool.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/SkillTool.ts), [argumentSubstitution.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/utils/argumentSubstitution.ts), [SkillTool/prompt.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/prompt.ts)이다. TypeScript 소스와 번들 스킬 본문은 SDK에 포함하지 않았다. 검증 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 별도로 기록한다.\n"
+      "end_line": 96,
+      "raw": "Python 호스트는 설치된 `share/iiMultimodalAgent/python/iimagent_skills.py`의 함수에\n이미 인증된 `dispatch(method, params)` 콜백을 주입한다. 전송·세션·권한은 호출자가\n소유하며 함수는 결과와 예외를 그대로 반환한다.\n",
+      "id": "b000031"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 97,
+      "end_line": 97,
+      "raw": "\n"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 98,
+      "end_line": 103,
+      "raw": "```python\nfrom iimagent_skills import find_iso, list_skills\n\ncatalog = list_skills(authenticated_dispatch, session_id)\nresult = find_iso(authenticated_dispatch, session_id, \"Debian stable arm64\")\n```\n",
+      "language": "python",
+      "code": "from iimagent_skills import find_iso, list_skills\n\ncatalog = list_skills(authenticated_dispatch, session_id)\nresult = find_iso(authenticated_dispatch, session_id, \"Debian stable arm64\")\n",
+      "closed": true,
+      "id": "b000033"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 104,
+      "end_line": 104,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "heading",
+      "start_line": 105,
+      "end_line": 105,
+      "raw": "## 인라인 실행과 복원\n",
+      "level": 2,
+      "title": "인라인 실행과 복원"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 106,
+      "end_line": 106,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 107,
+      "end_line": 107,
+      "raw": "모델에는 호출 가능한 스킬의 이름·설명·인자 힌트·실행 컨텍스트를 임시 사용자 컨텍스트로 제공한다. 전체 본문은 호출 시 읽고 치환하여 사용자 역할 메시지로 주입한다. 시스템 프롬프트는 변경하지 않는다. 스킬 리소스 디렉터리와 세션 작업 디렉터리를 구분해 표시하며, 도구의 상대 경로 기준은 세션 작업 디렉터리로 유지한다. 각 호출의 경로·SHA-256·인자·호출 주체를 메시지 메타데이터에 저장한다. 주입된 본문에는 이미 로딩된 호출임을 표시한다. 모델에 전달하는 도구 결과 데이터는 success·status·commandName으로 제한하고 전체 메타데이터를 반복하지 않는다. 모델의 `Skill` 호출 결과와 같은 턴의 모든 도구 결과가 짝을 이룬 후 본문을 주입한다. 저장 직후 관찰자 오류나 프로세스 중단이 발생한 경우, 커밋된 도구 결과에서 누락된 본문을 한 번 복원한다. 복원을 위해 파일을 다시 읽거나 도구를 재실행하지 않는다.\n"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 108,
+      "end_line": 108,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "세션 재개·분기는 원래의 본문을 유지한다. 이후 스킬 파일이 바뀌거나 삭제되어도 이전 실행 내용은 바뀌지 않는다. 압축은 일반 대화와 같은 원본 보존·요약 규칙을 적용하므로 본문이 영구적으로 모델 컨텍스트에 고정되는 것은 아니다. 이 버전에는 참조 구현의 활성 스킬 전용 재주입 정책이 없다.\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "`$ARGUMENTS`, `$ARGUMENTS[0]`, `$0`, frontmatter에 선언한 `$filename`, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_SESSION_ID}`를 지원한다. 작은따옴표·큰따옴표로 묶은 인자는 하나의 값이며 작은따옴표 외부의 역슬래시는 다음 문자를 이스케이프한다. 셸 변수·명령·연산자는 실행하거나 확장하지 않는다. 닫히지 않은 따옴표·이스케이프는 실패한다. 존재하지 않는 위치 인자는 빈 문자열이고, 인자 자리표시자가 없으면 비어 있지 않은 전체 인자를 `ARGUMENTS:`로 덧붙인다. 치환은 원문을 한 번만 순회하여 인자 안의 `$ARGUMENTS` 등을 다시 치환하지 않는다. 이는 참조의 shell-quote·단계별 재치환·오류 시 공백 분할과 구별되는 계약이다.\n"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 112,
+      "end_line": 112,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "fenced_code",
+      "start_line": 113,
+      "end_line": 124,
+      "raw": "```cpp\nagent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.skills.directories = {\"/explicit/shared-skills\"};\nagent::Engine engine(model, tools, policy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nauto catalog = engine.skills(session.id).toJson();\nagent::RunRequest request{session.id};\nrequest.skill = \"inspect\";\nrequest.skillArguments = \"'file with spaces.txt'\";\nauto run = engine.run(request);\n```\n",
+      "language": "cpp",
+      "code": "agent::EngineOptions options;\noptions.sessionsDirectory = \"/private/agent-state/sessions\";\noptions.skills.directories = {\"/explicit/shared-skills\"};\nagent::Engine engine(model, tools, policy, options);\nauto session = engine.createSession(\"model://local-model\", \"/workspace/project\");\nauto catalog = engine.skills(session.id).toJson();\nagent::RunRequest request{session.id};\nrequest.skill = \"inspect\";\nrequest.skillArguments = \"'file with spaces.txt'\";\nauto run = engine.run(request);\n",
+      "closed": true
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 126,
+      "end_line": 126,
+      "raw": "직접 호출은 `skill`과 `skill_arguments`를 지정한다. 선택적인 `prompt`를 함께 주면 본문 뒤에 추가 사용자 요청으로 저장한다. 일반 프롬프트의 `/inspect` 문자열은 자동 슬래시 명령으로 해석하지 않는다. 입력 큐는 아직 직접 스킬 호출 필드를 받지 않는다. `SkillOptions::enabled = false`이면 새 목록과 호출이 비활성화된다. 이미 저장된 대화 내용은 지우지 않는다.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 127,
+      "end_line": 127,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "heading",
+      "start_line": 128,
+      "end_line": 128,
+      "raw": "## API·MCP·CLI\n",
+      "level": 2,
+      "title": "API·MCP·CLI"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 129,
+      "end_line": 129,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 130,
+      "end_line": 130,
+      "raw": "인증 API `agent.skills.list`는 `session_id`를 받아 메타데이터와 `shadowed`를 반환한다. `agent.run`은 `skill`, `skill_arguments`를 선택적으로 받으며 `skill`이 있으면 `prompt`를 생략할 수 있다. 다른 앱의 세션 ID는 기존 정책대로 404이다. `agent.info.skills_enabled`로 호스트 설정을 확인한다. 목록 조회에는 모델 로딩이 필요 없다.\n"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 131,
+      "end_line": 131,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 132,
+      "end_line": 132,
+      "raw": "MCP에서는 엔진을 연결한 서버가 `iiMultimodalAgent.agent.skills.list`와 `iiMultimodalAgent.agent.run`의 동일한 스킬 인자를 제공한다. 연결마다 다른 대화를 사용한다. `iimagent-mcp`의 `--skills-dir DIR`, `--no-skills`와 데몬의 `--agent-skills-dir DIR`, `--agent-no-skills`로 호스트가 탐색을 제어한다. 이 버전은 MCP 서버에서 내려온 원격 스킬을 소비하거나 `prompts/list`로 로컬 스킬을 공개하지 않는다.\n"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 133,
+      "end_line": 133,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "fenced_code",
+      "start_line": 134,
+      "end_line": 137,
+      "raw": "```sh\niillm --auth-file /private/token agent skills list SESSION_ID\niillm --auth-file /private/token agent skills run SESSION_ID skill-request.json\n```\n",
+      "language": "sh",
+      "code": "iillm --auth-file /private/token agent skills list SESSION_ID\niillm --auth-file /private/token agent skills run SESSION_ID skill-request.json\n",
+      "closed": true
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 138,
+      "end_line": 138,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "paragraph",
+      "start_line": 139,
+      "end_line": 139,
+      "raw": "`skill-request.json`은 `{\"skill\":\"inspect\",\"skill_arguments\":\"input.txt\"}` 형식이다. 실행 실패 시 위 CLI 명령은 종료 코드 1을 반환한다. `iillm`은 기존의 얇은 IPC 클라이언트이며 로컬 파일 탐색·추론은 데몬에서만 실행된다.\n"
+    },
+    {
+      "id": "b000056",
+      "kind": "blank",
+      "start_line": 140,
+      "end_line": 140,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "heading",
+      "start_line": 141,
+      "end_line": 141,
+      "raw": "## 제한과 참조 범위\n",
+      "level": 2,
+      "title": "제한과 참조 범위"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "paragraph",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "기본 제한은 파일당 128 KiB, 읽은 파일 합계 512 KiB, 스킬 128개, 조사 항목 4,096개, 추가 디렉터리 64개이다. YAML 헤더는 16 KiB·깊이 16·이벤트 4,096개 이내이고 인자는 65,536자, 확장된 본문은 512 Ki 문자 이내이다. POSIX에서는 정규 파일 여부와 각 경로 구성요소를 `openat`/`O_NOFOLLOW`로 다시 확인한다. 비-POSIX 구현은 정규 파일과 canonical 경계 검사를 사용하며 동일한 디스크립터 기반 경합 방어를 제공하지 않는다.\n"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 일반적인 번들 설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.\n",
+      "id": "b000061"
+    },
+    {
+      "id": "b000062",
+      "kind": "blank",
+      "start_line": 146,
+      "end_line": 146,
+      "raw": "\n"
+    },
+    {
+      "id": "b000063",
+      "kind": "heading",
+      "start_line": 147,
+      "end_line": 147,
+      "raw": "## 별도 자식에서 실행\n",
+      "level": 2,
+      "title": "별도 자식에서 실행"
     },
     {
       "id": "b000064",
       "kind": "blank",
-      "start_line": 95,
-      "end_line": 95,
+      "start_line": 148,
+      "end_line": 148,
       "raw": "\n"
     },
     {
       "id": "b000065",
+      "kind": "fenced_code",
+      "start_line": 149,
+      "end_line": 157,
+      "raw": "```markdown\n---\ndescription: Inspect a file in an isolated reader conversation\ncontext: fork\nagent: Explore\nmodel: inherit\n---\nRead $0 and return the observed result.\n```\n",
+      "language": "markdown",
+      "code": "---\ndescription: Inspect a file in an isolated reader conversation\ncontext: fork\nagent: Explore\nmodel: inherit\n---\nRead $0 and return the observed result.\n",
+      "closed": true
+    },
+    {
+      "id": "b000066",
+      "kind": "blank",
+      "start_line": 158,
+      "end_line": 158,
+      "raw": "\n"
+    },
+    {
+      "id": "b000067",
       "kind": "paragraph",
-      "start_line": 96,
-      "end_line": 96,
+      "start_line": 159,
+      "end_line": 159,
+      "raw": "`Subagents::attach(options, owner)`가 `EngineOptions::forkedSkill` 콜백도 연결한다. 엔진은 하위 계층에서 Subagents를 참조하지 않는다. C++ 호스트는 `SkillForkExecutor`를 교체할 수 있으며 호출은 동기식이고 취소 토큰에 협력해야 한다. 실행기가 없으면 목록에 `fork-executor-unavailable`을 표시하고 모델용 목록에서 제외하며 직접 호출은 실패한다. 데몬·MCP 실행기는 기존 서브에이전트 설정을 통해 연결한다.\n"
+    },
+    {
+      "id": "b000068",
+      "kind": "blank",
+      "start_line": 160,
+      "end_line": 160,
+      "raw": "\n"
+    },
+    {
+      "id": "b000069",
+      "kind": "paragraph",
+      "start_line": 161,
+      "end_line": 161,
+      "raw": "스킬 본문·인자·경로·SHA-256을 호출하는 부모 세션에서 한 번 읽어 고정한다. `${CLAUDE_SESSION_ID}`는 부모 ID이다. 이 스냅샷과 추가 사용자 요청을 자식의 첫 실행 입력으로 저장한다. 자식은 선택한 프로파일의 시스템 프롬프트·초기 프롬프트·사전 로딩 스킬을 받으며 부모 대화·압축 이력·도구 결과는 복사하지 않는다. `Agent`의 `fork_context`와 구별되는 동작이다. 프로파일의 사전 로딩 스킬은 본문 로딩이므로 그 스킬에 `context: fork`가 있어도 재귀 실행하지 않는다. 자식 엔진에는 fork 실행기를 전달하지 않아 반복 위임을 막는다.\n"
+    },
+    {
+      "id": "b000070",
+      "kind": "blank",
+      "start_line": 162,
+      "end_line": 162,
+      "raw": "\n"
+    },
+    {
+      "id": "b000071",
+      "kind": "paragraph",
+      "start_line": 163,
+      "end_line": 163,
+      "raw": "`agent`가 없으면 `general-purpose`를 선택한다. 지정한 이름을 찾지 못하면 `general-purpose`, 그마저 없으면 첫 활성 프로파일을 선택한다. 해당 이름의 잘못된 파일이 있거나 선택한 프로파일에 미지원 실행 속성이 있으면 우회하지 않고 실패한다. `model`이 없으면 프로파일 모델을 따르고 `inherit`이면 부모 모델을 사용한다. 다른 값은 호스트의 모델 별칭·허용 목록을 거치며 파일이 모델 사용 권한을 추가하지 않는다. 프로파일의 도구 범위와 부모의 Deny/Ask/Plan 정책은 그대로 적용한다.\n"
+    },
+    {
+      "id": "b000072",
+      "kind": "blank",
+      "start_line": 164,
+      "end_line": 164,
+      "raw": "\n"
+    },
+    {
+      "id": "b000073",
+      "kind": "paragraph",
+      "start_line": 165,
+      "end_line": 165,
+      "raw": "직접 `RunRequest.skill`/`agent.run` 호출은 부모 모델을 호출하지 않고 자식의 최종 텍스트·상태·턴 수·사용량을 반환한다. 반환 `run_id`와 `session_id`는 부모 호출의 ID이고 자식 식별자는 마지막 메시지의 `iilocal.skill_fork`에 있다. 부모에는 간단한 호출 메시지와 최종 응답을 저장한다. 모델이 `Skill` 도구를 호출하면 `status: forked`, `success`, `commandName`, `agentId`, `result`, `execution`을 도구 결과로 받고 부모 모델이 후속 턴을 진행한다. 자식 사용량은 `execution.result.usage`에 있으며 부모 모델 실행의 사용량에 중복 합산하지 않는다. 본문을 인라인 주입하는 복원 마커는 생성하지 않는다.\n"
+    },
+    {
+      "id": "b000074",
+      "kind": "blank",
+      "start_line": 166,
+      "end_line": 166,
+      "raw": "\n"
+    },
+    {
+      "id": "b000075",
+      "kind": "paragraph",
+      "start_line": 167,
+      "end_line": 167,
+      "raw": "양쪽 경로 모두 부모 실행의 generation 설정과 명시적 contextPaths를 전달한다. 자식 턴 수는 부모 요청·프로파일·호스트의 최소 한도이며 시간·동시 실행·기록 제한은 Subagents 설정을 따른다. 프로파일의 `background: true`도 fork 호출은 동기 실행한다. 별도 완료 알림을 만들지 않는다. 직접 호출 중 새 큐 입력은 다음 부모 실행까지 대기한다. 모델 도구 호출 중 긴급 큐 입력은 기존 인터럽트 경로로 자식을 취소한다. 취소·기한 초과·자식 실패·턴 한도를 그대로 보고하고, 진행 콜백이 실패해도 자식이 끝날 때까지 기다린다. 재개·재시작은 기존 기록을 읽을 뿐 이 스킬 호출을 자동 재실행하지 않는다.\n"
+    },
+    {
+      "id": "b000076",
+      "kind": "blank",
+      "start_line": 168,
+      "end_line": 168,
+      "raw": "\n"
+    },
+    {
+      "id": "b000077",
+      "kind": "paragraph",
+      "start_line": 169,
+      "end_line": 169,
+      "raw": "비교 근거는 고정 참조 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/utils/forkedAgent.ts`와 `tools/SkillTool/SkillTool.ts`, `utils/processUserInput/processSlashCommand.tsx`이다. 일반 동기 경로·대화 분리·에이전트 fallback·결과 반환을 구현했으며 KAIROS 예약 호출의 백그라운드 경로, effort 병합, 터미널 진행 UI의 동일성은 포함하지 않는다. 참조 프롬프트를 복사하거나 TypeScript 실행에 의존하지 않는다.\n"
+    },
+    {
+      "id": "b000078",
+      "kind": "blank",
+      "start_line": 170,
+      "end_line": 170,
+      "raw": "\n"
+    },
+    {
+      "id": "b000079",
+      "kind": "paragraph",
+      "start_line": 171,
+      "end_line": 171,
+      "raw": "관찰한 참조는 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`의 [loadSkillsDir.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/skills/loadSkillsDir.ts), [SkillTool.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/SkillTool.ts), [argumentSubstitution.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/utils/argumentSubstitution.ts), [SkillTool/prompt.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/prompt.ts)이다. TypeScript 소스와 번들 스킬 본문은 SDK에 포함하지 않았다. 검증 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 별도로 기록한다.\n"
+    },
+    {
+      "id": "b000080",
+      "kind": "blank",
+      "start_line": 172,
+      "end_line": 172,
+      "raw": "\n"
+    },
+    {
+      "id": "b000081",
+      "kind": "paragraph",
+      "start_line": 173,
+      "end_line": 173,
       "raw": "0.18.0은 직접·모델 호출의 allowed-tools를 구현한다. 인라인은 현재 실행, fork는 자식 실행에 적용하고 다음 실행·재시작·본문 복원에서 권한을 복구하지 않는다. 모델 호출은 파일 스냅샷을 권한 판정 전에 고정하며, 명시적 Deny/Ask·Plan·프로파일 범위를 유지한다. 상세한 수명과 이벤트 계약은 [Permissions.md](Permissions.md)에 있다.\n"
     }
   ],
@@ -523,33 +643,41 @@
       "block_id": "b000019",
       "parent_id": "b000003",
       "level": 2,
-      "title": "인라인 실행과 복원",
-      "anchor": "인라인-실행과-복원",
+      "title": "내장 ISO 찾기 스킬 계약",
+      "anchor": "내장-iso-찾기-스킬-계약",
       "start_line": 28
     },
     {
-      "block_id": "b000031",
+      "block_id": "b000035",
       "parent_id": "b000003",
       "level": 2,
-      "title": "API·MCP·CLI",
-      "anchor": "apimcpcli",
-      "start_line": 51
-    },
-    {
-      "block_id": "b000041",
-      "parent_id": "b000003",
-      "level": 2,
-      "title": "제한과 참조 범위",
-      "anchor": "제한과-참조-범위",
-      "start_line": 64
+      "title": "인라인 실행과 복원",
+      "anchor": "인라인-실행과-복원",
+      "start_line": 95
     },
     {
       "block_id": "b000047",
       "parent_id": "b000003",
       "level": 2,
+      "title": "API·MCP·CLI",
+      "anchor": "apimcpcli",
+      "start_line": 118
+    },
+    {
+      "block_id": "b000057",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "제한과 참조 범위",
+      "anchor": "제한과-참조-범위",
+      "start_line": 131
+    },
+    {
+      "block_id": "b000063",
+      "parent_id": "b000003",
+      "level": 2,
       "title": "별도 자식에서 실행",
       "anchor": "별도-자식에서-실행",
-      "start_line": 70
+      "start_line": 137
     }
   ],
   "indexes": {
@@ -577,91 +705,119 @@
       },
       {
         "block_id": "b000021",
-        "line": 30,
+        "line": 31,
+        "text": "스킬이다. 라이브러리에 포함된 원본은 설치 위치나 현재 작업 디렉터리에 의존하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 44,
+        "text": "따른다. 내장 스킬은 추가 도구 권한을 요청하거나 승인하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 45,
+        "text": "`SkillOptions`의 공개 구조체가 확장되므로 기존 C++ 소비자는 다시 빌드해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000023",
+        "line": 51,
+        "text": "않은 상태에서 파일 해시나 서명을 검증했다고 주장하지 않는다. 링크 만료, 로그인 및",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 97,
         "text": "모델에는 호출 가능한 스킬의 이름·설명·인자 힌트·실행 컨텍스트를 임시 사용자 컨텍스트로 제공한다. 전체 본문은 호출 시 읽고 치환하여 사용자 역할 메시지로 주입한다. 시스템 프롬프트는 변경하지 않는다. 스킬 리소스 디렉터리와 세션 작업 디렉터리를 구분해 표시하며, 도구의 상대 경로 기준은 세션 작업 디렉터리로 유지한다. 각 호출의 경로·SHA-256·인자·호출 주체를 메시지 메타데이터에 저장한다. 주입된 본문에는 이미 로딩된 호출임을 표시한다. 모델에 전달하는 도구 결과 데이터는 success·status·commandName으로 제한하고 전체 메타데이터를 반복하지 않는다. 모델의 `Skill` 호출 결과와 같은 턴의 모든 도구 결과가 짝을 이룬 후 본문을 주입한다. 저장 직후 관찰자 오류나 프로세스 중단이 발생한 경우, 커밋된 도구 결과에서 누락된 본문을 한 번 복원한다. 복원을 위해 파일을 다시 읽거나 도구를 재실행하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000025",
-        "line": 34,
+        "block_id": "b000041",
+        "line": 101,
         "text": "`$ARGUMENTS`, `$ARGUMENTS[0]`, `$0`, frontmatter에 선언한 `$filename`, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_SESSION_ID}`를 지원한다. 작은따옴표·큰따옴표로 묶은 인자는 하나의 값이며 작은따옴표 외부의 역슬래시는 다음 문자를 이스케이프한다. 셸 변수·명령·연산자는 실행하거나 확장하지 않는다. 닫히지 않은 따옴표·이스케이프는 실패한다. 존재하지 않는 위치 인자는 빈 문자열이고, 인자 자리표시자가 없으면 비어 있지 않은 전체 인자를 `ARGUMENTS:`로 덧붙인다. 치환은 원문을 한 번만 순회하여 인자 안의 `$ARGUMENTS` 등을 다시 치환하지 않는다. 이는 참조의 shell-quote·단계별 재치환·오류 시 공백 분할과 구별되는 계약이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000029",
-        "line": 49,
+        "block_id": "b000045",
+        "line": 116,
         "text": "직접 호출은 `skill`과 `skill_arguments`를 지정한다. 선택적인 `prompt`를 함께 주면 본문 뒤에 추가 사용자 요청으로 저장한다. 일반 프롬프트의 `/inspect` 문자열은 자동 슬래시 명령으로 해석하지 않는다. 입력 큐는 아직 직접 스킬 호출 필드를 받지 않는다. `SkillOptions::enabled = false`이면 새 목록과 호출이 비활성화된다. 이미 저장된 대화 내용은 지우지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000035",
-        "line": 55,
+        "block_id": "b000051",
+        "line": 122,
         "text": "MCP에서는 엔진을 연결한 서버가 `iiMultimodalAgent.agent.skills.list`와 `iiMultimodalAgent.agent.run`의 동일한 스킬 인자를 제공한다. 연결마다 다른 대화를 사용한다. `iimagent-mcp`의 `--skills-dir DIR`, `--no-skills`와 데몬의 `--agent-skills-dir DIR`, `--agent-no-skills`로 호스트가 탐색을 제어한다. 이 버전은 MCP 서버에서 내려온 원격 스킬을 소비하거나 `prompts/list`로 로컬 스킬을 공개하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000043",
-        "line": 66,
+        "block_id": "b000059",
+        "line": 133,
         "text": "기본 제한은 파일당 128 KiB, 읽은 파일 합계 512 KiB, 스킬 128개, 조사 항목 4,096개, 추가 디렉터리 64개이다. YAML 헤더는 16 KiB·깊이 16·이벤트 4,096개 이내이고 인자는 65,536자, 확장된 본문은 512 Ki 문자 이내이다. POSIX에서는 정규 파일 여부와 각 경로 구성요소를 `openat`/`O_NOFOLLOW`로 다시 확인한다. 비-POSIX 구현은 정규 파일과 canonical 경계 검사를 사용하며 동일한 디스크립터 기반 경합 방어를 제공하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000045",
-        "line": 68,
-        "text": "인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 번들·플러그인·설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.",
+        "block_id": "b000061",
+        "line": 135,
+        "text": "인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 일반적인 번들 설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000051",
-        "line": 82,
+        "block_id": "b000067",
+        "line": 149,
         "text": "`Subagents::attach(options, owner)`가 `EngineOptions::forkedSkill` 콜백도 연결한다. 엔진은 하위 계층에서 Subagents를 참조하지 않는다. C++ 호스트는 `SkillForkExecutor`를 교체할 수 있으며 호출은 동기식이고 취소 토큰에 협력해야 한다. 실행기가 없으면 목록에 `fork-executor-unavailable`을 표시하고 모델용 목록에서 제외하며 직접 호출은 실패한다. 데몬·MCP 실행기는 기존 서브에이전트 설정을 통해 연결한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000053",
-        "line": 84,
+        "block_id": "b000069",
+        "line": 151,
         "text": "스킬 본문·인자·경로·SHA-256을 호출하는 부모 세션에서 한 번 읽어 고정한다. `${CLAUDE_SESSION_ID}`는 부모 ID이다. 이 스냅샷과 추가 사용자 요청을 자식의 첫 실행 입력으로 저장한다. 자식은 선택한 프로파일의 시스템 프롬프트·초기 프롬프트·사전 로딩 스킬을 받으며 부모 대화·압축 이력·도구 결과는 복사하지 않는다. `Agent`의 `fork_context`와 구별되는 동작이다. 프로파일의 사전 로딩 스킬은 본문 로딩이므로 그 스킬에 `context: fork`가 있어도 재귀 실행하지 않는다. 자식 엔진에는 fork 실행기를 전달하지 않아 반복 위임을 막는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000055",
-        "line": 86,
+        "block_id": "b000071",
+        "line": 153,
         "text": "`agent`가 없으면 `general-purpose`를 선택한다. 지정한 이름을 찾지 못하면 `general-purpose`, 그마저 없으면 첫 활성 프로파일을 선택한다. 해당 이름의 잘못된 파일이 있거나 선택한 프로파일에 미지원 실행 속성이 있으면 우회하지 않고 실패한다. `model`이 없으면 프로파일 모델을 따르고 `inherit`이면 부모 모델을 사용한다. 다른 값은 호스트의 모델 별칭·허용 목록을 거치며 파일이 모델 사용 권한을 추가하지 않는다. 프로파일의 도구 범위와 부모의 Deny/Ask/Plan 정책은 그대로 적용한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000057",
-        "line": 88,
+        "block_id": "b000073",
+        "line": 155,
         "text": "직접 `RunRequest.skill`/`agent.run` 호출은 부모 모델을 호출하지 않고 자식의 최종 텍스트·상태·턴 수·사용량을 반환한다. 반환 `run_id`와 `session_id`는 부모 호출의 ID이고 자식 식별자는 마지막 메시지의 `iilocal.skill_fork`에 있다. 부모에는 간단한 호출 메시지와 최종 응답을 저장한다. 모델이 `Skill` 도구를 호출하면 `status: forked`, `success`, `commandName`, `agentId`, `result`, `execution`을 도구 결과로 받고 부모 모델이 후속 턴을 진행한다. 자식 사용량은 `execution.result.usage`에 있으며 부모 모델 실행의 사용량에 중복 합산하지 않는다. 본문을 인라인 주입하는 복원 마커는 생성하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000059",
-        "line": 90,
+        "block_id": "b000075",
+        "line": 157,
         "text": "양쪽 경로 모두 부모 실행의 generation 설정과 명시적 contextPaths를 전달한다. 자식 턴 수는 부모 요청·프로파일·호스트의 최소 한도이며 시간·동시 실행·기록 제한은 Subagents 설정을 따른다. 프로파일의 `background: true`도 fork 호출은 동기 실행한다. 별도 완료 알림을 만들지 않는다. 직접 호출 중 새 큐 입력은 다음 부모 실행까지 대기한다. 모델 도구 호출 중 긴급 큐 입력은 기존 인터럽트 경로로 자식을 취소한다. 취소·기한 초과·자식 실패·턴 한도를 그대로 보고하고, 진행 콜백이 실패해도 자식이 끝날 때까지 기다린다. 재개·재시작은 기존 기록을 읽을 뿐 이 스킬 호출을 자동 재실행하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000061",
-        "line": 92,
+        "block_id": "b000077",
+        "line": 159,
         "text": "비교 근거는 고정 참조 `c8cd253554319f32ff64ff7000636199f720c9bc`의 `source/src/utils/forkedAgent.ts`와 `tools/SkillTool/SkillTool.ts`, `utils/processUserInput/processSlashCommand.tsx`이다. 일반 동기 경로·대화 분리·에이전트 fallback·결과 반환을 구현했으며 KAIROS 예약 호출의 백그라운드 경로, effort 병합, 터미널 진행 UI의 동일성은 포함하지 않는다. 참조 프롬프트를 복사하거나 TypeScript 실행에 의존하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000065",
-        "line": 96,
+        "block_id": "b000081",
+        "line": 163,
         "text": "0.18.0은 직접·모델 호출의 allowed-tools를 구현한다. 인라인은 현재 실행, fork는 자식 실행에 적용하고 다음 실행·재시작·본문 복원에서 권한을 복구하지 않는다. 모델 호출은 파일 스냅샷을 권한 판정 전에 고정하며, 명시적 Deny/Ask·Plan·프로파일 범위를 유지한다. 상세한 수명과 이벤트 계약은 [Permissions.md](Permissions.md)에 있다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -669,7 +825,7 @@
     ],
     "commands": [
       {
-        "block_id": "b000037",
+        "block_id": "b000053",
         "language": "sh",
         "code": "iillm --auth-file /private/token agent skills list SESSION_ID\niillm --auth-file /private/token agent skills run SESSION_ID skill-request.json\n"
       }
@@ -704,52 +860,59 @@
         "line": 26
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000027",
+        "label": "Debian의 이미지 검증 안내",
+        "target": "https://www.debian.org/CD/verify",
+        "kind": "external",
+        "line": 66
+      },
+      {
+        "block_id": "b000079",
         "label": "loadSkillsDir.ts",
         "target": "https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/skills/loadSkillsDir.ts",
         "kind": "external",
-        "line": 94
+        "line": 161
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000079",
         "label": "SkillTool.ts",
         "target": "https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/SkillTool.ts",
         "kind": "external",
-        "line": 94
+        "line": 161
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000079",
         "label": "argumentSubstitution.ts",
         "target": "https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/utils/argumentSubstitution.ts",
         "kind": "external",
-        "line": 94
+        "line": 161
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000079",
         "label": "SkillTool/prompt.ts",
         "target": "https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/prompt.ts",
         "kind": "external",
-        "line": 94
+        "line": 161
       },
       {
-        "block_id": "b000063",
+        "block_id": "b000079",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 94
+        "line": 161
       },
       {
-        "block_id": "b000065",
+        "block_id": "b000081",
         "label": "Permissions.md",
         "target": "Permissions.md",
         "kind": "relative",
-        "line": 96
+        "line": 163
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

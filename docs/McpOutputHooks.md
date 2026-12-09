@@ -51,13 +51,11 @@ MCP 도구를 다시 MCP 서버로 내보낼 때, 훅이 설정된 가져오기 
 
 참조는 `Exhen/claude-code-2.1.88`의 고정 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`를 읽었다. 외부 하네스 코드를 실행하거나 런타임 의존성으로 포함하지 않았다.
 
-| 참조 위치 | 확인한 동작 |
-|---|---|
-| `source/src/types/hooks.ts`, PostToolUse 스키마 | 선택 `updatedMCPToolOutput` 필드 |
-| `source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성 | truthy 값만 전달 |
-| `source/src/services/tools/toolHooks.ts`, runPostToolUseHooks | MCP 도구에만 결과 변경 전달 |
-| `source/src/services/tools/toolExecution.ts`, PostToolUse 처리 | 변경된 MCP 관측으로 tool_result 구성 |
-| `source/src/utils/mcpValidation.ts`, MCPToolResult | 문자열 또는 공급자 콘텐츠 블록 배열 |
+- 참조 위치: `source/src/types/hooks.ts`, PostToolUse 스키마; 확인한 동작: 선택 `updatedMCPToolOutput` 필드
+- 참조 위치: `source/src/utils/hooks.ts`, JSON 결과 처리와 훅 결과 생성; 확인한 동작: truthy 값만 전달
+- 참조 위치: `source/src/services/tools/toolHooks.ts`, runPostToolUseHooks; 확인한 동작: MCP 도구에만 결과 변경 전달
+- 참조 위치: `source/src/services/tools/toolExecution.ts`, PostToolUse 처리; 확인한 동작: 변경된 MCP 관측으로 tool_result 구성
+- 참조 위치: `source/src/utils/mcpValidation.ts`, MCPToolResult; 확인한 동작: 문자열 또는 공급자 콘텐츠 블록 배열
 
 참조 스키마의 `unknown`을 그대로 모든 JSON 허용으로 옮기지는 않았다. iiLocalLLM은 문자열과 MCP 프로토콜 콘텐츠 배열을 검증하며, Anthropic 전용 이미지/source·tool_use 블록이나 임의 객체는 허용하지 않는다. 구조화 관측을 바꾸려면 JSON을 text 블록에 직렬화한다. 원격 `_meta` 유지와 C++ 호스트 콘텐츠 계약을 구분한다.
 

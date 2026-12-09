@@ -8,6 +8,10 @@ struct SkillSource {
     QString name, root, path, sha256, pluginRoot, pluginData;
     QMap<QString, QString> agentAliases;
 };
+// Built-ins are immutable library resources. Automatic is resolved by an
+// Engine from its configured web capability; standalone discovery excludes
+// them unless the caller explicitly selects Enabled.
+enum class BuiltinSkillPolicy { Automatic, Enabled, Disabled };
 struct SkillOptions {
     bool enabled = true;
     bool includeProject = true;
@@ -19,6 +23,8 @@ struct SkillOptions {
     int maxTotalBytes = 512 * 1024;
     int maxSkills = 128;
     int maxScannedEntries = 4096;
+    // The caller controls inclusion; no network or tool permissions are granted.
+    BuiltinSkillPolicy builtins = BuiltinSkillPolicy::Automatic;
 };
 struct IIMULTIMODALAGENT_EXPORT SkillInfo {
     QString name, displayName, description, argumentHint, whenToUse, version;

@@ -244,7 +244,8 @@ def main():
             skill_dir.mkdir(parents=True)
             (skill_dir / "SKILL.md").write_text("---\ndescription: Inspect a file\ndisable-model-invocation: true\n---\nUse the Read tool to read $0. Then return the exact file contents as your final answer. Do not guess.\n")
             skills = cli("agent.skills.list", {"session_id": session})
-            assert len(skills["skills"]) == 1 and "content" not in skills["skills"][0]
+            assert {item["name"] for item in skills["skills"]} == {"inspect", "find-iso"}
+            assert all("content" not in item for item in skills["skills"])
             assert native("agent.skills.list", {"session_id": session})[-1]["result"] == skills
             assert http(port, "agent.skills.list", {"session_id": session})[1]["result"] == skills
             assert http(port, "agent.skills.list", {"session_id": session}, auth=other)[0] == 404

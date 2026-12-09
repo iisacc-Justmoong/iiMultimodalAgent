@@ -6,4 +6,7 @@
 **/.*.iisacc-preview
 .DS_Store
 __pycache__/
-resources/
+/resources/*
+!/resources/skills.qrc
+!/resources/skills/
+!/resources/skills/**

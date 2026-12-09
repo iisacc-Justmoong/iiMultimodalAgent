@@ -11,16 +11,14 @@ the user's global SDK installations and shell profiles are unchanged.
 
 ## Completed evidence
 
-| Check | Result | Evidence in the report root |
-| --- | --- | --- |
-| Module ownership, install discovery and acyclic dependency tests | 5/5 passed | `module-boundary-clean-final.log` |
-| iiLocalLLM final Release build | Passed | `inference-build-clean-final.log` |
-| iiMultimodalAgent final Release build | Passed | `agent-build-clean-final.log` |
-| Independent inference source suite, including native GGUF and MLX GPU/CPU | 21/21 passed | `inference-source-final.xml` |
-| Installed inference consumer, with Decision/Agent packages disabled | 2/2 passed | `inference-consumer-final.xml` |
-| Installed agent consumers | 10/10 passed | `agent-consumer-final.xml` |
-| Installed public header closure | 53 headers, no missing owned includes | `package-ownership-audit.json` |
-| Focused generated-media integration after host-fixture correction | 1/1 passed | `multimodal-regression.xml` |
+- Check: Module ownership, install discovery and acyclic dependency tests; Result: 5/5 passed; Evidence in the report root: `module-boundary-clean-final.log`
+- Check: iiLocalLLM final Release build; Result: Passed; Evidence in the report root: `inference-build-clean-final.log`
+- Check: iiMultimodalAgent final Release build; Result: Passed; Evidence in the report root: `agent-build-clean-final.log`
+- Check: Independent inference source suite, including native GGUF and MLX GPU/CPU; Result: 21/21 passed; Evidence in the report root: `inference-source-final.xml`
+- Check: Installed inference consumer, with Decision/Agent packages disabled; Result: 2/2 passed; Evidence in the report root: `inference-consumer-final.xml`
+- Check: Installed agent consumers; Result: 10/10 passed; Evidence in the report root: `agent-consumer-final.xml`
+- Check: Installed public header closure; Result: 53 headers, no missing owned includes; Evidence in the report root: `package-ownership-audit.json`
+- Check: Focused generated-media integration after host-fixture correction; Result: 1/1 passed; Evidence in the report root: `multimodal-regression.xml`
 
 The harness qualification covers **100 unique CTest entries out of 131 registered**:
 96 base checks (including real vision/audio acceptance) and four additional native

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Plugins.md",
-    "sha256": "141f25e3ea6c9c04945e9e717bb8ce661dfb4270ba700127738c3619d0e8caa4",
-    "bytes": 9502,
-    "line_count": 81,
+    "sha256": "e05d3d15572f2d4748a58a8e043a62984363b2aca26c9e361bf8304a5feea51b",
+    "bytes": 9591,
+    "line_count": 79,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -187,107 +187,112 @@
     },
     {
       "id": "b000023",
-      "kind": "table",
       "start_line": 31,
-      "end_line": 41,
-      "raw": "| 입력 | 처리 |\n|---|---|\n| `skills/**/SKILL.md` | 기존 Skill 파서·권한 검사·인라인/fork 실행 사용 |\n| `commands/**/*.md` | 같은 Skill 실행기로 로드하는 기존 형식의 명령 |\n| `agents/**/*.md` | 기존 프로필·Subagents·Teams에 전달 |\n| `hooks/hooks.json` | 기존 `CommandHooks`의 command/HTTP/prompt/agent 훅 |\n| `.mcp.json` | 기존 `McpConnections`의 stdio·Streamable HTTP |\n| `.lsp.json` | 기존 `Lsp`의 stdio 서버 |\n| manifest의 추가 경로·배열 | 표준 디렉터리와 함께 등록, 같은 파일 중복 제외 |\n|인라인 후크/MCP/LSP| 파일 설정과 같은 실행기에 전달 |\n| `dependencies` | 활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단 |\n",
-      "columns": [
-        "입력",
-        "처리"
-      ],
-      "rows": [
-        [
-          "`skills/**/SKILL.md`",
-          "기존 Skill 파서·권한 검사·인라인/fork 실행 사용"
-        ],
-        [
-          "`commands/**/*.md`",
-          "같은 Skill 실행기로 로드하는 기존 형식의 명령"
-        ],
-        [
-          "`agents/**/*.md`",
-          "기존 프로필·Subagents·Teams에 전달"
-        ],
-        [
-          "`hooks/hooks.json`",
-          "기존 `CommandHooks`의 command/HTTP/prompt/agent 훅"
-        ],
-        [
-          "`.mcp.json`",
-          "기존 `McpConnections`의 stdio·Streamable HTTP"
-        ],
-        [
-          "`.lsp.json`",
-          "기존 `Lsp`의 stdio 서버"
-        ],
-        [
-          "manifest의 추가 경로·배열",
-          "표준 디렉터리와 함께 등록, 같은 파일 중복 제외"
-        ],
-        [
-          "인라인 후크/MCP/LSP",
-          "파일 설정과 같은 실행기에 전달"
-        ],
-        [
-          "`dependencies`",
-          "활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단"
-        ]
+      "end_line": 39,
+      "raw": "- 입력: `skills/**/SKILL.md`; 처리: 기존 Skill 파서·권한 검사·인라인/fork 실행 사용\n- 입력: `commands/**/*.md`; 처리: 같은 Skill 실행기로 로드하는 기존 형식의 명령\n- 입력: `agents/**/*.md`; 처리: 기존 프로필·Subagents·Teams에 전달\n- 입력: `hooks/hooks.json`; 처리: 기존 `CommandHooks`의 command/HTTP/prompt/agent 훅\n- 입력: `.mcp.json`; 처리: 기존 `McpConnections`의 stdio·Streamable HTTP\n- 입력: `.lsp.json`; 처리: 기존 `Lsp`의 stdio 서버\n- 입력: manifest의 추가 경로·배열; 처리: 표준 디렉터리와 함께 등록, 같은 파일 중복 제외\n- 입력: 인라인 후크/MCP/LSP; 처리: 파일 설정과 같은 실행기에 전달\n- 입력: `dependencies`; 처리: 활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "입력: `skills/**/SKILL.md`; 처리: 기존 Skill 파서·권한 검사·인라인/fork 실행 사용",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `commands/**/*.md`; 처리: 같은 Skill 실행기로 로드하는 기존 형식의 명령",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `agents/**/*.md`; 처리: 기존 프로필·Subagents·Teams에 전달",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `hooks/hooks.json`; 처리: 기존 `CommandHooks`의 command/HTTP/prompt/agent 훅",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `.mcp.json`; 처리: 기존 `McpConnections`의 stdio·Streamable HTTP",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `.lsp.json`; 처리: 기존 `Lsp`의 stdio 서버",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: manifest의 추가 경로·배열; 처리: 표준 디렉터리와 함께 등록, 같은 파일 중복 제외",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: 인라인 후크/MCP/LSP; 처리: 파일 설정과 같은 실행기에 전달",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "입력: `dependencies`; 처리: 활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "명령·스킬·에이전트 이름은 `plugin:nested:name` 형태이다. 에이전트는 frontmatter `name`을 우선하고 없으면 파일 이름을 사용한다. 플러그인 내부의 skill `agent`와 agent `skills` 참조는 같은 플러그인의 발견된 이름에 연결한다. 호스트/프로젝트의 기존 우선순위와 하위 에이전트의 도구·모델·권한 제한은 유지한다.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 42,
       "end_line": 42,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 43,
       "end_line": 43,
-      "raw": "명령·스킬·에이전트 이름은 `plugin:nested:name` 형태이다. 에이전트는 frontmatter `name`을 우선하고 없으면 파일 이름을 사용한다. 플러그인 내부의 skill `agent`와 agent `skills` 참조는 같은 플러그인의 발견된 이름에 연결한다. 호스트/프로젝트의 기존 우선순위와 하위 에이전트의 도구·모델·권한 제한은 유지한다.\n"
+      "raw": "서버 이름은 참조의 addPluginScopeToServers/addPluginScopeToLspServers와 같은 `plugin:<plugin-name>:<server>`이며 최종 길이는 128자 이하이다. MCP 도구는 참조의 buildMcpToolName/normalizeNameForMCP와 같이 ASCII 영숫자·밑줄·하이픈 이외의 문자를 밑줄로 바꾼다. 예를 들어 내부 ID plugin:sample:peer의 echo는 `mcp__plugin_sample_peer__echo`이다. 정규화 충돌이나 전체 128자 초과는 거부한다. 기존 SDK의 일반 MCP 서버 이름 규칙은 유지한다. LSP에서 두 서버가 같은 확장자를 등록하면 기존 충돌 검사가 거부한다. MCP 파일 설정은 inline 플러그인 정의보다 높은 우선순위를 가지며 명시적인 호스트 파일이 전체 서버 정의를 교체할 수 있다.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000028",
       "kind": "blank",
       "start_line": 44,
       "end_line": 44,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000029",
       "kind": "paragraph",
       "start_line": 45,
       "end_line": 45,
-      "raw": "서버 이름은 참조의 addPluginScopeToServers/addPluginScopeToLspServers와 같은 `plugin:<plugin-name>:<server>`이며 최종 길이는 128자 이하이다. MCP 도구는 참조의 buildMcpToolName/normalizeNameForMCP와 같이 ASCII 영숫자·밑줄·하이픈 이외의 문자를 밑줄로 바꾼다. 예를 들어 내부 ID plugin:sample:peer의 echo는 `mcp__plugin_sample_peer__echo`이다. 정규화 충돌이나 전체 128자 초과는 거부한다. 기존 SDK의 일반 MCP 서버 이름 규칙은 유지한다. LSP에서 두 서버가 같은 확장자를 등록하면 기존 충돌 검사가 거부한다. MCP 파일 설정은 inline 플러그인 정의보다 높은 우선순위를 가지며 명시적인 호스트 파일이 전체 서버 정의를 교체할 수 있다.\n"
+      "raw": "문서·LSP 설정의 `${CLAUDE_PLUGIN_ROOT}`와 `${CLAUDE_PLUGIN_DATA}`는 한 번만 치환한다. 훅은 두 환경 변수를 받고 MCP는 서버별 치환 환경을 사용한다. 치환 결과 안의 다른 변수처럼 보이는 문자열을 다시 평가하지 않는다. Skill 인수 치환·세션 변수는 기존 규칙을 적용한다. 명령의 모델 입력을 셸 문자열에 추가하지 않는다.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000030",
       "kind": "blank",
       "start_line": 46,
       "end_line": 46,
       "raw": "\n"
     },
     {
-      "id": "b000029",
-      "kind": "paragraph",
-      "start_line": 47,
-      "end_line": 47,
-      "raw": "문서·LSP 설정의 `${CLAUDE_PLUGIN_ROOT}`와 `${CLAUDE_PLUGIN_DATA}`는 한 번만 치환한다. 훅은 두 환경 변수를 받고 MCP는 서버별 치환 환경을 사용한다. 치환 결과 안의 다른 변수처럼 보이는 문자열을 다시 평가하지 않는다. Skill 인수 치환·세션 변수는 기존 규칙을 적용한다. 명령의 모델 입력을 셸 문자열에 추가하지 않는다.\n"
-    },
-    {
-      "id": "b000030",
-      "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
-      "raw": "\n"
-    },
-    {
       "id": "b000031",
       "kind": "heading",
-      "start_line": 49,
-      "end_line": 49,
+      "start_line": 47,
+      "end_line": 47,
       "raw": "## C++ 호스트와 앱 전송\n",
       "level": 2,
       "title": "C++ 호스트와 앱 전송"
@@ -295,43 +300,43 @@
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 50,
-      "end_line": 50,
+      "start_line": 48,
+      "end_line": 48,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 49,
+      "end_line": 49,
       "raw": "`PluginRuntime`은 실행기 위의 구성 계층이다. Engine에는 불변 snapshot 데이터와 기존 실행기 콜백만 전달하며 Engine이 PluginRuntime 구현을 참조하지 않는다. 호스트에서 `Engine`, `Subagents`, `Teams`, `McpConnections`를 만들기 전에 한 번 연결한다.\n"
     },
     {
       "id": "b000034",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "공개 옵션 구조체가 변경되므로 C++ 소비자는 0.52 헤더와 라이브러리를 함께 사용해 재빌드한다. 플러그인 설치는 workspace 파일 도구의 접근 범위를 넓히지 않는다. 패키지 리소스는 구성된 MCP/LSP/훅 실행기가 사용하며 기존 파일 도구의 경계는 유지한다.\n"
+    },
+    {
+      "id": "b000036",
       "kind": "blank",
       "start_line": 52,
       "end_line": 52,
       "raw": "\n"
     },
     {
-      "id": "b000035",
-      "kind": "paragraph",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "공개 옵션 구조체가 변경되므로 C++ 소비자는 0.52 헤더와 라이브러리를 함께 사용해 재빌드한다. 플러그인 설치는 workspace 파일 도구의 접근 범위를 넓히지 않는다. 패키지 리소스는 구성된 MCP/LSP/훅 실행기가 사용하며 기존 파일 도구의 경계는 유지한다.\n"
-    },
-    {
-      "id": "b000036",
-      "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
-      "raw": "\n"
-    },
-    {
       "id": "b000037",
       "kind": "fenced_code",
-      "start_line": 55,
-      "end_line": 69,
+      "start_line": 53,
+      "end_line": 67,
       "raw": "```cpp\nagent::PluginStore store({pluginStoreDirectory});\nagent::CommandHookOptions hooks;\nhooks.workingDirectory = workspace;\nauto plugins = std::make_shared<agent::PluginRuntime>(store.snapshot(), hooks);\n\nagent::EngineOptions engineOptions;\nengineOptions.sessionsDirectory = sessionsDirectory;\nagent::AgentProfileOptions profiles;\nagent::McpConnectionOptions mcpOptions;\nmcpOptions.workingDirectory = workspace;\nagent::PluginRuntime::attach(engineOptions, profiles, mcpOptions, plugins);\n// profiles -> SubagentOptions.profiles / TeamsOptions.profiles\n// mcpOptions -> McpConnections; engineOptions -> Engine / ApiOptions.engine\n```\n",
       "language": "cpp",
       "code": "agent::PluginStore store({pluginStoreDirectory});\nagent::CommandHookOptions hooks;\nhooks.workingDirectory = workspace;\nauto plugins = std::make_shared<agent::PluginRuntime>(store.snapshot(), hooks);\n\nagent::EngineOptions engineOptions;\nengineOptions.sessionsDirectory = sessionsDirectory;\nagent::AgentProfileOptions profiles;\nagent::McpConnectionOptions mcpOptions;\nmcpOptions.workingDirectory = workspace;\nagent::PluginRuntime::attach(engineOptions, profiles, mcpOptions, plugins);\n// profiles -> SubagentOptions.profiles / TeamsOptions.profiles\n// mcpOptions -> McpConnections; engineOptions -> Engine / ApiOptions.engine\n",
@@ -340,57 +345,57 @@
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "하위 Engine은 구성된 옵션을 상속한다. 프로필 필터를 적용한 다음 플러그인을 다시 붙여 도구를 넓히지 않는다. `SkillOptions.sources`와 `AgentProfileOptions.pluginSources`는 호스트가 선택한 문서 경로·이름·해시를 기존 파서로 전달하는 공개 경계이다.\n"
     },
     {
       "id": "b000040",
+      "kind": "blank",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "daemon은 `--agent-plugins <store>`, MCP 호스트는 `--plugins <store>`를 받는다. 후자는 `--model`이 필요하다. 인증된 native IPC/HTTP API의 `agent.plugins.list`, MCP의 `iiMultimodalAgent.agent.plugins.list`, C++ `Engine::plugins()`는 동일한 활성 snapshot 정보를 반환한다. 인증 IPC CLI의 iillm agent plugins도 같은 조회를 제공한다. 설치·선택 변경은 C++ `PluginStore`와 호스트 CLI에서 수행한다. 모델 도구나 API 호출에 설치 권한을 추가하지 않는다.\n"
+    },
+    {
+      "id": "b000042",
       "kind": "blank",
       "start_line": 72,
       "end_line": 72,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 73,
       "end_line": 73,
-      "raw": "daemon은 `--agent-plugins <store>`, MCP 호스트는 `--plugins <store>`를 받는다. 후자는 `--model`이 필요하다. 인증된 native IPC/HTTP API의 `agent.plugins.list`, MCP의 `iiMultimodalAgent.agent.plugins.list`, C++ `Engine::plugins()`는 동일한 활성 snapshot 정보를 반환한다. 인증 IPC CLI의 iillm agent plugins도 같은 조회를 제공한다. 설치·선택 변경은 C++ `PluginStore`와 호스트 CLI에서 수행한다. 모델 도구나 API 호출에 설치 권한을 추가하지 않는다.\n"
+      "raw": "공개 상태에는 revision, 활성 선택, 의존성 차단, 구성 항목 수, 미지원 기능 이름을 담고, 패키지 경로·명령·프롬프트·환경 값은 제외한다. `configured`는 구성 성공이다. MCP 연결·LSP 프로세스·모델 추론 성공을 뜻하지 않으며 각각의 기존 상태/실행 결과로 확인한다. 호스트가 스킬·프로필 발견이나 하위 에이전트를 비활성화하면 그 실행 제한이 우선한다.\n"
     },
     {
-      "id": "b000042",
+      "id": "b000044",
       "kind": "blank",
       "start_line": 74,
       "end_line": 74,
       "raw": "\n"
     },
     {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 75,
-      "end_line": 75,
-      "raw": "공개 상태에는 revision, 활성 선택, 의존성 차단, 구성 항목 수, 미지원 기능 이름을 담고, 패키지 경로·명령·프롬프트·환경 값은 제외한다. `configured`는 구성 성공이다. MCP 연결·LSP 프로세스·모델 추론 성공을 뜻하지 않으며 각각의 기존 상태/실행 결과로 확인한다. 호스트가 스킬·프로필 발견이나 하위 에이전트를 비활성화하면 그 실행 제한이 우선한다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "## 남은 범위\n",
       "level": 2,
       "title": "남은 범위"
@@ -398,29 +403,29 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 76,
+      "end_line": 76,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 77,
+      "end_line": 77,
       "raw": "원격/Git/marketplace 획득·검색·업데이트 정책, marketplace 범위와 semver 의존성 해석, manifest 없는 패키지 추론, MCPB, 실행 중 reload/revoke, 캐시 GC, userConfig·settings·outputStyles·channels, 명령 메타데이터의 일부 표현은 아직 구현하지 않았다. 미지원 manifest 필드는 `unsupported_features`에 남긴다. 지원하지 않는 MCP/LSP 필드·전송을 요구하는 서버는 미지원으로 표시하고 등록하지 않는다. 기존 실행기에서 지원하지 않는 문서 메타데이터·훅 형식은 해당 실행기의 실패/미지원 계약을 따른다. 전체 플러그인 호환 상태는 `partial`이다.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 78,
+      "end_line": 78,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "검증은 `tests/plugin_tests.cpp`의 설치 수명주기·무결성·의존성·실제 프로세스 및 API/MCP 사례와 `tests/plugin_runtime_smoke.cpp`의 설치된 패키지 → 스킬 → MCP 도구 → 응답 경로로 구성한다. 실제 모델 실행 여부는 결과의 `native_inference`로 구분한다. 최종 실행 수치와 패키지 검증은 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다.\n"
     }
   ],
@@ -455,7 +460,7 @@
       "level": 2,
       "title": "C++ 호스트와 앱 전송",
       "anchor": "c-호스트와-앱-전송",
-      "start_line": 49
+      "start_line": 47
     },
     {
       "block_id": "b000045",
@@ -463,7 +468,7 @@
       "level": 2,
       "title": "남은 범위",
       "anchor": "남은-범위",
-      "start_line": 77
+      "start_line": 75
     }
   ],
   "indexes": {
@@ -491,28 +496,28 @@
       },
       {
         "block_id": "b000029",
-        "line": 47,
+        "line": 45,
         "text": "문서·LSP 설정의 `${CLAUDE_PLUGIN_ROOT}`와 `${CLAUDE_PLUGIN_DATA}`는 한 번만 치환한다. 훅은 두 환경 변수를 받고 MCP는 서버별 치환 환경을 사용한다. 치환 결과 안의 다른 변수처럼 보이는 문자열을 다시 평가하지 않는다. Skill 인수 치환·세션 변수는 기존 규칙을 적용한다. 명령의 모델 입력을 셸 문자열에 추가하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 51,
+        "line": 49,
         "text": "`PluginRuntime`은 실행기 위의 구성 계층이다. Engine에는 불변 snapshot 데이터와 기존 실행기 콜백만 전달하며 Engine이 PluginRuntime 구현을 참조하지 않는다. 호스트에서 `Engine`, `Subagents`, `Teams`, `McpConnections`를 만들기 전에 한 번 연결한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000041",
-        "line": 73,
+        "line": 71,
         "text": "daemon은 `--agent-plugins <store>`, MCP 호스트는 `--plugins <store>`를 받는다. 후자는 `--model`이 필요하다. 인증된 native IPC/HTTP API의 `agent.plugins.list`, MCP의 `iiMultimodalAgent.agent.plugins.list`, C++ `Engine::plugins()`는 동일한 활성 snapshot 정보를 반환한다. 인증 IPC CLI의 iillm agent plugins도 같은 조회를 제공한다. 설치·선택 변경은 C++ `PluginStore`와 호스트 CLI에서 수행한다. 모델 도구나 API 호출에 설치 권한을 추가하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 79,
+        "line": 77,
         "text": "원격/Git/marketplace 획득·검색·업데이트 정책, marketplace 범위와 semver 의존성 해석, manifest 없는 패키지 추론, MCPB, 실행 중 reload/revoke, 캐시 GC, userConfig·settings·outputStyles·channels, 명령 메타데이터의 일부 표현은 아직 구현하지 않았다. 미지원 manifest 필드는 `unsupported_features`에 남긴다. 지원하지 않는 MCP/LSP 필드·전송을 요구하는 서버는 미지원으로 표시하고 등록하지 않는다. 기존 실행기에서 지원하지 않는 문서 메타데이터·훅 형식은 해당 실행기의 실패/미지원 계약을 따른다. 전체 플러그인 호환 상태는 `partial`이다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -552,56 +557,10 @@
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 81
+        "line": 79
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000023",
-        "columns": [
-          "입력",
-          "처리"
-        ],
-        "rows": [
-          [
-            "`skills/**/SKILL.md`",
-            "기존 Skill 파서·권한 검사·인라인/fork 실행 사용"
-          ],
-          [
-            "`commands/**/*.md`",
-            "같은 Skill 실행기로 로드하는 기존 형식의 명령"
-          ],
-          [
-            "`agents/**/*.md`",
-            "기존 프로필·Subagents·Teams에 전달"
-          ],
-          [
-            "`hooks/hooks.json`",
-            "기존 `CommandHooks`의 command/HTTP/prompt/agent 훅"
-          ],
-          [
-            "`.mcp.json`",
-            "기존 `McpConnections`의 stdio·Streamable HTTP"
-          ],
-          [
-            "`.lsp.json`",
-            "기존 `Lsp`의 stdio 서버"
-          ],
-          [
-            "manifest의 추가 경로·배열",
-            "표준 디렉터리와 함께 등록, 같은 파일 중복 제외"
-          ],
-          [
-            "인라인 후크/MCP/LSP",
-            "파일 설정과 같은 실행기에 전달"
-          ],
-          [
-            "`dependencies`",
-            "활성 로컬 이름 참조 검사, 누락·비활성·순환이면 해당 플러그인 구성 차단"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

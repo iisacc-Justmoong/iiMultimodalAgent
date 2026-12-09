@@ -15,6 +15,13 @@ Embedding-based semantic and hybrid retrieval use a replaceable provider and a
 model-fingerprinted local vector cache; iiLocalLLM 0.56.1 supplies native GGUF
 text embeddings through its service interface.
 
+The built-in `find-iso` skill finds publisher-provided operating system ISO
+media and reports the evidence for architecture, licensing and verification.
+Engines expose it automatically when their built-in web fetcher is enabled or
+the host registers `WebSearch` or `WebFetch` before creating the engine.
+Hosts retain control over the tools and their permissions; actual retrieval
+depends on the provider. See [Skills](docs/Skills.md).
+
 C++23 multimodal agent orchestration, extracted from iiLocalLLM 0.55.1.
 The initial package version is **0.1.0**. It owns the agent harness, session
 persistence, tools, permissions, hooks, memory, background work, subagents, teams,
@@ -22,15 +29,13 @@ MCP client/server, authenticated API, and iiDecision admission/model routing.
 Host-configured GraphQL endpoints are available to the agent, direct API clients,
 the CLI and MCP through the same permission-controlled tool. See [agent API](docs/AgentAPI.md).
 
-| Module | Responsibility |
-| --- | --- |
-| iiMultimodalAgent | Agent lifecycle, tool/model orchestration, media delivery, decision integration |
-| iiLocalLLM 0.56.1 | Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models |
-| iiDecision 0.0.5 | Independent decision library; the agent owns host economics and admission/routing policy |
-| iiLocalDiffusion 0.6 | In-process native image generation |
-| iiAudioGen 0.3 | Host-selected audio generation backend and float32 PCM |
-| iiVoiceOver 0.2 | In-process Piper/ONNX speech synthesis |
-| iiFileProvider / Native 0.8.2 | Exclusive file publication, metadata and preview pipeline |
+- Module: iiMultimodalAgent; Responsibility: Agent lifecycle, tool/model orchestration, media delivery, decision integration
+- Module: iiLocalLLM 0.56.1; Responsibility: Model management, text embeddings, and text/image/audio/timestamped-frame understanding through supported models
+- Module: iiDecision 0.0.5; Responsibility: Independent decision library; the agent owns host economics and admission/routing policy
+- Module: iiLocalDiffusion 0.6; Responsibility: In-process native image generation
+- Module: iiAudioGen 0.3; Responsibility: Host-selected audio generation backend and float32 PCM
+- Module: iiVoiceOver 0.2; Responsibility: In-process Piper/ONNX speech synthesis
+- Module: iiFileProvider / Native 0.8.2; Responsibility: Exclusive file publication, metadata and preview pipeline
 
 Dependency direction is `iiMultimodalAgent -> inference/generation/decision modules`.
 Neither iiLocalLLM nor iiDecision depends on the agent. Models and destinations
@@ -142,9 +147,6 @@ The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
 distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
 is [docs/License.md](docs/License.md).
 
-iisacc products under Product are licensed under the GNU Affero General
-Public License (AGPL).
-
 Third-party and vendored code, libraries, fonts, tools, and model weights
 keep their original licenses.
 
@@ -156,3 +158,10 @@ keep their original licenses.
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.

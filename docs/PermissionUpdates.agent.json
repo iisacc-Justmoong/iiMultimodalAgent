@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/PermissionUpdates.md",
-    "sha256": "6a1153c90919ffdea0d3bd72a3eea60e440d6e40e0946ed0095b8154ddbb117c",
-    "bytes": 14079,
-    "line_count": 89,
+    "sha256": "d00092660a599f16be84942de22f2174f23925e74eb0816c409fcfa807e7b26f",
+    "bytes": 14314,
+    "line_count": 85,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -187,142 +187,138 @@
     },
     {
       "id": "b000023",
-      "kind": "table",
       "start_line": 36,
-      "end_line": 43,
-      "raw": "|type| 추가 필드 | 동작 |\n|---|---|---|\n| addRules |행동, 규칙| 해당 출처·behavior에 규칙 추가, 정규화한 중복 제거 |\n| replaceRules |행동, 규칙| 해당 출처의 해당 behavior 목록만 교체 |\n| removeRules |행동, 규칙| 해당 출처·behavior에서 정규화한 규칙 제거 |\n| setMode |모드| 현재 세션 모드 변경; 파일 목적지이면 defaultMode도 저장 |\n| addDirectories |디렉토리| 정규화한 절대 경로를 해당 출처에 추가 |\n| removeDirectories |디렉토리| 해당 출처에서 삭제하고 현재 세션의 같은 입력 경로를 억제 |\n",
-      "columns": [
-        "type",
-        "추가 필드",
-        "동작"
-      ],
-      "rows": [
-        [
-          "addRules",
-          "행동, 규칙",
-          "해당 출처·behavior에 규칙 추가, 정규화한 중복 제거"
-        ],
-        [
-          "replaceRules",
-          "행동, 규칙",
-          "해당 출처의 해당 behavior 목록만 교체"
-        ],
-        [
-          "removeRules",
-          "행동, 규칙",
-          "해당 출처·behavior에서 정규화한 규칙 제거"
-        ],
-        [
-          "setMode",
-          "모드",
-          "현재 세션 모드 변경; 파일 목적지이면 defaultMode도 저장"
-        ],
-        [
-          "addDirectories",
-          "디렉토리",
-          "정규화한 절대 경로를 해당 출처에 추가"
-        ],
-        [
-          "removeDirectories",
-          "디렉토리",
-          "해당 출처에서 삭제하고 현재 세션의 같은 입력 경로를 억제"
-        ]
+      "end_line": 41,
+      "raw": "- type: addRules; 추가 필드: 행동, 규칙; 동작: 해당 출처·behavior에 규칙 추가, 정규화한 중복 제거\n- type: replaceRules; 추가 필드: 행동, 규칙; 동작: 해당 출처의 해당 behavior 목록만 교체\n- type: removeRules; 추가 필드: 행동, 규칙; 동작: 해당 출처·behavior에서 정규화한 규칙 제거\n- type: setMode; 추가 필드: 모드; 동작: 현재 세션 모드 변경; 파일 목적지이면 defaultMode도 저장\n- type: addDirectories; 추가 필드: 디렉토리; 동작: 정규화한 절대 경로를 해당 출처에 추가\n- type: removeDirectories; 추가 필드: 디렉토리; 동작: 해당 출처에서 삭제하고 현재 세션의 같은 입력 경로를 억제\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "type: addRules; 추가 필드: 행동, 규칙; 동작: 해당 출처·behavior에 규칙 추가, 정규화한 중복 제거",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "type: replaceRules; 추가 필드: 행동, 규칙; 동작: 해당 출처의 해당 behavior 목록만 교체",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "type: removeRules; 추가 필드: 행동, 규칙; 동작: 해당 출처·behavior에서 정규화한 규칙 제거",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "type: setMode; 추가 필드: 모드; 동작: 현재 세션 모드 변경; 파일 목적지이면 defaultMode도 저장",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "type: addDirectories; 추가 필드: 디렉토리; 동작: 정규화한 절대 경로를 해당 출처에 추가",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "type: removeDirectories; 추가 필드: 디렉토리; 동작: 해당 출처에서 삭제하고 현재 세션의 같은 입력 경로를 억제",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "behavior는 allow/deny/ask, rule은 `{toolName, ruleContent?}`이다. 규칙의 괄호·역슬래시를 escape하여 저장하며 빈 내용 또는 `*`인 전체 도구 규칙을 bare 이름으로 정규화한다. 예를 들어 Bash(*)와 Bash는 제거·중복 검사에서 같다. 파일·session의 새 규칙은 출처 기준 설정 문법이다. cliArg의 기존 네이티브 규칙은 원래 문법·경로 메타데이터를 보존하고 새로 추가한 규칙만 설정 문법을 사용한다.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 44,
       "end_line": 44,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 45,
       "end_line": 45,
-      "raw": "behavior는 allow/deny/ask, rule은 `{toolName, ruleContent?}`이다. 규칙의 괄호·역슬래시를 escape하여 저장하며 빈 내용 또는 `*`인 전체 도구 규칙을 bare 이름으로 정규화한다. 예를 들어 Bash(*)와 Bash는 제거·중복 검사에서 같다. 파일·session의 새 규칙은 출처 기준 설정 문법이다. cliArg의 기존 네이티브 규칙은 원래 문법·경로 메타데이터를 보존하고 새로 추가한 규칙만 설정 문법을 사용한다.\n"
+      "raw": "mode는 default/acceptEdits/bypassPermissions/plan/dontAsk이다. 승인된 세션 모드 → 호스트 modeOverride → 병합 defaultMode → fallback 순서로 선택한다. setMode의 현재 세션 변경은 destination과 관계없이 즉시 반영된다. 관리 출처의 bypass 금지는 갱신 전후에 확인한다. managed-only가 켜져 있으면 session·cliArg·일반 파일 규칙도 판단에서 제외한다. 고정 호스트 Deny와 자식 프로파일의 도구 범위·Plan/DontAsk 제한은 유지한다. auto 분류 모드는 아직 지원하지 않는다.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000028",
       "kind": "blank",
       "start_line": 46,
       "end_line": 46,
       "raw": "\n"
     },
     {
-      "id": "b000027",
-      "kind": "paragraph",
-      "start_line": 47,
-      "end_line": 47,
-      "raw": "mode는 default/acceptEdits/bypassPermissions/plan/dontAsk이다. 승인된 세션 모드 → 호스트 modeOverride → 병합 defaultMode → fallback 순서로 선택한다. setMode의 현재 세션 변경은 destination과 관계없이 즉시 반영된다. 관리 출처의 bypass 금지는 갱신 전후에 확인한다. managed-only가 켜져 있으면 session·cliArg·일반 파일 규칙도 판단에서 제외한다. 고정 호스트 Deny와 자식 프로파일의 도구 범위·Plan/DontAsk 제한은 유지한다. auto 분류 모드는 아직 지원하지 않는다.\n"
-    },
-    {
-      "id": "b000028",
-      "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
-      "raw": "\n"
-    },
-    {
       "id": "b000029",
-      "kind": "table",
-      "start_line": 49,
-      "end_line": 55,
-      "raw": "|목적지| 저장 위치와 수명 |\n|---|---|\n| userSettings | 명시한 userDirectory/settings.json; user 출처가 켜져 있어야 함 |\n| projectSettings | workspace/.claude/settings.json; project 출처 필요 |\n| localSettings | workspace/.claude/settings.local.json; local 출처 필요 |\n|세션| 같은 정책 객체의 sessionId별 메모리 |\n| cliArg | 같은 세션의 CLI 규칙·디렉터리 재정의; argv나 파일을 변경하지 않음 |\n",
-      "columns": [
-        "목적지",
-        "저장 위치와 수명"
-      ],
-      "rows": [
-        [
-          "userSettings",
-          "명시한 userDirectory/settings.json; user 출처가 켜져 있어야 함"
-        ],
-        [
-          "projectSettings",
-          "workspace/.claude/settings.json; project 출처 필요"
-        ],
-        [
-          "localSettings",
-          "workspace/.claude/settings.local.json; local 출처 필요"
-        ],
-        [
-          "세션",
-          "같은 정책 객체의 sessionId별 메모리"
-        ],
-        [
-          "cliArg",
-          "같은 세션의 CLI 규칙·디렉터리 재정의; argv나 파일을 변경하지 않음"
-        ]
+      "start_line": 47,
+      "end_line": 51,
+      "raw": "- 목적지: userSettings; 저장 위치와 수명: 명시한 userDirectory/settings.json; user 출처가 켜져 있어야 함\n- 목적지: projectSettings; 저장 위치와 수명: workspace/.claude/settings.json; project 출처 필요\n- 목적지: localSettings; 저장 위치와 수명: workspace/.claude/settings.local.json; local 출처 필요\n- 목적지: 세션; 저장 위치와 수명: 같은 정책 객체의 sessionId별 메모리\n- 목적지: cliArg; 저장 위치와 수명: 같은 세션의 CLI 규칙·디렉터리 재정의; argv나 파일을 변경하지 않음\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "목적지: userSettings; 저장 위치와 수명: 명시한 userDirectory/settings.json; user 출처가 켜져 있어야 함",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "목적지: projectSettings; 저장 위치와 수명: workspace/.claude/settings.json; project 출처 필요",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "목적지: localSettings; 저장 위치와 수명: workspace/.claude/settings.local.json; local 출처 필요",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "목적지: 세션; 저장 위치와 수명: 같은 정책 객체의 sessionId별 메모리",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "목적지: cliArg; 저장 위치와 수명: 같은 세션의 CLI 규칙·디렉터리 재정의; argv나 파일을 변경하지 않음",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "flagSettings·policySettings는 갱신 목적지가 아니다. 비활성 출처에 대한 저장은 오류이며 다른 출처로 대신 저장하지 않는다. 파일에 있던 비권한 필드와 수정하지 않은 behavior는 보존한다. JSON의 공백·순서는 재직렬화된다. 영속 파일을 함께 읽는 다른 세션·앱도 다음 조회/판단부터 그 변경을 받는다. 반대로 session/cliArg 갱신은 다른 세션이나 정책 객체·프로세스로 전파되지 않는다. 임베디드 호스트는 신뢰 주체를 분리할 sessionId와 정책 객체를 선택해야 한다.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 54,
+      "end_line": 54,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "heading",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 55,
+      "end_line": 55,
       "raw": "## 작업 디렉터리와 세션 수명\n",
       "level": 2,
       "title": "작업 디렉터리와 세션 수명"
@@ -330,85 +326,85 @@
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
+      "start_line": 56,
+      "end_line": 56,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 57,
+      "end_line": 57,
       "raw": "상대 디렉터리는 원래 workspace 기준이며 `~`는 명시한 homeDirectory가 필요하다. 파일 규칙의 `/pattern` 기준과 구분한다. removeDirectories는 선택한 출처 파일만 수정하지만 현재 세션에서는 다른 출처의 동일한 정규화 입력도 억제한다. 다른 세션의 메모리 억제 목록은 바뀌지 않는다. 이후 같은 경로를 명시적으로 추가하면 억제를 해제한다. 같은 canonical 대상을 가리키는 서로 다른 입력 경로까지 제거하지는 않는다. workspace 자체는 이 억제 목록으로 취소할 수 없다. ToolContext::workingDirectories는 실행용 스냅샷이며 ToolRunner가 준비할 때 정책 결과로 교체한다. 호출자가 목록을 공급해도 제거된 경로를 다시 허용하지 않는다.\n"
     },
     {
       "id": "b000036",
+      "kind": "blank",
+      "start_line": 58,
+      "end_line": 58,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "파일/기본 CLI와 실행 중 추가한 디렉터리의 canonical 바인딩을 구분한다. session/cliArg 추가는 현재 세션에서 같은 입력의 기본 grant보다 우선하며 다른 세션의 최초 바인딩을 바꾸지 않는다. fork/clear로 복사한 바인딩도 링크 변경만으로 새 대상을 허용하지 않는다. 호스트가 명시적으로 같은 런타임 경로를 다시 추가하면 새 대상을 선택할 수 있다. 파일 바이트가 바뀌었을 때의 출처 전체 재바인딩은 기존 [WorkingDirectories.md](WorkingDirectories.md) 계약을 따른다.\n"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 61,
+      "end_line": 61,
+      "raw": "`inheritSession(from,to)`는 메모리 규칙·모드·억제·런타임 경로 바인딩을 값으로 복사한다. 이후 양쪽의 메모리 갱신은 독립적이다. 부모의 런타임 항목이 없으면 대상의 기존 항목도 제거한다. Engine fork와 clear는 새 세션 게시 뒤 이 함수를 호출한다. 자식 에이전트는 접수 시 부모 상태를 받고, 재개 시 현재 부모 상태로 다시 시작한다. SubagentStart에도 상속 후의 모드를 제공한다. 자식 실행이 완료되고 셸 정리가 성공하면 자식의 메모리 항목을 버린다. 파일 설정은 계속 다시 읽으므로 이 상속이 영속 권한의 고정 스냅샷을 뜻하지는 않는다.\n"
+    },
+    {
+      "id": "b000040",
       "kind": "blank",
       "start_line": 62,
       "end_line": 62,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000041",
       "kind": "paragraph",
       "start_line": 63,
       "end_line": 63,
-      "raw": "파일/기본 CLI와 실행 중 추가한 디렉터리의 canonical 바인딩을 구분한다. session/cliArg 추가는 현재 세션에서 같은 입력의 기본 grant보다 우선하며 다른 세션의 최초 바인딩을 바꾸지 않는다. fork/clear로 복사한 바인딩도 링크 변경만으로 새 대상을 허용하지 않는다. 호스트가 명시적으로 같은 런타임 경로를 다시 추가하면 새 대상을 선택할 수 있다. 파일 바이트가 바뀌었을 때의 출처 전체 재바인딩은 기존 [WorkingDirectories.md](WorkingDirectories.md) 계약을 따른다.\n"
+      "raw": "일반 세션 종료는 재개를 위해 런타임 항목을 유지한다. 호스트는 더 사용하지 않을 때 `forgetSession(context)`를 호출할 수 있다. 정책 객체가 사라지면 모든 메모리 상태가 사라지며 transcript에 저장하거나 재시작 후 복원하지 않는다. 기본 상한은 1,024세션, 호스트 허용 범위는 1..65,536이다. 가득 차면 오류이며 임의 세션의 권한을 축출하지 않는다. clear/fork가 새 기록을 만든 뒤 상속에 실패하면 기록은 남는다. clear는 permissions 단계 진단을, fork 오류는 생성된 ID를 제공한다. 다중 저장소 전체의 원자적 생성은 아니다. inheritSession 구현은 Engine에 재진입하면 안 된다.\n"
     },
     {
-      "id": "b000038",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 64,
       "end_line": 64,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 65,
       "end_line": 65,
-      "raw": "`inheritSession(from,to)`는 메모리 규칙·모드·억제·런타임 경로 바인딩을 값으로 복사한다. 이후 양쪽의 메모리 갱신은 독립적이다. 부모의 런타임 항목이 없으면 대상의 기존 항목도 제거한다. Engine fork와 clear는 새 세션 게시 뒤 이 함수를 호출한다. 자식 에이전트는 접수 시 부모 상태를 받고, 재개 시 현재 부모 상태로 다시 시작한다. SubagentStart에도 상속 후의 모드를 제공한다. 자식 실행이 완료되고 셸 정리가 성공하면 자식의 메모리 항목을 버린다. 파일 설정은 계속 다시 읽으므로 이 상속이 영속 권한의 고정 스냅샷을 뜻하지는 않는다.\n"
+      "raw": "`snapshot()`은 파일/기본 CLI 설정 조회이고 session 메모리를 포함하지 않는다. 세션별 실제 판단은 `describe(context)`, `workingDirectories(context)`, `Engine::permissions(id)`와 인증 API/MCP의 permissions.get으로 조회한다. 억제한 디렉터리는 가능한 경우 removed 상태로 표시한다.\n"
     },
     {
-      "id": "b000040",
+      "id": "b000044",
       "kind": "blank",
       "start_line": 66,
       "end_line": 66,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "일반 세션 종료는 재개를 위해 런타임 항목을 유지한다. 호스트는 더 사용하지 않을 때 `forgetSession(context)`를 호출할 수 있다. 정책 객체가 사라지면 모든 메모리 상태가 사라지며 transcript에 저장하거나 재시작 후 복원하지 않는다. 기본 상한은 1,024세션, 호스트 허용 범위는 1..65,536이다. 가득 차면 오류이며 임의 세션의 권한을 축출하지 않는다. clear/fork가 새 기록을 만든 뒤 상속에 실패하면 기록은 남는다. clear는 permissions 단계 진단을, fork 오류는 생성된 ID를 제공한다. 다중 저장소 전체의 원자적 생성은 아니다. inheritSession 구현은 Engine에 재진입하면 안 된다.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "\n"
-    },
-    {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 69,
-      "end_line": 69,
-      "raw": "`snapshot()`은 파일/기본 CLI 설정 조회이고 session 메모리를 포함하지 않는다. 세션별 실제 판단은 `describe(context)`, `workingDirectories(context)`, `Engine::permissions(id)`와 인증 API/MCP의 permissions.get으로 조회한다. 억제한 디렉터리는 가능한 경우 removed 상태로 표시한다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "## 저장·동시 실행·실패 경계\n",
       "level": 2,
       "title": "저장·동시 실행·실패 경계"
@@ -416,85 +412,85 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "전체 갱신의 형태·목적지·규칙·디렉터리를 먼저 검사한다. 대상 파일을 경로 순으로 잠근 후 최신 JSON을 읽고 수정한다. 모든 제안 문서와 최종 병합 정책의 검증을 마치기 전에는 JSON을 쓰지 않는다. 메모리 갱신도 마지막에 게시한다. 실패한 사전 검사로 디렉터리나 잠금 파일은 남을 수 있다.\n"
     },
     {
       "id": "b000048",
+      "kind": "blank",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "POSIX는 호스트가 고른 최상위 디렉터리를 열고 그 아래를 openat/O_NOFOLLOW로 순회한다. 설정·잠금의 심볼릭 링크와 비정규 파일을 거부하며 잠금에는 hard link도 허용하지 않는다. 최초 동시 생성 때 이 Mac의 APFS에서 O_CREAT가 ENOENT를 반환하는 경쟁을 재현하여, 기존 파일 열기와 O_EXCL 생성을 분리하고 한도 안에서 재시도한다. 프로세스 간 flock으로 갱신자를 직렬화하고 원본 바이트를 게시 직전에 다시 비교한다. 새 파일은 0600 임시 파일에 쓴 뒤 fsync·같은 디렉터리의 rename으로 교체한다. 열린 디렉터리 fd를 기준으로 쓰므로 부모 경로가 바뀌어도 다른 링크 대상을 따라 쓰지 않는다. 다만 이름이 바뀐 원래 디렉터리에 게시될 수 있고 외부 프로세스의 임의 변경을 막는 OS 샌드박스는 아니다.\n"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "잠금 파일은 `.settings.local.json.iillm-permissions.lock` 같은 이름으로 남겨 잠금 inode를 유지한다. 기본 대기는 5초이며 C++ 설정 범위는 1..60,000ms이다. 대기 중 취소를 확인한다. POSIX 외에는 QLockFile/QSaveFile을 사용하며 경로 검사와 실제 쓰기 사이 경쟁에 대해 POSIX fd와 같은 보장을 하지 않는다. 이 단계의 실행 검증은 macOS에서 수행한다.\n"
+    },
+    {
+      "id": "b000052",
       "kind": "blank",
       "start_line": 74,
       "end_line": 74,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000053",
       "kind": "paragraph",
       "start_line": 75,
       "end_line": 75,
-      "raw": "POSIX는 호스트가 고른 최상위 디렉터리를 열고 그 아래를 openat/O_NOFOLLOW로 순회한다. 설정·잠금의 심볼릭 링크와 비정규 파일을 거부하며 잠금에는 hard link도 허용하지 않는다. 최초 동시 생성 때 이 Mac의 APFS에서 O_CREAT가 ENOENT를 반환하는 경쟁을 재현하여, 기존 파일 열기와 O_EXCL 생성을 분리하고 한도 안에서 재시도한다. 프로세스 간 flock으로 갱신자를 직렬화하고 원본 바이트를 게시 직전에 다시 비교한다. 새 파일은 0600 임시 파일에 쓴 뒤 fsync·같은 디렉터리의 rename으로 교체한다. 열린 디렉터리 fd를 기준으로 쓰므로 부모 경로가 바뀌어도 다른 링크 대상을 따라 쓰지 않는다. 다만 이름이 바뀐 원래 디렉터리에 게시될 수 있고 외부 프로세스의 임의 변경을 막는 OS 샌드박스는 아니다.\n"
+      "raw": "파일 하나의 교체는 원자적이지만 여러 파일의 배치는 트랜잭션이 아니다. 게시 직전 마지막으로 취소를 확인하고, 게시를 시작하면 취소가 와도 접수된 파일 쓰기를 마친 뒤 실행기가 취소를 처리한다. I/O 오류가 나면 앞서 커밋된 목적지를 오류 메시지에 남기며 그 파일들은 유지된다. rename 뒤 디렉터리 fsync가 실패하면 현재 파일도 이미 게시되었을 수 있다. 디렉터리 fsync를 지원하지 않는 파일 시스템에서는 교체의 원자성과 전원 손실 시 내구성을 구분한다. 같은 파일을 가리키는 별칭 목적지는 동일 경로 오류 또는 잠금 시간 초과로 실패할 수 있다. 협조하지 않는 외부 작성자의 최종 바이트 검사 직후 쓰기까지 완전히 직렬화하지는 않는다.\n"
     },
     {
-      "id": "b000050",
+      "id": "b000054",
       "kind": "blank",
       "start_line": 76,
       "end_line": 76,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000055",
       "kind": "paragraph",
       "start_line": 77,
       "end_line": 77,
-      "raw": "잠금 파일은 `.settings.local.json.iillm-permissions.lock` 같은 이름으로 남겨 잠금 inode를 유지한다. 기본 대기는 5초이며 C++ 설정 범위는 1..60,000ms이다. 대기 중 취소를 확인한다. POSIX 외에는 QLockFile/QSaveFile을 사용하며 경로 검사와 실제 쓰기 사이 경쟁에 대해 POSIX fd와 같은 보장을 하지 않는다. 이 단계의 실행 검증은 macOS에서 수행한다.\n"
+      "raw": "갱신 목록은 256개/64KiB, 각 rules는 256개, directories는 128개이다. 파일·전체 설정·작업 디렉터리의 기존 상한도 적용한다. 세션의 누적 메모리 규칙·경로는 maxFileBytes 한도와 제거 디렉터리 수 한도 안에 있어야 한다. 저장 배치와 도구 실행 전체를 하나의 트랜잭션으로 취급하지 않는다.\n"
     },
     {
-      "id": "b000052",
+      "id": "b000056",
       "kind": "blank",
       "start_line": 78,
       "end_line": 78,
       "raw": "\n"
     },
     {
-      "id": "b000053",
-      "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 79,
-      "raw": "파일 하나의 교체는 원자적이지만 여러 파일의 배치는 트랜잭션이 아니다. 게시 직전 마지막으로 취소를 확인하고, 게시를 시작하면 취소가 와도 접수된 파일 쓰기를 마친 뒤 실행기가 취소를 처리한다. I/O 오류가 나면 앞서 커밋된 목적지를 오류 메시지에 남기며 그 파일들은 유지된다. rename 뒤 디렉터리 fsync가 실패하면 현재 파일도 이미 게시되었을 수 있다. 디렉터리 fsync를 지원하지 않는 파일 시스템에서는 교체의 원자성과 전원 손실 시 내구성을 구분한다. 같은 파일을 가리키는 별칭 목적지는 동일 경로 오류 또는 잠금 시간 초과로 실패할 수 있다. 협조하지 않는 외부 작성자의 최종 바이트 검사 직후 쓰기까지 완전히 직렬화하지는 않는다.\n"
-    },
-    {
-      "id": "b000054",
-      "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
-      "raw": "\n"
-    },
-    {
-      "id": "b000055",
-      "kind": "paragraph",
-      "start_line": 81,
-      "end_line": 81,
-      "raw": "갱신 목록은 256개/64KiB, 각 rules는 256개, directories는 128개이다. 파일·전체 설정·작업 디렉터리의 기존 상한도 적용한다. 세션의 누적 메모리 규칙·경로는 maxFileBytes 한도와 제거 디렉터리 수 한도 안에 있어야 한다. 저장 배치와 도구 실행 전체를 하나의 트랜잭션으로 취급하지 않는다.\n"
-    },
-    {
-      "id": "b000056",
-      "kind": "blank",
-      "start_line": 82,
-      "end_line": 82,
-      "raw": "\n"
-    },
-    {
       "id": "b000057",
       "kind": "heading",
-      "start_line": 83,
-      "end_line": 83,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "## 검증과 참조\n",
       "level": 2,
       "title": "검증과 참조"
@@ -502,43 +498,43 @@
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 84,
-      "end_line": 84,
+      "start_line": 80,
+      "end_line": 80,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 85,
-      "end_line": 85,
+      "start_line": 81,
+      "end_line": 81,
       "raw": "permission_updates_tests는 실제 파일 저장·재개, session/cliArg 격리, 관리 정책, 갱신 순서, 새 작업 디렉터리와 입력 변경, 링크 재바인딩, 동시 작성자, 잠금 시간 제한/취소, 사전 검사 실패와 게시 후 실행 거부를 검사한다. subagent_tests는 접수 이후 부모 변경과 자식 재개 경계를 검사한다. command_hooks_wire.py는 API·IPC·MCP HTTP/공식 stdio, 대화 초기화 상속, 다른 클라이언트 격리, 프로세스 재시작과 선택적 Qwen3 실제 도구 실행을 확인한다. 실행 결과와 소스/설치 증거는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 기록한다.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 82,
+      "end_line": 82,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 83,
+      "end_line": 83,
       "raw": "참조는 미러 커밋 c8cd253554319f32ff64ff7000636199f720c9bc의 `source/src/utils/permissions/PermissionUpdate.ts`와 `permissionRuleParser.ts`이다. 여섯 연산, 목적지별 규칙, 현재 모드 반영과 파일 저장의 차이, 디렉터리 삭제, 규칙 정규화를 관찰했다. C++은 공유 정책의 세션 격리·한도·검증 후 게시·파일 잠금을 별도로 둔다. 참조 코드나 TypeScript 실행기를 포함하지 않는다.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 88,
-      "end_line": 88,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 89,
-      "end_line": 89,
+      "start_line": 85,
+      "end_line": 85,
       "raw": "자동 권한 제안, 원격 request_id 승인 중개, 자동 분류/PermissionDenied 재시도, 전체 BashSecurity·OS 샌드박스·설정 공급자와 앱/플랫폼 검증은 남아 있다. [HarnessParity.md](HarnessParity.md)의 전체 목표는 partial이다.\n"
     }
   ],
@@ -573,7 +569,7 @@
       "level": 2,
       "title": "작업 디렉터리와 세션 수명",
       "anchor": "작업-디렉터리와-세션-수명",
-      "start_line": 59
+      "start_line": 55
     },
     {
       "block_id": "b000045",
@@ -581,7 +577,7 @@
       "level": 2,
       "title": "저장·동시 실행·실패 경계",
       "anchor": "저장동시-실행실패-경계",
-      "start_line": 71
+      "start_line": 67
     },
     {
       "block_id": "b000057",
@@ -589,7 +585,7 @@
       "level": 2,
       "title": "검증과 참조",
       "anchor": "검증과-참조",
-      "start_line": 83
+      "start_line": 79
     }
   ],
   "indexes": {
@@ -603,70 +599,70 @@
       },
       {
         "block_id": "b000027",
-        "line": 47,
+        "line": 45,
         "text": "mode는 default/acceptEdits/bypassPermissions/plan/dontAsk이다. 승인된 세션 모드 → 호스트 modeOverride → 병합 defaultMode → fallback 순서로 선택한다. setMode의 현재 세션 변경은 destination과 관계없이 즉시 반영된다. 관리 출처의 bypass 금지는 갱신 전후에 확인한다. managed-only가 켜져 있으면 session·cliArg·일반 파일 규칙도 판단에서 제외한다. 고정 호스트 Deny와 자식 프로파일의 도구 범위·Plan/DontAsk 제한은 유지한다. auto 분류 모드는 아직 지원하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 57,
+        "line": 53,
         "text": "flagSettings·policySettings는 갱신 목적지가 아니다. 비활성 출처에 대한 저장은 오류이며 다른 출처로 대신 저장하지 않는다. 파일에 있던 비권한 필드와 수정하지 않은 behavior는 보존한다. JSON의 공백·순서는 재직렬화된다. 영속 파일을 함께 읽는 다른 세션·앱도 다음 조회/판단부터 그 변경을 받는다. 반대로 session/cliArg 갱신은 다른 세션이나 정책 객체·프로세스로 전파되지 않는다. 임베디드 호스트는 신뢰 주체를 분리할 sessionId와 정책 객체를 선택해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000035",
-        "line": 61,
+        "line": 57,
         "text": "상대 디렉터리는 원래 workspace 기준이며 `~`는 명시한 homeDirectory가 필요하다. 파일 규칙의 `/pattern` 기준과 구분한다. removeDirectories는 선택한 출처 파일만 수정하지만 현재 세션에서는 다른 출처의 동일한 정규화 입력도 억제한다. 다른 세션의 메모리 억제 목록은 바뀌지 않는다. 이후 같은 경로를 명시적으로 추가하면 억제를 해제한다. 같은 canonical 대상을 가리키는 서로 다른 입력 경로까지 제거하지는 않는다. workspace 자체는 이 억제 목록으로 취소할 수 없다. ToolContext::workingDirectories는 실행용 스냅샷이며 ToolRunner가 준비할 때 정책 결과로 교체한다. 호출자가 목록을 공급해도 제거된 경로를 다시 허용하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000037",
-        "line": 63,
+        "line": 59,
         "text": "파일/기본 CLI와 실행 중 추가한 디렉터리의 canonical 바인딩을 구분한다. session/cliArg 추가는 현재 세션에서 같은 입력의 기본 grant보다 우선하며 다른 세션의 최초 바인딩을 바꾸지 않는다. fork/clear로 복사한 바인딩도 링크 변경만으로 새 대상을 허용하지 않는다. 호스트가 명시적으로 같은 런타임 경로를 다시 추가하면 새 대상을 선택할 수 있다. 파일 바이트가 바뀌었을 때의 출처 전체 재바인딩은 기존 [WorkingDirectories.md](WorkingDirectories.md) 계약을 따른다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000041",
-        "line": 67,
+        "line": 63,
         "text": "일반 세션 종료는 재개를 위해 런타임 항목을 유지한다. 호스트는 더 사용하지 않을 때 `forgetSession(context)`를 호출할 수 있다. 정책 객체가 사라지면 모든 메모리 상태가 사라지며 transcript에 저장하거나 재시작 후 복원하지 않는다. 기본 상한은 1,024세션, 호스트 허용 범위는 1..65,536이다. 가득 차면 오류이며 임의 세션의 권한을 축출하지 않는다. clear/fork가 새 기록을 만든 뒤 상속에 실패하면 기록은 남는다. clear는 permissions 단계 진단을, fork 오류는 생성된 ID를 제공한다. 다중 저장소 전체의 원자적 생성은 아니다. inheritSession 구현은 Engine에 재진입하면 안 된다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000043",
-        "line": 69,
+        "line": 65,
         "text": "`snapshot()`은 파일/기본 CLI 설정 조회이고 session 메모리를 포함하지 않는다. 세션별 실제 판단은 `describe(context)`, `workingDirectories(context)`, `Engine::permissions(id)`와 인증 API/MCP의 permissions.get으로 조회한다. 억제한 디렉터리는 가능한 경우 removed 상태로 표시한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000049",
-        "line": 75,
+        "line": 71,
         "text": "POSIX는 호스트가 고른 최상위 디렉터리를 열고 그 아래를 openat/O_NOFOLLOW로 순회한다. 설정·잠금의 심볼릭 링크와 비정규 파일을 거부하며 잠금에는 hard link도 허용하지 않는다. 최초 동시 생성 때 이 Mac의 APFS에서 O_CREAT가 ENOENT를 반환하는 경쟁을 재현하여, 기존 파일 열기와 O_EXCL 생성을 분리하고 한도 안에서 재시도한다. 프로세스 간 flock으로 갱신자를 직렬화하고 원본 바이트를 게시 직전에 다시 비교한다. 새 파일은 0600 임시 파일에 쓴 뒤 fsync·같은 디렉터리의 rename으로 교체한다. 열린 디렉터리 fd를 기준으로 쓰므로 부모 경로가 바뀌어도 다른 링크 대상을 따라 쓰지 않는다. 다만 이름이 바뀐 원래 디렉터리에 게시될 수 있고 외부 프로세스의 임의 변경을 막는 OS 샌드박스는 아니다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000051",
-        "line": 77,
+        "line": 73,
         "text": "잠금 파일은 `.settings.local.json.iillm-permissions.lock` 같은 이름으로 남겨 잠금 inode를 유지한다. 기본 대기는 5초이며 C++ 설정 범위는 1..60,000ms이다. 대기 중 취소를 확인한다. POSIX 외에는 QLockFile/QSaveFile을 사용하며 경로 검사와 실제 쓰기 사이 경쟁에 대해 POSIX fd와 같은 보장을 하지 않는다. 이 단계의 실행 검증은 macOS에서 수행한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 81,
+        "line": 77,
         "text": "갱신 목록은 256개/64KiB, 각 rules는 256개, directories는 128개이다. 파일·전체 설정·작업 디렉터리의 기존 상한도 적용한다. 세션의 누적 메모리 규칙·경로는 maxFileBytes 한도와 제거 디렉터리 수 한도 안에 있어야 한다. 저장 배치와 도구 실행 전체를 하나의 트랜잭션으로 취급하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000061",
-        "line": 87,
+        "line": 83,
         "text": "참조는 미러 커밋 c8cd253554319f32ff64ff7000636199f720c9bc의 `source/src/utils/permissions/PermissionUpdate.ts`와 `permissionRuleParser.ts`이다. 여섯 연산, 목적지별 규칙, 현재 모드 반영과 파일 저장의 차이, 디렉터리 삭제, 규칙 정규화를 관찰했다. C++은 공유 정책의 세션 격리·한도·검증 후 게시·파일 잠금을 별도로 둔다. 참조 코드나 TypeScript 실행기를 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -700,94 +696,24 @@
         "label": "WorkingDirectories.md",
         "target": "WorkingDirectories.md",
         "kind": "relative",
-        "line": 63
+        "line": 59
       },
       {
         "block_id": "b000059",
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 85
+        "line": 81
       },
       {
         "block_id": "b000063",
         "label": "HarnessParity.md",
         "target": "HarnessParity.md",
         "kind": "relative",
-        "line": 89
+        "line": 85
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000023",
-        "columns": [
-          "type",
-          "추가 필드",
-          "동작"
-        ],
-        "rows": [
-          [
-            "addRules",
-            "행동, 규칙",
-            "해당 출처·behavior에 규칙 추가, 정규화한 중복 제거"
-          ],
-          [
-            "replaceRules",
-            "행동, 규칙",
-            "해당 출처의 해당 behavior 목록만 교체"
-          ],
-          [
-            "removeRules",
-            "행동, 규칙",
-            "해당 출처·behavior에서 정규화한 규칙 제거"
-          ],
-          [
-            "setMode",
-            "모드",
-            "현재 세션 모드 변경; 파일 목적지이면 defaultMode도 저장"
-          ],
-          [
-            "addDirectories",
-            "디렉토리",
-            "정규화한 절대 경로를 해당 출처에 추가"
-          ],
-          [
-            "removeDirectories",
-            "디렉토리",
-            "해당 출처에서 삭제하고 현재 세션의 같은 입력 경로를 억제"
-          ]
-        ]
-      },
-      {
-        "block_id": "b000029",
-        "columns": [
-          "목적지",
-          "저장 위치와 수명"
-        ],
-        "rows": [
-          [
-            "userSettings",
-            "명시한 userDirectory/settings.json; user 출처가 켜져 있어야 함"
-          ],
-          [
-            "projectSettings",
-            "workspace/.claude/settings.json; project 출처 필요"
-          ],
-          [
-            "localSettings",
-            "workspace/.claude/settings.local.json; local 출처 필요"
-          ],
-          [
-            "세션",
-            "같은 정책 객체의 sessionId별 메모리"
-          ],
-          [
-            "cliArg",
-            "같은 세션의 CLI 규칙·디렉터리 재정의; argv나 파일을 변경하지 않음"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

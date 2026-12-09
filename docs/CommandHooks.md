@@ -39,20 +39,18 @@ callback은 공유 구현을 보유하므로 원래 CommandHooks 객체가 없�
 
 stdin은 UTF-8 JSON 객체 한 개와 마지막 줄바꿈이며 채널을 닫아 EOF를 보낸다. 모델·도구 입력을 명령 문자열에 삽입하지 않는다. 공통 필드는 hook_event_name, session_id, run_id, cwd, transcript_path, permission_mode이다. 직접 ToolRunner만 사용하면 transcript 경로는 빈 문자열이고 Engine 경로는 실제 세션 JSONL이다. 생명주기에서 정책 정보가 제공되지 않으면 모드는 unknown이다.
 
-| 이벤트 | 추가 입력과 효과 |
-|---|---|
-| PermissionRequest | 0.25: Ask 도구의 승인/거부·입력 변경·호스트 권한 갱신. [PermissionRequest.md](PermissionRequest.md) |
-| PreToolUse | tool_name, tool_input, tool_use_id; 실행 전 입력 변경·권한 판단 |
-| PostToolUse | 도구 정보와 tool_response(text/data/content); 이미 실행한 효과를 되돌리지 않음 |
-| PostToolUseFailure | error, is_interrupt:false; 검증·정책·도구 실패 뒤 호출. 취소 예외는 전파하며 취소 전용 실패 이벤트는 없음 |
-|정지| last_assistant_message, stop_hook_active; block이면 다음 모델 턴 요청 |
-| PreCompact / PostCompact | trigger(manual/auto), custom_instructions / compact_summary; 기존 압축 콜백 계약 |
-| TaskCreated / TaskCompleted | task_id, task_subject, task_description와 SDK 전체 task 객체; 게시 전 거부면 트랜잭션을 저장하지 않음 |
-| SubagentStart / SubagentStop | agent_id, agent_type, parent_session_id, 자식 transcript 경로. Stop에는 마지막 응답·stop_hook_active 포함 |
-| BeforeModel / AfterModel | SDK 확장 이벤트. 각각 prompt / response와 기존 모델 콜백의 피드백·차단 |
-| UserPromptSubmit | 0.22: 원래 prompt, input_source(direct/queue), 큐이면 input_id. 모델 실행 전 허용·차단·중단 |
-| SessionEnd | 0.23: reason 매처, 실제 세션 종료의 비차단 정리. [SessionEnd.md](SessionEnd.md) |
-| SessionStart | 0.22: source(startup/resume/compact/clear), model. 활성화/압축 문맥과 initialUserMessage |
+- 이벤트: PermissionRequest; 추가 입력과 효과: 0.25: Ask 도구의 승인/거부·입력 변경·호스트 권한 갱신. [PermissionRequest.md](PermissionRequest.md)
+- 이벤트: PreToolUse; 추가 입력과 효과: tool_name, tool_input, tool_use_id; 실행 전 입력 변경·권한 판단
+- 이벤트: PostToolUse; 추가 입력과 효과: 도구 정보와 tool_response(text/data/content); 이미 실행한 효과를 되돌리지 않음
+- 이벤트: PostToolUseFailure; 추가 입력과 효과: error, is_interrupt:false; 검증·정책·도구 실패 뒤 호출. 취소 예외는 전파하며 취소 전용 실패 이벤트는 없음
+- 이벤트: 정지; 추가 입력과 효과: last_assistant_message, stop_hook_active; block이면 다음 모델 턴 요청
+- 이벤트: PreCompact / PostCompact; 추가 입력과 효과: trigger(manual/auto), custom_instructions / compact_summary; 기존 압축 콜백 계약
+- 이벤트: TaskCreated / TaskCompleted; 추가 입력과 효과: task_id, task_subject, task_description와 SDK 전체 task 객체; 게시 전 거부면 트랜잭션을 저장하지 않음
+- 이벤트: SubagentStart / SubagentStop; 추가 입력과 효과: agent_id, agent_type, parent_session_id, 자식 transcript 경로. Stop에는 마지막 응답·stop_hook_active 포함
+- 이벤트: BeforeModel / AfterModel; 추가 입력과 효과: SDK 확장 이벤트. 각각 prompt / response와 기존 모델 콜백의 피드백·차단
+- 이벤트: UserPromptSubmit; 추가 입력과 효과: 0.22: 원래 prompt, input_source(direct/queue), 큐이면 input_id. 모델 실행 전 허용·차단·중단
+- 이벤트: SessionEnd; 추가 입력과 효과: 0.23: reason 매처, 실제 세션 종료의 비차단 정리. [SessionEnd.md](SessionEnd.md)
+- 이벤트: SessionStart; 추가 입력과 효과: 0.22: source(startup/resume/compact/clear), model. 활성화/압축 문맥과 initialUserMessage
 
 SubagentStart는 접수 뒤 Engine.run 전에 호출하므로 run_id가 비어 있다. 자식 Stop은 SubagentStop으로 전달한다. 0.31.0부터 Task 게시 전 콜백은 저장소 잠금 밖에서 실행하며, 다시 잠근 뒤 원래 보드와 비교하여 동시 변경을 거부한다. 같은 보드 읽기가 가능하며 콜백에서 발생한 변경을 덮어쓰지 않는다. 훅이 외부에 낸 효과는 작업 저장 취소로 되돌리지 않는다.
 
@@ -87,13 +85,11 @@ PermissionRequest 이외의 지원 이벤트의 hookSpecificOutput은 이름 일
 
 ## 한도와 남은 범위
 
-| 옵션 | 기본 / 허용 범위 |
-|---|---|
-| timeoutMs | 600000 ms / 1..3600000. 명령 JSON timeout은 초 단위 |
-| maxHooks | 128 / 1..1024 |
-| maxConcurrentProcesses | 공유 실행기당 4 / 1..32 |
-| maxInputBytes / maxOutputBytes | 각각 1 MiB / 1..4 MiB. 출력은 명령별 stdout+stderr 합계 |
-| maxOnceEntries | 32768 / 1..1048576 |
+- 옵션: timeoutMs; 기본 / 허용 범위: 600000 ms / 1..3600000. 명령 JSON timeout은 초 단위
+- 옵션: maxHooks; 기본 / 허용 범위: 128 / 1..1024
+- 옵션: maxConcurrentProcesses; 기본 / 허용 범위: 공유 실행기당 4 / 1..32
+- 옵션: maxInputBytes / maxOutputBytes; 기본 / 허용 범위: 각각 1 MiB / 1..4 MiB. 출력은 명령별 stdout+stderr 합계
+- 옵션: maxOnceEntries; 기본 / 허용 범위: 32768 / 1..1048576
 
 기존 환경을 캡처하고 CLAUDE_PROJECT_DIR·IILOCALLLM_PROJECT_DIR를 workspace로 지정한다. cwd는 canonical workspace, 명령은 `/bin/sh -c`이다. `shell:"bash"`도 참조 POSIX 실행처럼 이 경로를 쓰며 Bash 전용 문법을 보장하지 않는다. 필요한 해석기는 명령에 직접 지정한다. 프로세스 그룹으로 TERM/KILL 정리를 수행하며 별도 세션으로 이탈한 자손까지 격리하는 기능은 아니다.
 
@@ -103,7 +99,7 @@ once:true는 동일 프로세스의 공유 실행기에서 세션·설정 항목
 
 macOS에서 검증한 데스크톱 POSIX 명령 실행기이다. Windows·iOS·Android·WASM은 명령 설정을 거부하며 Linux 실기기 검증은 별도다. HTTP 훅은 0.29에 추가했다. prompt 훅은 0.30에 추가했다([PromptHooks.md](PromptHooks.md)). agent 훅은 0.31, 명령 async/asyncRewake는 0.33에 추가했다([AsyncHooks.md](AsyncHooks.md)). powershell, 명령 중복 제거, PermissionDenied·Notification·Setup·ConfigChange·Worktree·파일 감시·팀/elicitation 이벤트와 스킬·에이전트·플러그인 hooks 병합은 남아 있다. 지원하지 않는 설정은 명시적으로 거부한다.
 
-분석 기준은 고정 미러 `c8cd253554319f32ff64ff7000636199f720c9bc`의 schemas/hooks.ts, types/hooks.ts, entrypoints/sdk/coreSchemas.ts, utils/hooks.ts, services/tools/toolHooks.ts이다. 설정·stdin·JSON/종료 코드 순서·매처·권한 우선순위를 관찰해 C++로 구현했다. 미러 출처 주장의 독립 인증이나 전체 Claude Code 호환 인증은 아니다. 실행 증거는 [Verification.md](../../iiLocalLLM/docs/Verification.md), 남은 전체 목표는 [HarnessParity.md](HarnessParity.md)에 구분한다.
+분석 기준은 고정 미러 `c8cd253554319f32ff64ff7000636199f720c9bc`의 schemas/hooks.ts, types/hooks.ts, Entrypoints/sdk/coreSchemas.ts, utils/hooks.ts, services/tools/toolHooks.ts이다. 설정·stdin·JSON/종료 코드 순서·매처·권한 우선순위를 관찰해 C++로 구현했다. 미러 출처 주장의 독립 인증이나 전체 Claude Code 호환 인증은 아니다. 실행 증거는 [Verification.md](../../iiLocalLLM/docs/Verification.md), 남은 전체 목표는 [HarnessParity.md](HarnessParity.md)에 구분한다.
 
 0.31.0부터 같은 호스트 설정에 `type: "agent"`를 사용할 수 있다. 실제 도구 실행·StructuredOutput·dontAsk·기한과 정리 계약은 [AgentHooks.md](AgentHooks.md)를 따른다.
 

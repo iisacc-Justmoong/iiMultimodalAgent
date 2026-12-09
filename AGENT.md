@@ -25,8 +25,6 @@
 
 이 모듈은 Apache License 2.0이다. 자사 소스, 문서, 도구, 테스트가 포함된다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 루트 `NOTICE`에 있다. 사람용 한국어 설명은 [docs/License.md](docs/License.md)이다.
 
-`Product` 아래의 iisacc 제품은 GNU Affero General Public License(AGPL)이다.
-
 제3자와 벤더 코드는 원래 라이선스를 유지한다.
 
 <!-- workspace-docs:agent:start -->
@@ -46,3 +44,10 @@ Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 �
 python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiMultimodalAgent
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/MemoryExtraction.md",
-    "sha256": "1fe44dd660be4b2b63542c025766e16f103182526c9dad0a806a864c48a28f2e",
-    "bytes": 10702,
-    "line_count": 67,
+    "sha256": "32185bc8f0457435a1856740047fef185ba27eff88910bccd8e6c6b38810a6cd",
+    "bytes": 10749,
+    "line_count": 65,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -287,87 +287,82 @@
     },
     {
       "id": "b000031",
-      "kind": "table",
       "start_line": 49,
-      "end_line": 53,
-      "raw": "| 인증 API 메서드 | 입력 | 결과 |\n|---|---|---|\n| `agent.memory.extract` | `session_id` | queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태 |\n| `agent.memory.extraction.status` | `session_id`, 선택 `offset`, `limit` |활성/보류/커서, 개수, 레코드, next_offset|\n| `agent.memory.extraction.cancel` | `session_id` | 취소 요청 뒤 현재 상태 |\n",
-      "columns": [
-        "인증 API 메서드",
-        "입력",
-        "결과"
-      ],
-      "rows": [
-        [
-          "`agent.memory.extract`",
-          "`session_id`",
-          "queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태"
-        ],
-        [
-          "`agent.memory.extraction.status`",
-          "`session_id`, 선택 `offset`, `limit`",
-          "활성/보류/커서, 개수, 레코드, next_offset"
-        ],
-        [
-          "`agent.memory.extraction.cancel`",
-          "`session_id`",
-          "취소 요청 뒤 현재 상태"
-        ]
+      "end_line": 51,
+      "raw": "- 인증 API 메서드: `agent.memory.extract`; 입력: `session_id`; 결과: queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태\n- 인증 API 메서드: `agent.memory.extraction.status`; 입력: `session_id`, 선택 `offset`, `limit`; 결과: 활성/보류/커서, 개수, 레코드, next_offset\n- 인증 API 메서드: `agent.memory.extraction.cancel`; 입력: `session_id`; 결과: 취소 요청 뒤 현재 상태\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: `agent.memory.extract`; 입력: `session_id`; 결과: queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: `agent.memory.extraction.status`; 입력: `session_id`, 선택 `offset`, `limit`; 결과: 활성/보류/커서, 개수, 레코드, next_offset",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "인증 API 메서드: `agent.memory.extraction.cancel`; 입력: `session_id`; 결과: 취소 요청 뒤 현재 상태",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000032",
+      "kind": "blank",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "API 세션과 메모리는 인증 앱 소유자별로 분리한다. status/cancel에는 기존 제어 요청용 예약 용량을 사용한다. 원격 입력으로 대화 스냅샷·모델·도구 권한을 주입할 수 없다. `agent.info.memory_extraction_enabled`로 기능을 확인한다.\n"
+    },
+    {
+      "id": "b000034",
       "kind": "blank",
       "start_line": 54,
       "end_line": 54,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000035",
       "kind": "paragraph",
       "start_line": 55,
       "end_line": 55,
-      "raw": "API 세션과 메모리는 인증 앱 소유자별로 분리한다. status/cancel에는 기존 제어 요청용 예약 용량을 사용한다. 원격 입력으로 대화 스냅샷·모델·도구 권한을 주입할 수 없다. `agent.info.memory_extraction_enabled`로 기능을 확인한다.\n"
+      "raw": "MCP 도구는 같은 이름 앞에 `iiMultimodalAgent.`을 붙인다. MCP 연결의 대화 소유자를 사용하므로 `session_id` 입력을 받지 않는다. status의 offset/limit만 선택 입력이다. `iisacc/projectMemory.extractionTools`로 노출 여부를 알린다. 포화 상태에서도 상태/취소를 전달하는 예약 제어 메서드는 `iisacc/memory/extraction/status`, `iisacc/memory/extraction/cancel`이며 같은 capability에 알린다. CLI는 `iillm --auth-file FILE agent memory extract SESSION`, `extraction.status SESSION [PARAMS_FILE]`, `extraction.cancel SESSION`이다.\n"
     },
     {
-      "id": "b000034",
+      "id": "b000036",
       "kind": "blank",
       "start_line": 56,
       "end_line": 56,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000037",
       "kind": "paragraph",
       "start_line": 57,
       "end_line": 57,
-      "raw": "MCP 도구는 같은 이름 앞에 `iiMultimodalAgent.`을 붙인다. MCP 연결의 대화 소유자를 사용하므로 `session_id` 입력을 받지 않는다. status의 offset/limit만 선택 입력이다. `iisacc/projectMemory.extractionTools`로 노출 여부를 알린다. 포화 상태에서도 상태/취소를 전달하는 예약 제어 메서드는 `iisacc/memory/extraction/status`, `iisacc/memory/extraction/cancel`이며 같은 capability에 알린다. CLI는 `iillm --auth-file FILE agent memory extract SESSION`, `extraction.status SESSION [PARAMS_FILE]`, `extraction.cancel SESSION`이다.\n"
+      "raw": "`memory_extraction` 이벤트는 주 실행에서의 제출 결과만 전달한다. 완료 내용은 옵션의 callback 또는 상태 API로 받는다. prompt/generated/cached 토큰, 소요 시간, 모델 턴, 도구 호출·오류 수는 추출 기록에 별도로 보고한다. cursor/문맥/작업 기록은 프로세스 메모리이며 저장된 주제 파일만 재시작 후 유지한다.\n"
     },
     {
-      "id": "b000036",
+      "id": "b000038",
       "kind": "blank",
       "start_line": 58,
       "end_line": 58,
       "raw": "\n"
     },
     {
-      "id": "b000037",
-      "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
-      "raw": "`memory_extraction` 이벤트는 주 실행에서의 제출 결과만 전달한다. 완료 내용은 옵션의 callback 또는 상태 API로 받는다. prompt/generated/cached 토큰, 소요 시간, 모델 턴, 도구 호출·오류 수는 추출 기록에 별도로 보고한다. cursor/문맥/작업 기록은 프로세스 메모리이며 저장된 주제 파일만 재시작 후 유지한다.\n"
-    },
-    {
-      "id": "b000038",
-      "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "\n"
-    },
-    {
       "id": "b000039",
       "kind": "heading",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "## 검증과 남은 범위\n",
       "level": 2,
       "title": "검증과 남은 범위"
@@ -375,43 +370,43 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "단위 검사는 접두부 동일성, native 쓰기·읽기 복사, 경계와 훅 재검사, 중복 대체·커서·재시도·주기·한도·취소·종료를 검증한다. Engine/API/MCP 검사는 주 답변/기록 분리, Stop 훅 순서, clear/close, 앱 소유권과 제어 기능을 검증한다. 실제 모델 검사는 가공하지 않은 ServiceModel 요청으로 부모 대화→자동 저장→새 세션 조회와 비활성 대조군을 실행한다. 구체적인 실행 결과는 Verification.md를 따른다.\n"
     },
     {
       "id": "b000042",
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "전문 에이전트/팀 메모리, Git worktree 공유, 사용자/관리/원격 설정 우선순위, 원격 동기화, 전체 앱 UI 및 플랫폼 실행 검증은 계속 미완료이다. 이 변경으로 전체 하네스나 memory 영역을 완료 처리하지 않는다.\n"
+    },
+    {
+      "id": "b000044",
       "kind": "blank",
       "start_line": 64,
       "end_line": 64,
       "raw": "\n"
     },
     {
-      "id": "b000043",
+      "id": "b000045",
       "kind": "paragraph",
       "start_line": 65,
       "end_line": 65,
-      "raw": "전문 에이전트/팀 메모리, Git worktree 공유, 사용자/관리/원격 설정 우선순위, 원격 동기화, 전체 앱 UI 및 플랫폼 실행 검증은 계속 미완료이다. 이 변경으로 전체 하네스나 memory 영역을 완료 처리하지 않는다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 66,
-      "end_line": 66,
-      "raw": "\n"
-    },
-    {
-      "id": "b000045",
-      "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 67,
       "raw": "0.40의 과거 대화 검색은 [SessionHistory.md](SessionHistory.md), 0.41의 정리는 [MemoryDream.md](MemoryDream.md)를 따른다. 추출과 정리는 내부 MemoryWorker에서 모델 문맥·도구 권한·읽기 캐시·취소 코드를 공유한다. 추출 작업에는 SessionSearch를 허용하지 않으며 정리 작업에만 허용한다.\n"
     }
   ],
@@ -454,7 +449,7 @@
       "level": 2,
       "title": "검증과 남은 범위",
       "anchor": "검증과-남은-범위",
-      "start_line": 61
+      "start_line": 59
     }
   ],
   "indexes": {
@@ -496,7 +491,7 @@
       },
       {
         "block_id": "b000043",
-        "line": 65,
+        "line": 63,
         "text": "전문 에이전트/팀 메모리, Git worktree 공유, 사용자/관리/원격 설정 우선순위, 원격 동기화, 전체 앱 UI 및 플랫폼 실행 검증은 계속 미완료이다. 이 변경으로 전체 하네스나 memory 영역을 완료 처리하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -523,43 +518,17 @@
         "label": "SessionHistory.md",
         "target": "SessionHistory.md",
         "kind": "relative",
-        "line": 67
+        "line": 65
       },
       {
         "block_id": "b000045",
         "label": "MemoryDream.md",
         "target": "MemoryDream.md",
         "kind": "relative",
-        "line": 67
+        "line": 65
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000031",
-        "columns": [
-          "인증 API 메서드",
-          "입력",
-          "결과"
-        ],
-        "rows": [
-          [
-            "`agent.memory.extract`",
-            "`session_id`",
-            "queued job ID 또는 disabled/no_context/up_to_date 등의 접수 상태"
-          ],
-          [
-            "`agent.memory.extraction.status`",
-            "`session_id`, 선택 `offset`, `limit`",
-            "활성/보류/커서, 개수, 레코드, next_offset"
-          ],
-          [
-            "`agent.memory.extraction.cancel`",
-            "`session_id`",
-            "취소 요청 뒤 현재 상태"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

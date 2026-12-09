@@ -15,39 +15,37 @@
 
 전체 인벤토리는 catalog/harness-parity.json에 보관한다. 테스트가 통과해도 범위가 해당 요구 전체를 증명하지 않으면 partial로 유지한다.
 
-| ID | 요구 | 현재 상태 |
-|---|---|---|
-|실행| 대화 루프·스트림·도구 결과 정합성·취소·복구·턴/비용 예산 |부분|
-|공급자| llama.cpp·MLX 네이티브 도구 템플릿, 로컬 OpenAI/Ollama 호환 연결, 공급자 어댑터 |부분|
-|도구| 등록·별칭·JSON Schema 입력/출력·입력별 병렬 실행·큰 결과 보관 |부분|
-|권한| 정책 계층·모드·규칙·사용자/호스트 질문·자동 분류·OS 샌드박스 |부분|
-|파일| Read/Write/Edit/Glob/Grep·동시 변경 감지·백업·되돌리기 |부분|
-|쉘| Bash/PowerShell·환경·cwd·프로세스 트리 취소·백그라운드 작업 |부분|
-|web| WebFetch/WebSearch·컨텐츠 변환·캐시·네트워크 정책 |부분|
-|멀티모달| 이미지·PDF·노트북·음성 입력과 모델별 지원 협상 |부분|
-|context| 프롬프트 조합·CLAUDE/AGENTS 규칙·첨부·요약·microcompact·cache 관리 |부분|
-|메모리| 프로젝트 Markdown 메모리·검색·자동 정리·세션 메모리 |부분|
-|세션| JSONL 영속 기록·resume/fork·압축 경계·파일 rewind |부분|
-|하위 에이전트| 전문 에이전트·부모 컨텍스트 fork·모델/도구/권한 범위·백그라운드 알림 |부분|
-|팀| 동일 프로세스/별도 프로세스 팀·mailbox·작업·권한 전달·worktree |부분|
-| mcp_client | stdio·Streamable HTTP·legacy SSE·초기화·버전/기능 협상·재연결·인증 |부분|
-| mcp_features | 도구·리소스·프롬프트·roots·sampling·elicitation·진행/취소·구독·tasks |부분|
-| mcp_server | iiLocalLLM 및 앱 기능을 MCP로 제공·세션 격리·권한·동시성·구조화 결과 |부분|
-|api| C++ SDK·기존 native IPC·HTTP/SSE 에이전트 API·OpenAI 도구 호환 |부분|
-|discovery| 앱 manifest·MCP/API 자동 인식·기능 협상·tool search·지연 공개 |부분|
-|스킬| SKILL.md·메타데이터·인라인/fork 실행·허용 도구·검색·설치 |부분|
-|플러그인| manifest·명령/스킬/에이전트/훅/MCP/LSP 등록·버전/캐시·설치/갱신 |부분|
-|후크| 전체 생명주기·C++ 콜백·명령·HTTP·모델/에이전트·입력 변경·결과/차단 |부분|
-|작업| 계획·Todo/Task·작업 의존성·입력 큐·백그라운드 작업/알림 |부분|
-|git| 작업 디렉터리·worktree·브랜치·변경 이력·복구 |부분|
-|편집기| LSP·IDE 통신·파일 변경 알림·진단·심볼/정의/참조 |부분|
-|프런트엔드| CLI interactive/headless·구조화 입출력·앱용 상태/이벤트·LVRS UI 바인딩 |부분|
-|원격| 원격/bridge 실행·인증·연결 복원·메시지 라우팅 |보류 중|
-|설정| 프로젝트/사용자/관리 설정 우선순위·기능 gate·환경·migration |부분|
-|observability| 구조화 로그·실행 trace·사용량/비용·성능·오류 진단 |부분|
-| iisacc_apps | Society·Dreamscapes·Congregation·Thinking Space 실제 consumer 연동 검증 |부분|
-|포장| 공개 헤더·CMake export·daemon/CLI·설치 consumer·플랫폼 검증 |부분|
-|조건부| 분석본의 내부/조건부 기능: 실제 구현 확보 범위와 iiLocalLLM 대응을 개별 검증 |보류 중|
+- ID: 실행; 요구: 대화 루프·스트림·도구 결과 정합성·취소·복구·턴/비용 예산; 현재 상태: 부분
+- ID: 공급자; 요구: llama.cpp·MLX 네이티브 도구 템플릿, 로컬 OpenAI/Ollama 호환 연결, 공급자 어댑터; 현재 상태: 부분
+- ID: 도구; 요구: 등록·별칭·JSON Schema 입력/출력·입력별 병렬 실행·큰 결과 보관; 현재 상태: 부분
+- ID: 권한; 요구: 정책 계층·모드·규칙·사용자/호스트 질문·자동 분류·OS 샌드박스; 현재 상태: 부분
+- ID: 파일; 요구: Read/Write/Edit/Glob/Grep·동시 변경 감지·백업·되돌리기; 현재 상태: 부분
+- ID: 쉘; 요구: Bash/PowerShell·환경·cwd·프로세스 트리 취소·백그라운드 작업; 현재 상태: 부분
+- ID: web; 요구: WebFetch/WebSearch·컨텐츠 변환·캐시·네트워크 정책; 현재 상태: 부분
+- ID: 멀티모달; 요구: 이미지·PDF·노트북·음성 입력과 모델별 지원 협상; 현재 상태: 부분
+- ID: context; 요구: 프롬프트 조합·CLAUDE/AGENTS 규칙·첨부·요약·microcompact·cache 관리; 현재 상태: 부분
+- ID: 메모리; 요구: 프로젝트 Markdown 메모리·검색·자동 정리·세션 메모리; 현재 상태: 부분
+- ID: 세션; 요구: JSONL 영속 기록·resume/fork·압축 경계·파일 rewind; 현재 상태: 부분
+- ID: 하위 에이전트; 요구: 전문 에이전트·부모 컨텍스트 fork·모델/도구/권한 범위·백그라운드 알림; 현재 상태: 부분
+- ID: 팀; 요구: 동일 프로세스/별도 프로세스 팀·mailbox·작업·권한 전달·worktree; 현재 상태: 부분
+- ID: mcp_client; 요구: stdio·Streamable HTTP·legacy SSE·초기화·버전/기능 협상·재연결·인증; 현재 상태: 부분
+- ID: mcp_features; 요구: 도구·리소스·프롬프트·roots·sampling·elicitation·진행/취소·구독·tasks; 현재 상태: 부분
+- ID: mcp_server; 요구: iiLocalLLM 및 앱 기능을 MCP로 제공·세션 격리·권한·동시성·구조화 결과; 현재 상태: 부분
+- ID: api; 요구: C++ SDK·기존 native IPC·HTTP/SSE 에이전트 API·OpenAI 도구 호환; 현재 상태: 부분
+- ID: discovery; 요구: 앱 manifest·MCP/API 자동 인식·기능 협상·tool search·지연 공개; 현재 상태: 부분
+- ID: 스킬; 요구: SKILL.md·메타데이터·인라인/fork 실행·허용 도구·검색·설치; 현재 상태: 부분
+- ID: 플러그인; 요구: manifest·명령/스킬/에이전트/훅/MCP/LSP 등록·버전/캐시·설치/갱신; 현재 상태: 부분
+- ID: 후크; 요구: 전체 생명주기·C++ 콜백·명령·HTTP·모델/에이전트·입력 변경·결과/차단; 현재 상태: 부분
+- ID: 작업; 요구: 계획·Todo/Task·작업 의존성·입력 큐·백그라운드 작업/알림; 현재 상태: 부분
+- ID: git; 요구: 작업 디렉터리·worktree·브랜치·변경 이력·복구; 현재 상태: 부분
+- ID: 편집기; 요구: LSP·IDE 통신·파일 변경 알림·진단·심볼/정의/참조; 현재 상태: 부분
+- ID: 프런트엔드; 요구: CLI interactive/headless·구조화 입출력·앱용 상태/이벤트·LVRS UI 바인딩; 현재 상태: 부분
+- ID: 원격; 요구: 원격/bridge 실행·인증·연결 복원·메시지 라우팅; 현재 상태: 보류 중
+- ID: 설정; 요구: 프로젝트/사용자/관리 설정 우선순위·기능 gate·환경·migration; 현재 상태: 부분
+- ID: observability; 요구: 구조화 로그·실행 trace·사용량/비용·성능·오류 진단; 현재 상태: 부분
+- ID: iisacc_apps; 요구: Society·Dreamscapes·Congregation·Thinking Space 실제 consumer 연동 검증; 현재 상태: 부분
+- ID: 포장; 요구: 공개 헤더·CMake export·daemon/CLI·설치 consumer·플랫폼 검증; 현재 상태: 부분
+- ID: 조건부; 요구: 분석본의 내부/조건부 기능: 실제 구현 확보 범위와 iiLocalLLM 대응을 개별 검증; 현재 상태: 보류 중
 
 ## 현재 구현 순서
 

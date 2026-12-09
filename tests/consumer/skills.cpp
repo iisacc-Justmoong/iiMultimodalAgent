@@ -20,6 +20,11 @@ int main(int argc, char** argv) {
         QFile file(dir + "/SKILL.md"); if (!file.open(QIODevice::WriteOnly)) return 1;
         file.write("---\ndescription: Installed skill\n---\nINSTALLED_SKILL $0"); file.close();
         if (a::discoverSkills(root.path()).skills.size() != 1) return 1;
+        a::SkillOptions builtinOptions; builtinOptions.builtins = a::BuiltinSkillPolicy::Enabled;
+        const auto builtinCatalog = a::discoverSkills(root.path(), builtinOptions);
+        if (builtinCatalog.skills.size() != 2 || builtinCatalog.skills.last().name != "find-iso") return 1;
+        if (!a::loadSkill(root.path(), "find-iso", "Debian arm64", "consumer", a::SkillInvocationSource::User,
+                          builtinOptions).text.contains("Debian arm64")) return 1;
         a::EngineOptions options{.decision={.enabled=false}}; options.sessionsDirectory = root.filePath("sessions");
         a::Engine engine(std::make_shared<Model>(), std::make_shared<a::ToolRegistry>(), std::make_shared<a::RulePolicy>(), options);
         const auto session = engine.createSession("fixture", root.path());

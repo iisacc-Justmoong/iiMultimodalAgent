@@ -273,8 +273,9 @@ async def native(binary, root, weights, http=False, skill_permissions=False, cat
             assert not profiles.isError and "reader" in {p["name"] for p in profiles.structuredContent["profiles"]}
             assert all("system_prompt" not in p for p in profiles.structuredContent["profiles"])
             catalog = await session.call_tool("iiLocalLLM.agent.skills.list", {})
-            assert not catalog.isError and len(catalog.structuredContent["skills"]) == 1
-            assert "content" not in catalog.structuredContent["skills"][0]
+            assert not catalog.isError
+            assert {item["name"] for item in catalog.structuredContent["skills"]} == {"inspect", "find-iso"}
+            assert all("content" not in item for item in catalog.structuredContent["skills"])
             result = await session.call_tool("iiLocalLLM.agent.run", {
                 "skill": "inspect", "skill_arguments": "secret.txt",
                 "max_turns": 4}, progress_callback=progress)

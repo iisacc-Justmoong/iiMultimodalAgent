@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/AsyncHooks.md",
-    "sha256": "e43c4f1efcc28cf4a4771f7592f903343e1aef5615a2be44596e234a44e29878",
-    "bytes": 8632,
-    "line_count": 39,
+    "sha256": "71fa32f6d5ea200cfd34bfc15c7476dc8ccd4303c25a8e4089bbb6af45103a6b",
+    "bytes": 8633,
+    "line_count": 37,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -155,127 +155,119 @@
     },
     {
       "id": "b000019",
-      "kind": "table",
       "start_line": 22,
-      "end_line": 25,
-      "raw": "| 전송 | 조회 | 취소 | 소유권 |\n| --- | --- | --- | --- |\n| 인증 HTTP/native IPC 및 iillm rpc |Agent.hooks.status {session_id, 오프셋?, 제한?}|Agent.hooks.cancel {session_id, hook_id?}| API 인증 클라이언트의 세션 |\n| MCP |iisacc/후크/상태 {오프셋?, 제한?}|iisacc/후크/취소 {hook_id?}| 현재 MCP 연결만 |\n",
-      "columns": [
-        "전송",
-        "조회",
-        "취소",
-        "소유권"
-      ],
-      "rows": [
-        [
-          "인증 HTTP/native IPC 및 iillm rpc",
-          "Agent.hooks.status {session_id, 오프셋?, 제한?}",
-          "Agent.hooks.cancel {session_id, hook_id?}",
-          "API 인증 클라이언트의 세션"
-        ],
-        [
-          "MCP",
-          "iisacc/후크/상태 {오프셋?, 제한?}",
-          "iisacc/후크/취소 {hook_id?}",
-          "현재 MCP 연결만"
-        ]
+      "end_line": 23,
+      "raw": "- 전송: 인증 HTTP/native IPC 및 iillm rpc; 조회: Agent.hooks.status {session_id, 오프셋?, 제한?}; 취소: Agent.hooks.cancel {session_id, hook_id?}; 소유권: API 인증 클라이언트의 세션\n- 전송: MCP; 조회: iisacc/후크/상태 {오프셋?, 제한?}; 취소: iisacc/후크/취소 {hook_id?}; 소유권: 현재 MCP 연결만\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "전송: 인증 HTTP/native IPC 및 iillm rpc; 조회: Agent.hooks.status {session_id, 오프셋?, 제한?}; 취소: Agent.hooks.cancel {session_id, hook_id?}; 소유권: API 인증 클라이언트의 세션",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전송: MCP; 조회: iisacc/후크/상태 {오프셋?, 제한?}; 취소: iisacc/후크/취소 {hook_id?}; 소유권: 현재 MCP 연결만",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000020",
+      "kind": "blank",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "paragraph",
+      "start_line": 25,
+      "end_line": 25,
+      "raw": "MCP는 experimental.iisacc/asyncHooks에 iisacc.async-hooks/1과 두 메서드를 공개한다. HTTP RPC의 정상 응답 정리는 수락된 백그라운드 훅을 취소하지 않는다. 아직 끝나지 않은 요청의 연결 중단·기한 만료는 기존 취소 경로를 따른다. 제어 메서드는 모델용 도구가 아니며 등록된 별도 제어 용량을 사용한다. 외부 session_id나 설정/명령 입력은 받지 않는다. Engine 없는 MCP 내보내기도 연결별 수명·조회·취소를 제공하지만 문맥 큐와 자동 모델 실행은 없다. 조회는 count/hooks/next_offset을 반환하고 Engine의 활성 훅 상태가 있으면 wake_runs/pending_wake_inputs/wake_disabled/wake_error를, 자동 실행이 있으면 wake_run을 추가 제공한다. max_wake_runs는 엔진의 설정값이다. 기동 상태는 조회 시점의 관측이며 페이지 사이 원자적 스냅샷은 아니다.\n"
+    },
+    {
+      "id": "b000022",
       "kind": "blank",
       "start_line": 26,
       "end_line": 26,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000023",
       "kind": "paragraph",
       "start_line": 27,
       "end_line": 27,
-      "raw": "MCP는 experimental.iisacc/asyncHooks에 iisacc.async-hooks/1과 두 메서드를 공개한다. HTTP RPC의 정상 응답 정리는 수락된 백그라운드 훅을 취소하지 않는다. 아직 끝나지 않은 요청의 연결 중단·기한 만료는 기존 취소 경로를 따른다. 제어 메서드는 모델용 도구가 아니며 등록된 별도 제어 용량을 사용한다. 외부 session_id나 설정/명령 입력은 받지 않는다. Engine 없는 MCP 내보내기도 연결별 수명·조회·취소를 제공하지만 문맥 큐와 자동 모델 실행은 없다. 조회는 count/hooks/next_offset을 반환하고 Engine의 활성 훅 상태가 있으면 wake_runs/pending_wake_inputs/wake_disabled/wake_error를, 자동 실행이 있으면 wake_run을 추가 제공한다. max_wake_runs는 엔진의 설정값이다. 기동 상태는 조회 시점의 관측이며 페이지 사이 원자적 스냅샷은 아니다.\n"
+      "raw": "AsyncHookScope는 C++ 호스트가 제공하는 수명과 완료 처리기이다. Engine은 세션별 scope를 제공하고 MCP의 직접 도구 호출도 같은 소유 세션에 연결한다. 독립 CommandHooks는 자체 scope와 asyncResults(sessionId, consume)로 결과를 조회한다. 작업자의 완료 처리기는 잠금 밖에서 호출되며 자신의 scope를 닫거나 CommandHooks 소유자를 파괴해서는 안 된다. CommandHooks::close는 공유 설정의 모든 명령을 취소·합류한다. 마지막 소유자 파괴도 같은 정리를 수행한다.\n"
     },
     {
-      "id": "b000022",
+      "id": "b000024",
       "kind": "blank",
       "start_line": 28,
       "end_line": 28,
       "raw": "\n"
     },
     {
-      "id": "b000023",
+      "id": "b000025",
       "kind": "paragraph",
       "start_line": 29,
       "end_line": 29,
-      "raw": "AsyncHookScope는 C++ 호스트가 제공하는 수명과 완료 처리기이다. Engine은 세션별 scope를 제공하고 MCP의 직접 도구 호출도 같은 소유 세션에 연결한다. 독립 CommandHooks는 자체 scope와 asyncResults(sessionId, consume)로 결과를 조회한다. 작업자의 완료 처리기는 잠금 밖에서 호출되며 자신의 scope를 닫거나 CommandHooks 소유자를 파괴해서는 안 된다. CommandHooks::close는 공유 설정의 모든 명령을 취소·합류한다. 마지막 소유자 파괴도 같은 정리를 수행한다.\n"
+      "raw": "scope는 기본 128개 기록을 보관한다(CommandHookOptions.maxAsyncRecords 또는 EngineOptions.maxAsyncHookRecords, 1~4096). 용량이 차면 가장 오래된 완료 기록부터 제거하고, 모두 실행 중이면 새 명령을 거부한다. 명시적 배경 명령은 프로세스 슬롯이 가득 차면 queue_full 진단으로 즉시 반환한다. 프로세스 출력은 기존 maxOutputBytes로 제한하고 기록의 stdout/stderr는 각각 4096자, text는 65536자로 제한한다. Engine/input queue의 더 작은 입력 한도도 적용한다. 완료 기록은 재시작 뒤 복구되지 않으며 수락한 notification은 기존 영속 큐 계약을 따른다.\n"
     },
     {
-      "id": "b000024",
+      "id": "b000026",
       "kind": "blank",
       "start_line": 30,
       "end_line": 30,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 31,
       "end_line": 31,
-      "raw": "scope는 기본 128개 기록을 보관한다(CommandHookOptions.maxAsyncRecords 또는 EngineOptions.maxAsyncHookRecords, 1~4096). 용량이 차면 가장 오래된 완료 기록부터 제거하고, 모두 실행 중이면 새 명령을 거부한다. 명시적 배경 명령은 프로세스 슬롯이 가득 차면 queue_full 진단으로 즉시 반환한다. 프로세스 출력은 기존 maxOutputBytes로 제한하고 기록의 stdout/stderr는 각각 4096자, text는 65536자로 제한한다. Engine/input queue의 더 작은 입력 한도도 적용한다. 완료 기록은 재시작 뒤 복구되지 않으며 수락한 notification은 기존 영속 큐 계약을 따른다.\n"
+      "raw": "endSession, clearSession, API 종료와 MCP 연결 종료는 해당 scope를 취소·정리한다. 명령 훅은 clear 이후 새 세션으로 옮기지 않는다. 기존 셸 작업·자식 작업의 이관 계약은 별도다. SessionEnd와 명시적 clear의 SessionStart는 forceSynchronousHooks로 처리한다. SessionEnd에는 기존 종료 예산, clear 시작 훅에는 각 훅의 기한을 적용한다. 호스트가 직접 forceSynchronousHooks를 설정한 호출도 배경 전환하지 않고 async 선언 뒤 최종 동기 JSON을 처리한다.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000028",
       "kind": "blank",
       "start_line": 32,
       "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000029",
       "kind": "paragraph",
       "start_line": 33,
       "end_line": 33,
-      "raw": "endSession, clearSession, API 종료와 MCP 연결 종료는 해당 scope를 취소·정리한다. 명령 훅은 clear 이후 새 세션으로 옮기지 않는다. 기존 셸 작업·자식 작업의 이관 계약은 별도다. SessionEnd와 명시적 clear의 SessionStart는 forceSynchronousHooks로 처리한다. SessionEnd에는 기존 종료 예산, clear 시작 훅에는 각 훅의 기한을 적용한다. 호스트가 직접 forceSynchronousHooks를 설정한 호출도 배경 전환하지 않고 async 선언 뒤 최종 동기 JSON을 처리한다.\n"
+      "raw": "SubagentStart는 자식 Engine의 scope로 문맥을 전달한다. 자식의 도구/Stop 훅도 같은 수명을 따른다. 수명이 한 번의 위임 실행에 한정된 자식 Engine은 자동 유휴 기동을 끄고 종료 시 남은 훅을 정리한다. 자식 실행 종료 후 재개, Sleep/팀 mailbox, durable wake scheduler, 참조의 환경 캐시 무효화와 전체 설정/스킬/플러그인 병합은 구현한 것으로 간주하지 않는다.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000030",
       "kind": "blank",
       "start_line": 34,
       "end_line": 34,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000031",
       "kind": "paragraph",
       "start_line": 35,
       "end_line": 35,
-      "raw": "SubagentStart는 자식 Engine의 scope로 문맥을 전달한다. 자식의 도구/Stop 훅도 같은 수명을 따른다. 수명이 한 번의 위임 실행에 한정된 자식 Engine은 자동 유휴 기동을 끄고 종료 시 남은 훅을 정리한다. 자식 실행 종료 후 재개, Sleep/팀 mailbox, durable wake scheduler, 참조의 환경 캐시 무효화와 전체 설정/스킬/플러그인 병합은 구현한 것으로 간주하지 않는다.\n"
+      "raw": "참조는 미러 c8cd253554319f32ff64ff7000636199f720c9bc의 schemas/hooks.ts, utils/hooks.ts의 executeInBackground/첫 행 감지, utils/hooks/AsyncHookRegistry.ts, utils/attachments.ts 및 utils/messages.ts의 async_hook_response이다. 미러의 출처를 독립 인증한 것은 아니다. 참조의 asyncTimeout은 registry에 저장되지만 조사한 완료 검사에서는 실행 기한으로 사용되지 않았다. SDK도 이를 메타데이터로 기록하며 실제 기한은 명령 timeout이다. 참조의 전역 레지스트리·UI 알림 대신 소유 세션과 영속 입력 큐를 사용하고, 재실행 횟수·보관 한도를 명시한다.\n"
     },
     {
-      "id": "b000030",
+      "id": "b000032",
       "kind": "blank",
       "start_line": 36,
       "end_line": 36,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000033",
       "kind": "paragraph",
       "start_line": 37,
       "end_line": 37,
-      "raw": "참조는 미러 c8cd253554319f32ff64ff7000636199f720c9bc의 schemas/hooks.ts, utils/hooks.ts의 executeInBackground/첫 행 감지, utils/hooks/AsyncHookRegistry.ts, utils/attachments.ts 및 utils/messages.ts의 async_hook_response이다. 미러의 출처를 독립 인증한 것은 아니다. 참조의 asyncTimeout은 registry에 저장되지만 조사한 완료 검사에서는 실행 기한으로 사용되지 않았다. SDK도 이를 메타데이터로 기록하며 실제 기한은 명령 timeout이다. 참조의 전역 레지스트리·UI 알림 대신 소유 세션과 영속 입력 큐를 사용하고, 재실행 횟수·보관 한도를 명시한다.\n"
-    },
-    {
-      "id": "b000032",
-      "kind": "blank",
-      "start_line": 38,
-      "end_line": 38,
-      "raw": "\n"
-    },
-    {
-      "id": "b000033",
-      "kind": "paragraph",
-      "start_line": 39,
-      "end_line": 39,
       "raw": "대상 플랫폼은 기존 명령 훅과 같은 데스크톱 POSIX이며 검증 환경은 macOS/Qt 6.8.3이다. 다른 OS나 실제 앱의 최신 패키지 적합성은 별도다. ToolContext와 EngineOptions/CommandHookOptions가 바뀌었으므로 소비자는 0.33 헤더와 라이브러리를 함께 다시 빌드한다. 결정적 회귀는 tests/async_hooks_tests.cpp, 실제 API/CLI/MCP 전송은 tests/async_hooks_wire.py, 실제 모델은 tests/async_hook_runtime_smoke.cpp이다. 최종 빌드·설치·검사 증거는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 구분해 기록한다.\n"
     }
   ],
@@ -321,21 +313,21 @@
       },
       {
         "block_id": "b000021",
-        "line": 27,
+        "line": 25,
         "text": "MCP는 experimental.iisacc/asyncHooks에 iisacc.async-hooks/1과 두 메서드를 공개한다. HTTP RPC의 정상 응답 정리는 수락된 백그라운드 훅을 취소하지 않는다. 아직 끝나지 않은 요청의 연결 중단·기한 만료는 기존 취소 경로를 따른다. 제어 메서드는 모델용 도구가 아니며 등록된 별도 제어 용량을 사용한다. 외부 session_id나 설정/명령 입력은 받지 않는다. Engine 없는 MCP 내보내기도 연결별 수명·조회·취소를 제공하지만 문맥 큐와 자동 모델 실행은 없다. 조회는 count/hooks/next_offset을 반환하고 Engine의 활성 훅 상태가 있으면 wake_runs/pending_wake_inputs/wake_disabled/wake_error를, 자동 실행이 있으면 wake_run을 추가 제공한다. max_wake_runs는 엔진의 설정값이다. 기동 상태는 조회 시점의 관측이며 페이지 사이 원자적 스냅샷은 아니다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 29,
+        "line": 27,
         "text": "AsyncHookScope는 C++ 호스트가 제공하는 수명과 완료 처리기이다. Engine은 세션별 scope를 제공하고 MCP의 직접 도구 호출도 같은 소유 세션에 연결한다. 독립 CommandHooks는 자체 scope와 asyncResults(sessionId, consume)로 결과를 조회한다. 작업자의 완료 처리기는 잠금 밖에서 호출되며 자신의 scope를 닫거나 CommandHooks 소유자를 파괴해서는 안 된다. CommandHooks::close는 공유 설정의 모든 명령을 취소·합류한다. 마지막 소유자 파괴도 같은 정리를 수행한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000029",
-        "line": 35,
+        "line": 33,
         "text": "SubagentStart는 자식 Engine의 scope로 문맥을 전달한다. 자식의 도구/Stop 훅도 같은 수명을 따른다. 수명이 한 번의 위임 실행에 한정된 자식 Engine은 자동 유휴 기동을 끄고 종료 시 남은 훅을 정리한다. 자식 실행 종료 후 재개, Sleep/팀 mailbox, durable wake scheduler, 참조의 환경 캐시 무효화와 전체 설정/스킬/플러그인 병합은 구현한 것으로 간주하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -362,34 +354,10 @@
         "label": "Verification.md",
         "target": "../../iiLocalLLM/docs/Verification.md",
         "kind": "relative",
-        "line": 39
+        "line": 37
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000019",
-        "columns": [
-          "전송",
-          "조회",
-          "취소",
-          "소유권"
-        ],
-        "rows": [
-          [
-            "인증 HTTP/native IPC 및 iillm rpc",
-            "Agent.hooks.status {session_id, 오프셋?, 제한?}",
-            "Agent.hooks.cancel {session_id, hook_id?}",
-            "API 인증 클라이언트의 세션"
-          ],
-          [
-            "MCP",
-            "iisacc/후크/상태 {오프셋?, 제한?}",
-            "iisacc/후크/취소 {hook_id?}",
-            "현재 MCP 연결만"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

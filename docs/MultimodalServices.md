@@ -5,11 +5,9 @@ The same Tool/ToolRegistry contracts serve embedded Engine, subagents and MCP.
 The authenticated Api assigns each client a generated-media directory below its
 private state root. Model pointers/paths/runtimes remain trusted host configuration.
 
-| Tool | Actual provider call | Published result |
-| --- | --- | --- |
-| GenerateImage | `iiLocalDiffusion::generateNativeImageWithProgress` or host native executor | RGB PNG, dimensions and metadata |
-| GenerateAudio | Loaded `iiAudioGen::Generator::generate` | Validated float32 PCM as PCM16 WAV |
-| Speak | `iiVoiceOver::SpeechSynthesizer::synthesize` | PCM16 WAV when a supported native voice backend is available; the previous backend is retired |
+- Tool: GenerateImage; Actual provider call: `iiLocalDiffusion::generateNativeImageWithProgress` or host native executor; Published result: RGB PNG, dimensions and metadata
+- Tool: GenerateAudio; Actual provider call: Loaded `iiAudioGen::Generator::generate`; Published result: Validated float32 PCM as PCM16 WAV
+- Tool: Speak; Actual provider call: `iiVoiceOver::SpeechSynthesizer::synthesize`; Published result: PCM16 WAV when a supported native voice backend is available; the previous backend is retired
 
 The built-in image call crosses a small private native adapter loaded from beside
 the agent DLL/shared library. It is built/installed with the package and retained

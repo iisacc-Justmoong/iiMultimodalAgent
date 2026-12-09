@@ -25,17 +25,15 @@ auto policy = std::make_shared<RulePolicy>(PermissionMode::Default,
 
 `parsePermissionRules(QStringList)`는 괄호 밖의 쉼표·공백을 나눈다. 문자열과 문자열 목록을 같은 방식으로 처리한다. 괄호 안의 공백은 유지하고 `\(`·`\)`·`\\`를 지원한다. 닫히지 않은 괄호, 중첩된 비이스케이프 괄호, 잘못된 도구 이름, NUL은 오류이다. 참조가 일부 잘못된 괄호를 단순 도구 이름으로 취급하는 것과 다르다. 목록당 256개·64 KiB, 규칙당 4,096자이며 중복은 제거한다. 호스트와 호출의 합산 허용 목록도 이 제한을 지킨다.
 
-| 규칙 | 범위 |
-|---|---|
-| `Write`, `mcp__society__*` | 도구 이름 또는 wildcard 전체 |
-| `mcp__society` | 정확히 society 서버에 속하는 도구. societyOther에는 적용되지 않음 |
-| `Write(src/**)`, `Edit(src/*.cpp)`, `Read(config.json)` | `path` 인자. `*`는 한 경로 요소, `**`는 여러 요소, `?`는 한 문자 |
-| `Skill(review)` | `/`를 제거한 호출 이름의 정확한 일치 |
-| `Skill(review:*)`, `Agent(reader:*)` | 스킬 이름 또는 `subagent_type`의 접두사 |
-| `Bash(git status)` | 정확한 명령 또는 분리된 leaf 명령 |
-| `Bash(git status:*)` | 완전한 접두사와 뒤 공백 경계 |
-| `Bash(git * status)` | 분리한 명령 안의 wildcard |
-| `Bash(*)`, `Bash()` | 도구 전체 권한 |
+- 규칙: `Write`, `mcp__society__*`; 범위: 도구 이름 또는 wildcard 전체
+- 규칙: `mcp__society`; 범위: 정확히 society 서버에 속하는 도구. societyOther에는 적용되지 않음
+- 규칙: `Write(src/**)`, `Edit(src/*.cpp)`, `Read(config.json)`; 범위: `path` 인자. `*`는 한 경로 요소, `**`는 여러 요소, `?`는 한 문자
+- 규칙: `Skill(review)`; 범위: `/`를 제거한 호출 이름의 정확한 일치
+- 규칙: `Skill(review:*)`, `Agent(reader:*)`; 범위: 스킬 이름 또는 `subagent_type`의 접두사
+- 규칙: `Bash(git status)`; 범위: 정확한 명령 또는 분리된 leaf 명령
+- 규칙: `Bash(git status:*)`; 범위: 완전한 접두사와 뒤 공백 경계
+- 규칙: `Bash(git * status)`; 범위: 분리한 명령 안의 wildcard
+- 규칙: `Bash(*)`, `Bash()`; 범위: 도구 전체 권한
 
 파일 규칙은 세션 작업 디렉터리 기준이며 절대 경로도 사용할 수 있다. `..`를 정리하고 존재하는 상위 경로의 canonical 경로를 해석한다. Allow는 원래 경로와 해석된 경로가 모두 패턴에 맞고 workspace 내부여야 한다. Deny/Ask는 둘 중 하나가 맞으면 적용된다. 따라서 `src/link`가 `private`를 가리키면 `Write(src/**)`로 새 권한을 얻지 않는다. 홈 확장·참조의 추가 디렉터리/설정 출처별 상대 경로 규칙은 제공하지 않는다. `Read`/`Write`/`Edit`, `Skill`, `Agent`, `Bash` 외 도구의 인자 패턴은 자동 허용하지 않는다. 실제 제품에서 다른 리소스 규칙이 필요하면 호스트 정책이 결정한다.
 

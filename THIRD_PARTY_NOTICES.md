@@ -1,8 +1,7 @@
 # iiMultimodalAgent dependency ownership
 
-The agent and MCP sources were extracted from iiLocalLLM 0.55.1. This
-package is licensed under the Apache License, Version 2.0. See LICENSE
-and NOTICE. Private parsers and their pinned notices move with
+The agent and MCP sources were extracted from iiLocalLLM 0.55.1, preserving
+the original source license. Private parsers and their pinned notices move with
 the harness. llama.cpp/libmtmd and MLX inference remain in the iiLocalLLM package.
 iiLocalDiffusion, iiAudioGen and iiVoiceOver retain their own runtime/model
 licenses; this package does not copy their models or silently enable runtimes.
@@ -33,13 +32,11 @@ The existing pinned llama.cpp commit also supplies `libmtmd`, its `stb_image` im
 
 2026-09-14 에이전트 입력/출력 검증에 [jsoncons 1.9.0](https://github.com/danielaparker/jsoncons/releases/tag/v1.9.0)을 추가했다. 2026-08-07 릴리스와 JSON Schema 2020-12 지원을 공식 소스에서 확인했다. 약 1.7 MB 압축 아카이브의 header-only C++ 의존성이며 실행 프로세스·Python·네트워크 서비스는 추가하지 않는다. CMake는 아카이브 SHA-256 `f1017b36e4e034acd5c0f5f616bacf5d7a161d6d3a43ff9ddb73fd8dca4d3cd9`를 고정한다. Boost Software License 1.0 및 포함된 A5HASH의 MIT 고지를 `third_party/jsoncons`와 설치 패키지 licenses에 보존한다. 외부 공개 헤더에는 jsoncons 타입이 없다.
 
-| 의존성 | 도입 이유·규모 | 라이선스·유지보수 |
-| --- | --- | --- |
-| Qt 6.8.3 Core/Network | 기존 Core에 Network 추가. Local Socket, QProcess, QJsonDocument, Unicode 변환, QCryptographicHash, QSaveFile, QLockFile 재사용 | 기존 Qt 설치 조건. 모듈별 LGPL/GPL/상용 배포 조건 적용 |
-| llama.cpp | GGUF, tokenizer, chat template, ggml 장치 검사, CPU/Metal/CUDA/Vulkan, sampler, KV. 기본 ON이며 명시적 OFF 가능, SDK에 정적 링크 | MIT. API 변경을 관리하기 위해 커밋·아카이브 SHA-256 고정 |
-| MLX / mlx-lm | Apple Silicon, sampler, prompt cache. 별도 Python 환경으로 기본 C++ 의존성 규모 제한 | MIT. 검증 릴리스 mlx 0.32.2 / mlx-lm 0.31.3 |
-| cpp-httplib 0.54.1 | HTTP/1.1 parsing, body 상한, thread pool, chunked streaming, disconnect 검사. 약 767 KiB 단일 헤더를 내부에서 사용 | MIT. 배포 태그와 SHA-256 고정, 원본 고지 설치. TLS·압축 외부 의존성 비활성화 |
-| OS 하드웨어 API | Metal/sysctl, DXGI, sysfs/sysconf. 별도 SDK 라이브러리 배포 없이 OS API를 재사용 | 플랫폼 제공 API. 추가 vendoring 없음 |
+- 의존성: Qt 6.8.3 Core/Network; 도입 이유·규모: 기존 Core에 Network 추가. Local Socket, QProcess, QJsonDocument, Unicode 변환, QCryptographicHash, QSaveFile, QLockFile 재사용; 라이선스·유지보수: 기존 Qt 설치 조건. 모듈별 LGPL/GPL/상용 배포 조건 적용
+- 의존성: llama.cpp; 도입 이유·규모: GGUF, tokenizer, chat template, ggml 장치 검사, CPU/Metal/CUDA/Vulkan, sampler, KV. 기본 ON이며 명시적 OFF 가능, SDK에 정적 링크; 라이선스·유지보수: MIT. API 변경을 관리하기 위해 커밋·아카이브 SHA-256 고정
+- 의존성: MLX / mlx-lm; 도입 이유·규모: Apple Silicon, sampler, prompt cache. 별도 Python 환경으로 기본 C++ 의존성 규모 제한; 라이선스·유지보수: MIT. 검증 릴리스 mlx 0.32.2 / mlx-lm 0.31.3
+- 의존성: cpp-httplib 0.54.1; 도입 이유·규모: HTTP/1.1 parsing, body 상한, thread pool, chunked streaming, disconnect 검사. 약 767 KiB 단일 헤더를 내부에서 사용; 라이선스·유지보수: MIT. 배포 태그와 SHA-256 고정, 원본 고지 설치. TLS·압축 외부 의존성 비활성화
+- 의존성: OS 하드웨어 API; 도입 이유·규모: Metal/sysctl, DXGI, sysfs/sysconf. 별도 SDK 라이브러리 배포 없이 OS API를 재사용; 라이선스·유지보수: 플랫폼 제공 API. 추가 vendoring 없음
 
 가속 모듈 빌드에는 플랫폼에 따라 Apple SDK, NVIDIA CUDA Toolkit, 또는 Vulkan SDK(glslc/SPIRV-Headers)가 필요하다. 설치되어 있는 도구 체인만 탐지하며 자동 다운로드·설치는 하지 않는다. CUDA Toolkit 및 GPU 드라이버의 배포 조건은 각 공급자 조건을 따른다. 모델 장치 선택은 ggml의 고정된 API를 사용하므로 GPU 탐지 라이브러리를 별도로 추가하지 않는다.
 
@@ -59,7 +56,7 @@ HTTP 도입 전 설치된 Qt HttpServer 6.8.3의 chunked responder와 cpp-httpli
 - cpp-httplib httplib.h SHA-256: `5933c14b2d0f45212925ed18ca579841f5fce717f431fc20cec712423e905b10`
 - [Qt 6.8 chunked responder](https://doc.qt.io/qt-6.8/qhttpserverresponder.html), [OpenAI Chat Completions reference](https://developers.openai.com/api/reference/resources/chat)
 
-llama.cpp 정적 링크 시 원본 MIT 고지를 설치 패키지의 share/iiMultimodalAgent/licenses/llama.cpp.LICENSE에 포함한다. MLX 환경에는 원본 배포판의 고지를 유지한다. 이 패키지의 Apache-2.0 선언은 외부 라이선스를 대체하지 않는다.
+llama.cpp 정적 링크 시 원본 MIT 고지를 설치 패키지의 share/iiMultimodalAgent/licenses/llama.cpp.LICENSE에 포함한다. MLX 환경에는 원본 배포판의 고지를 유지한다. iiLocalLLM의 AGPL-3.0-only 선언은 외부 라이선스를 대체하지 않는다.
 
 원격 pull/CLI 도입에는 이미 유지 중인 Qt 6.8.3 Core/Network를 재사용했다. CLI는 추론 SDK를 링크하지 않는다. Qt의 공유 라이브러리 라이선스 조건을 유지하며 추가 Hub 의존성은 없다. [QNetworkAccessManager](https://doc.qt.io/qt-6.8/qnetworkaccessmanager.html)와 [QNetworkRequest의 redirect/transfer timeout](https://doc.qt.io/qt-6.8/qnetworkrequest.html)을 사용한다.
 

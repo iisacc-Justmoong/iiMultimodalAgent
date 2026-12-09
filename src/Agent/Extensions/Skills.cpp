@@ -5,6 +5,7 @@
 #include <iiMultimodalAgent/agent/PermissionRules.h>
 #include <QtCore/QCryptographicHash>
 #include <QtCore/QDirIterator>
+#include <QtCore/QFile>
 #include <QtCore/QJsonDocument>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QSet>
@@ -136,6 +137,8 @@ Loaded parse(const QString& name, const QString& path, const QByteArray& raw, co
 }
 QList<Loaded> scan(const QString& workspace, const SkillOptions& options, const CancellationToken& token, QJsonArray& shadowed) {
     token.throwIfCancelled(); if (!options.enabled) return {};
+    require(options.builtins == BuiltinSkillPolicy::Automatic || options.builtins == BuiltinSkillPolicy::Enabled ||
+            options.builtins == BuiltinSkillPolicy::Disabled, "Invalid built-in skill policy");
     require(options.maxFileBytes > 0 && options.maxFileBytes <= 1024 * 1024 && options.maxTotalBytes > 0 && options.maxTotalBytes <= 16 * 1024 * 1024
         && options.maxSkills > 0 && options.maxSkills <= 1024 && options.maxScannedEntries > 0 && options.maxScannedEntries <= 65536
         && options.directories.size() <= 64 && options.sources.size() <= options.maxSkills, "Invalid skill discovery limits");
@@ -189,6 +192,27 @@ QList<Loaded> scan(const QString& workspace, const SkillOptions& options, const 
         value.pluginRoot = source.pluginRoot; value.pluginData = source.pluginData;
         if (source.agentAliases.contains(value.info.agent)) value.info.agent = source.agentAliases.value(value.info.agent);
         result.append(std::move(value)); seenNames.insert(name);
+    }
+    if (options.builtins == BuiltinSkillPolicy::Enabled) {
+        // The compiled resource is immutable and has no host filesystem
+        // authority. Apply the same input budgets and parser as local skills.
+        token.throwIfCancelled();
+        const QString name = "find-iso";
+        const QString path = ":/iiMultimodalAgent/skills/find-iso/SKILL.md";
+        if (seenNames.contains(name)) {
+            shadowed.append(QJsonObject{{"name", name}, {"path", path}, {"reason", "duplicate_name"}});
+        } else {
+            require(++files <= options.maxSkills, "Too many skills", ErrorCode::ResourceLimit);
+            QFile file(path);
+            require(file.open(QIODevice::ReadOnly), "Built-in skill resource is unavailable", ErrorCode::StorageFailure);
+            require(file.size() >= 0 && file.size() <= options.maxFileBytes, "Skill file exceeds byte limit", ErrorCode::ResourceLimit);
+            const auto raw = file.readAll();
+            require(raw.size() == file.size() && file.error() == QFileDevice::NoError,
+                    "Cannot read built-in skill resource", ErrorCode::StorageFailure);
+            total += raw.size();
+            require(total <= options.maxTotalBytes, "Skill input exceeds total byte limit", ErrorCode::ResourceLimit);
+            result.append(parse(name, path, raw, token)); seenNames.insert(name);
+        }
     }
     return result;
 }

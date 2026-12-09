@@ -5,17 +5,15 @@ background ownership and session-history fingerprint fixes. Agent execution is
 not delegated back into the old library. Lower inference/decision modules never
 reference the higher agent package.
 
-| Before | After |
-| --- | --- |
-| Agent `find_package(iiLocalLLM 0.55 ...)` | `find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED)` |
-| Agent `iiLocalLLM::iiLocalLLM` target | `iiMultimodalAgent::iiMultimodalAgent` |
-| `<agent/Engine.h>` | `<iiMultimodalAgent/agent/Engine.h>` |
-| `<mcp/Client.h>` | `<iiMultimodalAgent/mcp/Client.h>` |
-| `iiLocalLLM::agent` / `iiLocalLLM::mcp` | `iiMultimodalAgent::agent` / `iiMultimodalAgent::mcp` |
-| Agent-enabled `iiLocalLLMD` | `iiMultimodalAgentD` / `iimagent-service` |
-| `iillm agent ...`, `iillm-mcp`, `iillm-plugins` | `iimagent agent ...`, `iimagent-mcp`, `iimagent-plugins` |
-| Harness `IILOCALLLM_TEST_*` | `IIMULTIMODALAGENT_TEST_*` |
-| `IILOCALLLM_QML_DIR` | `IIMULTIMODALAGENT_QML_DIR` |
+- Before: Agent `find_package(iiLocalLLM 0.55 ...)`; After: `find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED)`
+- Before: Agent `iiLocalLLM::iiLocalLLM` target; After: `iiMultimodalAgent::iiMultimodalAgent`
+- Before: `<agent/Engine.h>`; After: `<iiMultimodalAgent/agent/Engine.h>`
+- Before: `<mcp/Client.h>`; After: `<iiMultimodalAgent/mcp/Client.h>`
+- Before: `iiLocalLLM::agent` / `iiLocalLLM::mcp`; After: `iiMultimodalAgent::agent` / `iiMultimodalAgent::mcp`
+- Before: Agent-enabled `iiLocalLLMD`; After: `iiMultimodalAgentD` / `iimagent-service`
+- Before: `iillm agent ...`, `iillm-mcp`, `iillm-plugins`; After: `iimagent agent ...`, `iimagent-mcp`, `iimagent-plugins`
+- Before: Harness `IILOCALLLM_TEST_*`; After: `IIMULTIMODALAGENT_TEST_*`
+- Before: `IILOCALLLM_QML_DIR`; After: `IIMULTIMODALAGENT_QML_DIR`
 
 iiLocalLLM advances to 0.56.0 because removing agent/MCP exports changes the
 combined shared-library ABI. Rebuild agent consumers. Windows uses the new

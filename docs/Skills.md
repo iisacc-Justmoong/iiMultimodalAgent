@@ -25,6 +25,83 @@ Use Read to open $filename, then report its exact contents.
 
 `disable-model-invocation: true`는 모델 목록과 `Skill` 호출을 차단하지만 직접 사용자 호출은 허용한다. `user-invocable: false`는 직접 호출을 차단하지만 모델 호출을 허용한다. 불리언 값은 true/false만 허용한다. BOM·CRLF와 구분자 뒤 공백·탭을 지원한다. YAML은 기존 libyaml 0.2.5를 재사용한다. 0.18.0의 Bash 권한 구문 파서 의존성은 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)에 별도로 기록한다. 별칭, 중복 최상위 키, 여러 YAML 문서, 잘못된 필드 형식, 비정상 UTF-8, NUL, 빈 본문은 명시적으로 실패한다. 현재는 하나의 잘못된 활성 스킬 파일이 전체 탐색을 실패시킬 수 있다.
 
+## 내장 ISO 찾기 스킬 계약
+
+`find-iso`는 운영체제·버전·아키텍처와 매체 유형에 맞는 공식 ISO 출처를 찾는 내장
+스킬이다. 라이브러리에 포함된 원본은 설치 위치나 현재 작업 디렉터리에 의존하지 않는다.
+`SkillOptions::builtins`의 `BuiltinSkillPolicy::Automatic`은 독립 탐색에서는 내장 스킬을
+포함하지 않고, Engine에서는 내장 WebFetch를 활성화했거나 생성 시 호스트가
+`WebFetch` 또는 `WebSearch`라는 도구를 등록한 경우에 포함한다. 도구 레지스트리와
+`additionalTools`, `additionalToolsProvider`가 생성 시 제공한 도구를 모두 살피며,
+지연 도구도 등록된 도구로 취급한다. 자동 판단은 엔진 생성 시점의 도구 목록을 기준으로 하며,
+이후 도구를 추가할 호스트는 `Enabled`를 명시할 수 있다. 이름을 감지해도 해당
+도구가 검색이나 페이지 조회를 실제로 지원한다는 보장은 없으며, 접근 권한은 기존
+정책이 별도로 결정한다. 호스트는
+`BuiltinSkillPolicy::Enabled` 또는 `BuiltinSkillPolicy::Disabled`로
+명시적으로 선택할 수 있다. 사용자 지정 디렉터리·프로젝트·호스트 제공 스킬이 같은
+이름이면 기존 우선순위를 유지하고 내장 항목은 `shadowed`로 보고한다. 내장 항목도
+스킬 수·파일 크기·전체 입력 상한, 취소, 비활성화, 본문 스냅샷과 기존 권한 규칙을
+따른다. 내장 스킬은 추가 도구 권한을 요청하거나 승인하지 않는다.
+`SkillOptions`의 공개 구조체가 확장되므로 기존 C++ 소비자는 다시 빌드해야 한다.
+
+스킬은 사용 가능한 WebSearch가 있으면 검색하고, 없으면 WebFetch로 검색 결과 페이지와
+공식 배포자의 페이지를 조회한다. 검색 엔진이 차단되거나 도구·권한이 없으면 그 사실을
+알린다. 결과에는 확인한 공식 페이지, ISO 링크 또는 발급 절차, 버전·아키텍처·라이선스,
+제공되는 체크섬·서명 출처와 확인 수준을 구분한다. ISO 파일 자체를 읽거나 다운로드하지
+않은 상태에서 파일 해시나 서명을 검증했다고 주장하지 않는다. 링크 만료, 로그인 및
+동적 페이지는 제공자가 확인한 범위만 보고한다. WebSearch 기능 자체는 이 스킬에 의해
+새로 구현되지 않는다.
+
+2026-12-03의 스킬·웹 조회·API·Python 관련 선택 검사는 통과했다. 별도 전체
+회귀에서는 207건 중 6건이 실패했고, 현재 빌드에서 그 여섯 항목을 다시 실행해
+같은 실패를 확인했다. 한 건은 에이전트 훅 진단값, 두 건은 공식 MCP 클라이언트의
+도구 목록 기대값 차이이며, 나머지 세 건은 모델 매니페스트를 읽지 못했다.
+재검사 기록은 `build/iso-skill-previous-failures-recheck-20261203.log`다. 이 검사는
+실제 공개 웹 검색이나 이 스킬을 Virtual Devices에 통합한 검증이 아니다.
+에이전트 훅 검사는 여섯 번 반복했을 때 세 번 실패했다. 훅 결과의 문서화된 병합
+순서는 완료 순서지만 해당 검사는 특정 진단이 첫 번째일 것으로 가정한다. 기록은
+`build/iso-skill-hooks-repro-20261204.log`다. 두 MCP 검사는 기존 `Delete` 도구를
+목록에 포함하지 않는 기대값과 충돌한다.
+2026-12-04에 확인한 기본 설치본 `~/.local/SDK/iiMultimodalAgent`에는 이 내장
+스킬이 아직 포함되지 않았다. 새 구현은 소스 빌드와 iiSDKBuilder의 격리 설치본,
+`~/.local/SDK/iiMultimodalAgent-find-iso` 별도 설치본에 있다. 별도 설치본의 스킬
+파일 해시는 소스와 일치한다. 위 전체 회귀 실패를 해결하지 않은 상태에서 기본
+설치본은 교체하지 않았다.
+구 설치 라이브러리와 새 빌드의 심벌을 비교하면 구 내보내기 31개가 새 파일에 없고
+그중 30개는 iiFileProvider에 속한다. 새 빌드는 다른 FileProvider 동적 의존성을
+사용한다. 이 비교는 전체 ABI 호환성 검사가 아니며 기록은
+`build/iso-skill-abi-audit-20261204.json`이다.
+
+내장 원본은 라이브러리에 포함되며 설치 시 `share/iiMultimodalAgent/skills/`에도 읽을
+수 있는 사본이 놓인다. 예를 들어 [Debian의 이미지 검증 안내](https://www.debian.org/CD/verify)는
+체크섬 목록과 서명을 별도로 검증하는 출처이다. 실제 검색 결과와 권한, 모델의 지시
+이행은 이 예시 자체로 보증되지 않는다.
+
+```cpp
+agent::EngineOptions options;
+options.sessionsDirectory = "/private/agent-state/sessions";
+options.webFetchEnabled = true; // 자동 노출; 권한 정책은 호스트가 따로 지정
+// 또는 엔진 생성 전에 호스트 registry에 WebSearch/WebFetch를 등록해 자동 노출한다.
+// 도구를 나중에 등록할 때는 options.skills.builtins = agent::BuiltinSkillPolicy::Enabled;
+agent::Engine engine(hostModel, hostTools, hostPolicy, options);
+auto session = engine.createSession("model://local-model", "/workspace/project");
+agent::RunRequest request{session.id};
+request.skill = "find-iso";
+request.skillArguments = "Debian stable arm64";
+auto result = engine.run(request);
+```
+
+Python 호스트는 설치된 `share/iiMultimodalAgent/python/iimagent_skills.py`의 함수에
+이미 인증된 `dispatch(method, params)` 콜백을 주입한다. 전송·세션·권한은 호출자가
+소유하며 함수는 결과와 예외를 그대로 반환한다.
+
+```python
+from iimagent_skills import find_iso, list_skills
+
+catalog = list_skills(authenticated_dispatch, session_id)
+result = find_iso(authenticated_dispatch, session_id, "Debian stable arm64")
+```
+
 ## 인라인 실행과 복원
 
 모델에는 호출 가능한 스킬의 이름·설명·인자 힌트·실행 컨텍스트를 임시 사용자 컨텍스트로 제공한다. 전체 본문은 호출 시 읽고 치환하여 사용자 역할 메시지로 주입한다. 시스템 프롬프트는 변경하지 않는다. 스킬 리소스 디렉터리와 세션 작업 디렉터리를 구분해 표시하며, 도구의 상대 경로 기준은 세션 작업 디렉터리로 유지한다. 각 호출의 경로·SHA-256·인자·호출 주체를 메시지 메타데이터에 저장한다. 주입된 본문에는 이미 로딩된 호출임을 표시한다. 모델에 전달하는 도구 결과 데이터는 success·status·commandName으로 제한하고 전체 메타데이터를 반복하지 않는다. 모델의 `Skill` 호출 결과와 같은 턴의 모든 도구 결과가 짝을 이룬 후 본문을 주입한다. 저장 직후 관찰자 오류나 프로세스 중단이 발생한 경우, 커밋된 도구 결과에서 누락된 본문을 한 번 복원한다. 복원을 위해 파일을 다시 읽거나 도구를 재실행하지 않는다.
@@ -65,7 +142,7 @@ iillm --auth-file /private/token agent skills run SESSION_ID skill-request.json
 
 기본 제한은 파일당 128 KiB, 읽은 파일 합계 512 KiB, 스킬 128개, 조사 항목 4,096개, 추가 디렉터리 64개이다. YAML 헤더는 16 KiB·깊이 16·이벤트 4,096개 이내이고 인자는 65,536자, 확장된 본문은 512 Ki 문자 이내이다. POSIX에서는 정규 파일 여부와 각 경로 구성요소를 `openat`/`O_NOFOLLOW`로 다시 확인한다. 비-POSIX 구현은 정규 파일과 canonical 경계 검사를 사용하며 동일한 디스크립터 기반 경합 방어를 제공하지 않는다.
 
-인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 번들·플러그인·설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.
+인라인 스킬의 모델 변경·agent 선택, effort, `hooks`, `paths`, `shell`, 알 수 없는 실행 속성, `!` 백틱 또는 실행 코드 블록은 `unsupported_features`에 표시하고 호출 시 `runtime_unavailable`로 실패한다. 실행하지 않은 기능을 조용히 무시하지 않는다. 참조와 같은 사용자/관리/프로젝트 계층, legacy commands, 동적 하위 경로 활성화, MCP 스킬 수신, 일반적인 번들 설치/갱신·검색 순위, 활성 스킬 재주입도 아직 남아 있다. 전체 skills 영역은 **partial**이다.
 
 ## 별도 자식에서 실행
 
