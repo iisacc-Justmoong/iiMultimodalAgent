@@ -137,6 +137,19 @@ Source files and adjacent headers are organized by responsibility under `src/`; 
 
 Compilation outputs stay in `build/`; third-party source trees are reused from `resources/dependencies/`. Test outputs use a disposable directory under `resources/.state/` and are cleaned after CTest. See [build layout](docs/BuildLayout.md).
 
+## License
+
+SPDX-License-Identifier: Apache-2.0
+
+This module is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
+
+Third-party and vendored code, libraries, fonts, tools, and model weights
+keep their original licenses.
+
 <!-- workspace-docs:readme:start -->
 ## Documentation entry points
 
@@ -145,3 +158,10 @@ Compilation outputs stay in `build/`; third-party source trees are reused from `
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.

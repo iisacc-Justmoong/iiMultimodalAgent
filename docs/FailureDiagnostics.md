@@ -6,8 +6,10 @@
 제한된 로그와 추적 발췌를 보존하며 원인 범주와 점검 절차를 반환한다.
 
 `find_package(iiMultimodalAgent CONFIG REQUIRED COMPONENTS FailureDiagnostics)`는
-진단 헤더와 `iiMultimodalAgent::FailureDiagnostics`만 불러온다. Qt, iiLocalLLM 및
-미디어 런타임을 검색하지 않으므로 모바일·네이티브 비GUI 소비자가 사용할 수 있다.
+진단 헤더와 `iiMultimodalAgent::FailureDiagnostics`, 공통 헤더 전용
+`iiSDKCore::Contracts`를 불러온다. 진단 구현은 계속 표준 라이브러리만 사용하며
+Qt, iiLocalLLM 및 미디어 런타임을 검색하지 않는다. 따라서 모바일·네이티브 비GUI
+소비자가 사용할 수 있다. 하네스를 끈 독립 설치에도 LICENSE와 NOTICE가 포함된다.
 전체 에이전트가 필요한 호스트는 컴포넌트 제한 없이 패키지를 찾는다.
 
 시간 초과는 보고된 진행 정지를 뜻하며 교착 상태로 단정하지 않는다. 0/0의 분모는
@@ -32,3 +34,10 @@ safetensors 헤더를 읽거나 검증할 수 없거나 검사 중 모델 파일
 
 검증은 `iiMultimodalAgentFailureReportTests`에서 시간 초과, 오류 범주, 근거 미상,
 설정 보존 및 출력 크기 제한을 확인한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:00 KST · 진단 패키지의 공통 계약과 라이선스 고지 설명
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:00:00+09:00 | 독립 진단 구성의 설치 및 의존성 계약 기록.

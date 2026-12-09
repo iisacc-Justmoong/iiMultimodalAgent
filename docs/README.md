@@ -5,9 +5,9 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)
-- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)
-- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](Entrypoints/THIRD_PARTY_NOTICES.agent.json)
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
+- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json)
 - Document: [`docs/AgentAPI.md`](AgentAPI.md); Agent JSON: [JSON](AgentAPI.agent.json)
 - Document: [`docs/AgentHarness.md`](AgentHarness.md); Agent JSON: [JSON](AgentHarness.agent.json)
 - Document: [`docs/AgentHooks.md`](AgentHooks.md); Agent JSON: [JSON](AgentHooks.agent.json)
@@ -19,6 +19,7 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/Compaction.md`](Compaction.md); Agent JSON: [JSON](Compaction.agent.json)
 - Document: [`docs/ContextAdmission.md`](ContextAdmission.md); Agent JSON: [JSON](ContextAdmission.agent.json)
 - Document: [`docs/DecisionGate.md`](DecisionGate.md); Agent JSON: [JSON](DecisionGate.agent.json)
+- Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)
 - Document: [`docs/FailureDiagnostics.md`](FailureDiagnostics.md); Agent JSON: [JSON](FailureDiagnostics.agent.json)
 - Document: [`docs/FileCheckpoints.md`](FileCheckpoints.md); Agent JSON: [JSON](FileCheckpoints.agent.json)
 - Document: [`docs/HOST_TEST_PATHS.md`](HOST_TEST_PATHS.md); Agent JSON: [JSON](HOST_TEST_PATHS.agent.json)
@@ -76,3 +77,10 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/Worktrees.md`](Worktrees.md); Agent JSON: [JSON](Worktrees.agent.json)
 - Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.

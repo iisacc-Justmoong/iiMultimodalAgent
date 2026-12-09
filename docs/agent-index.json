@@ -13,21 +13,21 @@
     {
       "document_id": "urn:iisacc:document:387c5770e8c88c4fa550a8c59a3441aac4010f662d0fedd2e950c53c67a95b1a",
       "source": "AGENT.md",
-      "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "0d1994fc45c1e7d59958120826a5313b50efbff1b4d28acd942571fdccad29a5",
+      "agent_json": "docs/entrypoints/AGENT.agent.json",
+      "source_sha256": "8674a0991826b2604d08eb261c6edf5523c0e39e9a385f26e44b3bc28dd6f962",
       "role": "instructions"
     },
     {
       "document_id": "urn:iisacc:document:94bdbe9425666052ab7b82e3cfa1180e6010a29ca1325a54538a833af352f230",
       "source": "README.md",
-      "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "fd5d6713bc790baee0739c9ab49ca167b805604004de9e235d0d2e931c7c419b",
+      "agent_json": "docs/entrypoints/README.agent.json",
+      "source_sha256": "adb4efd30e6e78f36c0bf46da120f389f3d86efaed32555bd3462d82ffaacf7d",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:55011beacf17ca076b5848aad1569f0a81f81477d5d7a8c37570c8e45ba7b2f3",
       "source": "THIRD_PARTY_NOTICES.md",
-      "agent_json": "docs/Entrypoints/THIRD_PARTY_NOTICES.agent.json",
+      "agent_json": "docs/entrypoints/THIRD_PARTY_NOTICES.agent.json",
       "source_sha256": "71b1676f934008c8cad1c934bb3c00967d44a989be6eb3a94611b2f223da6489",
       "role": "guide"
     },
@@ -112,7 +112,7 @@
       "document_id": "urn:iisacc:document:c0d50e31ef43c8a7cb66d48a0ede59823ca9348c9f5d9cfe8d70fc60b4dbc045",
       "source": "docs/FailureDiagnostics.md",
       "agent_json": "docs/FailureDiagnostics.agent.json",
-      "source_sha256": "1a7c39f70dcab190d810705a0cfceee32c558e6890aeed597110130cc6ab51e3",
+      "source_sha256": "7f0e5b3c1d3fa9d78cf035cfca35f3bd04ffde8a5b66fe0982a7e7006c48318b",
       "role": "guide"
     },
     {
@@ -371,7 +371,7 @@
       "document_id": "urn:iisacc:document:97414493707374b4caafaf74d3290b0c378957f1798eb022ddf8e70f8cb3e795",
       "source": "docs/README.md",
       "agent_json": "docs/README.agent.json",
-      "source_sha256": "8c1359aac251932bf79e1e46498e0dff32c33bbb5077132325c1515bf4f45dac",
+      "source_sha256": "cd1f818cac5da4d05c5b09f3408e196bb89f380e512b59b5a5120e7285242914",
       "role": "overview"
     },
     {
@@ -505,6 +505,13 @@
       "source": "docs/documentation-structure.md",
       "agent_json": "docs/documentation-structure.agent.json",
       "source_sha256": "137bccaca24e9669ac3f03667354a86c5b448556e0375f7b4e4a2d8b53df67de",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:edcc066e7815bea5d748779db94c3339ce644c301dfee9cf7f821f3b6fa7729d",
+      "source": "docs/License.md",
+      "agent_json": "docs/License.agent.json",
+      "source_sha256": "67f37cd8b6d67a7a26473cc1cc7f983b60e0a31d1464a11709c8efb946653893",
       "role": "guide"
     }
   ],

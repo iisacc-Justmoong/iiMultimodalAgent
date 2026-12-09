@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "fd5d6713bc790baee0739c9ab49ca167b805604004de9e235d0d2e931c7c419b",
-    "bytes": 8840,
-    "line_count": 147,
+    "sha256": "adb4efd30e6e78f36c0bf46da120f389f3d86efaed32555bd3462d82ffaacf7d",
+    "bytes": 9512,
+    "line_count": 167,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -395,33 +395,91 @@
       "raw": "\n"
     },
     {
-      "id": "b000047",
-      "kind": "html",
+      "kind": "heading",
       "start_line": 140,
       "end_line": 140,
-      "raw": "<!-- workspace-docs:readme:start -->\n"
+      "raw": "## License\n",
+      "level": 2,
+      "title": "License",
+      "id": "b000047"
     },
     {
       "id": "b000048",
-      "kind": "heading",
+      "kind": "blank",
       "start_line": 141,
       "end_line": 141,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "SPDX-License-Identifier: Apache-2.0\n",
+      "id": "b000049"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 144,
+      "end_line": 148,
+      "raw": "This module is licensed under the\n[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).\nThe copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this\ndistribution is in [NOTICE](NOTICE). The Korean statement of the same policy\nis [docs/License.md](docs/License.md).\n",
+      "id": "b000051"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 149,
+      "end_line": 149,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 150,
+      "end_line": 151,
+      "raw": "Third-party and vendored code, libraries, fonts, tools, and model weights\nkeep their original licenses.\n",
+      "id": "b000053"
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 152,
+      "end_line": 152,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "html",
+      "start_line": 153,
+      "end_line": 153,
+      "raw": "<!-- workspace-docs:readme:start -->\n"
+    },
+    {
+      "id": "b000056",
+      "kind": "heading",
+      "start_line": 154,
+      "end_line": 154,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
     },
     {
-      "id": "b000049",
+      "id": "b000057",
       "kind": "blank",
-      "start_line": 142,
-      "end_line": 142,
+      "start_line": 155,
+      "end_line": 155,
       "raw": "\n"
     },
     {
-      "id": "b000050",
+      "id": "b000058",
       "kind": "list",
-      "start_line": 143,
-      "end_line": 146,
+      "start_line": 156,
+      "end_line": 159,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -447,11 +505,69 @@
       ]
     },
     {
-      "id": "b000051",
+      "id": "b000059",
       "kind": "html",
-      "start_line": 147,
-      "end_line": 147,
+      "start_line": 160,
+      "end_line": 160,
       "raw": "<!-- workspace-docs:readme:end -->\n"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 161,
+      "end_line": 161,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 162,
+      "end_line": 162,
+      "raw": "---\n",
+      "id": "b000061"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 163,
+      "end_line": 163,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 01:58 KST · 라이선스 제안과 기존 출처 고지 정리\n",
+      "id": "b000062"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 164,
+      "end_line": 164,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 165,
+      "end_line": 165,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000064"
+    },
+    {
+      "id": "b000065",
+      "kind": "blank",
+      "start_line": 166,
+      "end_line": 166,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 167,
+      "end_line": 167,
+      "raw": "- 변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T01:58:00+09:00 | 제품 라이선스 범위와 문서 색인 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000066"
     }
   ],
   "outline": [
@@ -472,12 +588,28 @@
       "start_line": 65
     },
     {
-      "block_id": "b000048",
+      "block_id": "b000047",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "License",
+      "anchor": "license",
+      "start_line": 140
+    },
+    {
+      "block_id": "b000056",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 141
+      "start_line": 154
+    },
+    {
+      "block_id": "b000064",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 165
     }
   ],
   "indexes": {
@@ -625,25 +757,46 @@
         "line": 138
       },
       {
-        "block_id": "b000050",
-        "label": "AGENT.md",
-        "target": "AGENT.md",
-        "kind": "relative",
-        "line": 144
-      },
-      {
-        "block_id": "b000050",
-        "label": "documentation index",
-        "target": "docs/README.md",
+        "block_id": "b000051",
+        "label": "Apache License, Version 2.0",
+        "target": "LICENSE",
         "kind": "relative",
         "line": 145
       },
       {
-        "block_id": "b000050",
+        "block_id": "b000051",
+        "label": "NOTICE",
+        "target": "NOTICE",
+        "kind": "relative",
+        "line": 147
+      },
+      {
+        "block_id": "b000051",
+        "label": "docs/License.md",
+        "target": "docs/License.md",
+        "kind": "relative",
+        "line": 148
+      },
+      {
+        "block_id": "b000058",
+        "label": "AGENT.md",
+        "target": "AGENT.md",
+        "kind": "relative",
+        "line": 157
+      },
+      {
+        "block_id": "b000058",
+        "label": "documentation index",
+        "target": "docs/README.md",
+        "kind": "relative",
+        "line": 158
+      },
+      {
+        "block_id": "b000058",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 146
+        "line": 159
       }
     ],
     "tables": []
