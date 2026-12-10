@@ -48,6 +48,7 @@ public:
         {
             a::MemoryDream dream(f.memory,f.history,f.model,f.policy,f.options);dream.offer(f.snapshot());CTEST_CHECK(dream.drain(fixtureWaitMs));
             CTEST_COMPARE(f.latest(dream)["status"].toString(),"completed");CTEST_COMPARE(f.latest(dream)["sessions_reviewing"].toInt(),5);
+            const auto duration=f.latest(dream)["duration_ms"];CTEST_CHECK(duration.isDouble());CTEST_CHECK(duration.toInteger()>=0);
             const auto stamp=f.latest(dream)["last_consolidated_ms"].toInteger();CTEST_CHECK(stamp>0);
             dream.offer(f.snapshot(2));CTEST_CHECK(dream.drain(fixtureWaitMs));CTEST_COMPARE(f.latest(dream)["status"].toString(),"time_gate");CTEST_COMPARE(f.model->calls.load(),1);
         }

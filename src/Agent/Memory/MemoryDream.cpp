@@ -195,7 +195,7 @@ public:
             if(result["status"]=="completed"){state.commit(stamp);result["last_consolidated_ms"]=stamp;}
         }catch(const std::exception& error){result["status"]=job->token.isCancelled()?"cancelled":"failed";result["diagnostics"]=QJsonArray{QJsonObject{{"error",QString::fromUtf8(error.what()).left(2048)}}};}
         catch(...){result["status"]="failed";result["diagnostics"]=QJsonArray{QJsonObject{{"error","Unknown consolidation failure"}}};}
-        bounded(result);result["duration_ms"]=std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-started).count();return result;
+        bounded(result);result["duration_ms"]=static_cast<qint64>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-started).count());return result;
     }
     void work() {
         while(true) {

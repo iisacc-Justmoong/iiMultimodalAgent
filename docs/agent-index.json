@@ -217,7 +217,7 @@
       "document_id": "urn:iisacc:document:7b972e7d45dd11a0ca6367629c2c643f089659a4430be8173faaf841e023015a",
       "source": "docs/MemoryDream.md",
       "agent_json": "docs/MemoryDream.agent.json",
-      "source_sha256": "9500fbc896be391b24f17c84e5ec58bf5e6da1a68a37ce74d3f5bd5fa6b7e7ba",
+      "source_sha256": "ef1245d2ade910998d654623b2638b972a558b0529883d69b773540b407e311e",
       "role": "guide"
     },
     {
