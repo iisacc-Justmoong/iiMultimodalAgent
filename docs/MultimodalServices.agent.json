@@ -10,11 +10,11 @@
   },
   "source": {
     "path": "docs/MultimodalServices.md",
-    "sha256": "7f592858ea6d933b016a4f5e79c19ec18d2d9aa018ab09a3f6e5ad1fafe1bf14",
-    "bytes": 10749,
-    "line_count": 180,
+    "sha256": "62ee2ed78bec5ab8e59ebed09a26c99f8f3a8a2500b35d5ff0998e1c0117907f",
+    "bytes": 11903,
+    "line_count": 201,
     "encoding": "utf-8",
-    "language": "en"
+    "language": "ko"
   },
   "document": {
     "title": "Multimodal providers and generated media",
@@ -54,10 +54,10 @@
     },
     {
       "id": "b000005",
+      "kind": "list",
       "start_line": 8,
       "end_line": 10,
       "raw": "- Tool: GenerateImage; Actual provider call: `iiLocalDiffusion::generateNativeImageWithProgress` or host native executor; Published result: RGB PNG, dimensions and metadata\n- Tool: GenerateAudio; Actual provider call: Loaded `iiAudioGen::Generator::generate`; Published result: Validated float32 PCM as PCM16 WAV\n- Tool: Speak; Actual provider call: `iiVoiceOver::SpeechSynthesizer::synthesize`; Published result: PCM16 WAV when a supported native voice backend is available; the previous backend is retired\n",
-      "kind": "list",
       "items": [
         {
           "marker": "-",
@@ -409,6 +409,108 @@
       "start_line": 175,
       "end_line": 180,
       "raw": "Paths must exist. No Python backend is silently selected. Native custom audio\nbackends are supplied through the C++ `iiAudioGen::Backend` interface. Unknown\nconfiguration fields, arbitrary output destinations and wire model-path arguments\nare rejected. For example, a tool call can use `{\"prompt\":\"a poster\",\"model\":\"moss\"}`.\n`agent.info` exposes configured generation capabilities; actual\ninput-model capability filtering still belongs to iiDecision routing.\n"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 181,
+      "end_line": 182,
+      "raw": "\n\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "heading",
+      "start_line": 183,
+      "end_line": 183,
+      "raw": "## iiLocalLLM RPC 헤더 호환성\n",
+      "level": 2,
+      "title": "iiLocalLLM RPC 헤더 호환성"
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 184,
+      "end_line": 184,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "paragraph",
+      "start_line": 185,
+      "end_line": 188,
+      "raw": "추론 API는 iiLocalLLM의 `<iiLocalLLM/Rpc.h>`를 우선 사용한다. 해당 경로가 없는\n이전 비 Windows iiLocalLLM 패키지는 기존 `<Rpc.h>`로 계속 컴파일할 수 있다.\nWindows에서는 시스템 `rpc.h` 충돌을 피하기 위해 이름 공간 경로를 제공하는\n패키지가 필요하다. `RpcHandler`의 동작이나 모델 소유권은 바뀌지 않았다.\n"
+    },
+    {
+      "id": "b000056",
+      "kind": "blank",
+      "start_line": 189,
+      "end_line": 189,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 190,
+      "end_line": 194,
+      "raw": "헤더 선택 시험은 분리된 가짜 헤더만 사용하여 새 경로의 우선순위, 이전 비 Windows\n경로, Windows의 이전 경로 거부를 검사한다. Mac 빌드와 오프라인 API 회귀 및\nWindows 교차 빌드가 통과했다. [Mac 시험 결과](../build/macos-rpc-header-final-ctest.log)와\n[Windows 빌드 보고서](../build/iiSDKBuilder/windows-society-llvm23-20261214/report.json)는\n실제 Windows 실행이나 모델 추론을 의미하지 않는다.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 195,
+      "end_line": 195,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "thematic_break",
+      "start_line": 196,
+      "end_line": 196,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000060",
+      "kind": "paragraph",
+      "start_line": 197,
+      "end_line": 197,
+      "raw": "수정: Codex (GPT-6) · 2026-12-14 17:30 KST · RPC 헤더 경로 호환성과 교차 빌드 검증 기록\n"
+    },
+    {
+      "id": "b000061",
+      "kind": "blank",
+      "start_line": 198,
+      "end_line": 198,
+      "raw": "\n"
+    },
+    {
+      "id": "b000062",
+      "kind": "heading",
+      "start_line": 199,
+      "end_line": 199,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 200,
+      "end_line": 200,
+      "raw": "\n"
+    },
+    {
+      "id": "b000064",
+      "kind": "list",
+      "start_line": 201,
+      "end_line": 201,
+      "raw": "- 변경: Codex | 2026-12-14T17:30:00+09:00 | RPC 헤더 경로 호환성과 교차 빌드 검증 기록.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-14T17:30:00+09:00 | RPC 헤더 경로 호환성과 교차 빌드 검증 기록.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -443,6 +545,22 @@
       "title": "Explicit daemon/MCP configuration",
       "anchor": "explicit-daemonmcp-configuration",
       "start_line": 141
+    },
+    {
+      "block_id": "b000053",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "iiLocalLLM RPC 헤더 호환성",
+      "anchor": "iilocalllm-rpc-헤더-호환성",
+      "start_line": 183
+    },
+    {
+      "block_id": "b000062",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 199
     }
   ],
   "indexes": {
@@ -530,10 +648,32 @@
         "text": "Paths must exist. No Python backend is silently selected. Native custom audio",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 194,
+        "text": "실제 Windows 실행이나 모델 추론을 의미하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000057",
+        "label": "Mac 시험 결과",
+        "target": "../build/macos-rpc-header-final-ctest.log",
+        "kind": "relative",
+        "line": 192
+      },
+      {
+        "block_id": "b000057",
+        "label": "Windows 빌드 보고서",
+        "target": "../build/iiSDKBuilder/windows-society-llvm23-20261214/report.json",
+        "kind": "relative",
+        "line": 193
+      }
+    ],
     "tables": []
   },
   "provenance": {

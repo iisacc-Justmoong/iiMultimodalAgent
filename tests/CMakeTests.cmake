@@ -1,5 +1,13 @@
 if(BUILD_TESTING)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    # The SDK must select the namespaced RPC contract on Windows while
+    # retaining compatibility with older non-Windows iiLocalLLM packages.
+    if(NOT CMAKE_CROSSCOMPILING AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang|GNU)$")
+        add_test(NAME iiMultimodalAgent.rpc_header_selection
+            COMMAND "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rpc_header_selection.py"
+                "${CMAKE_CXX_COMPILER}" "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/tests/question-c-consumer/main.c" PROPERTIES LANGUAGE CXX)
     add_executable(iiMultimodalAgentQuestionCAbiTests tests/question-c-consumer/main.c)
     target_link_libraries(iiMultimodalAgentQuestionCAbiTests PRIVATE iiMultimodalAgent::iiMultimodalAgent)

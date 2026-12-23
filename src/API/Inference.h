@@ -3,7 +3,14 @@
 #include <iiMultimodalAgent/Modalities.h>
 #include <iiLocalLLM.h>
 #include <MediaContent.h>
+#if __has_include(<iiLocalLLM/Rpc.h>)
+#include <iiLocalLLM/Rpc.h>
+#elif !defined(_WIN32)
+// Older non-Windows iiLocalLLM 0.56 packages exposed the flat spelling.
 #include <Rpc.h>
+#else
+#error "Use an iiLocalLLM package with the namespaced RPC header on Windows"
+#endif
 
 // The adapter shares the inference module's value/cancellation contracts.
 // Runtime/model ownership remains in iiLocalLLM; the agent owns no model loader.

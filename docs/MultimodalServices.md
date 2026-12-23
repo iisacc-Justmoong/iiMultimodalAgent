@@ -178,3 +178,24 @@ configuration fields, arbitrary output destinations and wire model-path argument
 are rejected. For example, a tool call can use `{"prompt":"a poster","model":"moss"}`.
 `agent.info` exposes configured generation capabilities; actual
 input-model capability filtering still belongs to iiDecision routing.
+
+
+## iiLocalLLM RPC 헤더 호환성
+
+추론 API는 iiLocalLLM의 `<iiLocalLLM/Rpc.h>`를 우선 사용한다. 해당 경로가 없는
+이전 비 Windows iiLocalLLM 패키지는 기존 `<Rpc.h>`로 계속 컴파일할 수 있다.
+Windows에서는 시스템 `rpc.h` 충돌을 피하기 위해 이름 공간 경로를 제공하는
+패키지가 필요하다. `RpcHandler`의 동작이나 모델 소유권은 바뀌지 않았다.
+
+헤더 선택 시험은 분리된 가짜 헤더만 사용하여 새 경로의 우선순위, 이전 비 Windows
+경로, Windows의 이전 경로 거부를 검사한다. Mac 빌드와 오프라인 API 회귀 및
+Windows 교차 빌드가 통과했다. [Mac 시험 결과](../build/macos-rpc-header-final-ctest.log)와
+[Windows 빌드 보고서](../build/iiSDKBuilder/windows-society-llvm23-20261214/report.json)는
+실제 Windows 실행이나 모델 추론을 의미하지 않는다.
+
+---
+수정: Codex (GPT-6) · 2026-12-14 17:30 KST · RPC 헤더 경로 호환성과 교차 빌드 검증 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-14T17:30:00+09:00 | RPC 헤더 경로 호환성과 교차 빌드 검증 기록.

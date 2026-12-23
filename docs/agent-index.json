@@ -13,8 +13,8 @@
     {
       "document_id": "urn:iisacc:document:387c5770e8c88c4fa550a8c59a3441aac4010f662d0fedd2e950c53c67a95b1a",
       "source": "AGENT.md",
-      "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "0d1994fc45c1e7d59958120826a5313b50efbff1b4d28acd942571fdccad29a5",
+      "agent_json": "docs/entrypoints/AGENT.agent.json",
+      "source_sha256": "b080ef9255a0f7280f5960ab5893b6f1faceb83ad6a5cb68faeed780cc92d47a",
       "role": "instructions"
     },
     {
@@ -252,7 +252,7 @@
       "document_id": "urn:iisacc:document:49c04032925e95e8d3f51cfa10684b4ebb50d21f7ab974a64bee8b34c7c2ba3a",
       "source": "docs/MultimodalServices.md",
       "agent_json": "docs/MultimodalServices.agent.json",
-      "source_sha256": "7f592858ea6d933b016a4f5e79c19ec18d2d9aa018ab09a3f6e5ad1fafe1bf14",
+      "source_sha256": "62ee2ed78bec5ab8e59ebed09a26c99f8f3a8a2500b35d5ff0998e1c0117907f",
       "role": "guide"
     },
     {
