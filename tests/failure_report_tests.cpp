@@ -17,6 +17,27 @@ int main() {
     context.timedOut = false; context.error = "unknown failure";
     report = explain(context); check(report.category == "unclassified");
     check(report.details.contains("root cause")); // Prompt words cannot classify the failure.
+    for (const auto* error : {
+        "Video generation failed: Animation requires ffmpeg; install FFmpeg or set --ffmpeg to its executable.",
+        "Animation requires ffprobe; install FFmpeg or set --ffprobe to its executable.",
+        "Video tool unavailable: ffprobe",
+        "The selected FFmpeg does not provide the libx264 encoder.",
+        "LTX's second-stage Interpolator requires the FFmpeg minterpolate filter."}) {
+        context.error = error;
+        report = explain(context);
+        check(report.category == "video-preflight");
+        check(report.details.contains(error) && report.details.contains("before inference"));
+        check(!report.details.contains("publication path reported"));
+        context.timedOut = true;
+        check(explain(context).category == "no-progress-timeout");
+        context.timedOut = false;
+    }
+    context.exitCode = 0;
+    context.resultExitCode = 2;
+    report = explain(context);
+    check(report.details.contains("Worker exit: 0") && report.details.contains("Job result exit: 2"));
+    context.error = "FFmpeg encoder failed while writing the output";
+    check(explain(context).category == "output-validation");
     context.operation = "Image";
     context.error = "stable-diffusion.cpp:1026 - get sd version from file failed: '/fixture/model.safetensors'";
     report = explain(context);

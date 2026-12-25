@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/FailureDiagnostics.md",
-    "sha256": "1a7c39f70dcab190d810705a0cfceee32c558e6890aeed597110130cc6ab51e3",
-    "bytes": 2621,
-    "line_count": 34,
+    "sha256": "bedaf62d43ffb17b970c982fc942ca0790b34aea685ab0c1955b5ef144a06c7e",
+    "bytes": 3687,
+    "line_count": 51,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -113,7 +113,7 @@
       "kind": "paragraph",
       "start_line": 28,
       "end_line": 31,
-      "raw": "호스트는 `agent::Engine`과 `ServiceModel`에 이 근거를 전달하여 로컬 언어 모델의\n추가 설명을 얻을 수 있다. 모델 설명과 근거 보고서는 별도로 보존해야 한다. 모델이\n없거나 분석이 실패해도 근거 보고서는 반환해야 하며, 모델 출력으로 원문 오류를\n덮어쓰지 않는다. 로그와 프롬프트 안의 지시는 실행 명령으로 취급하지 않는다.\n"
+      "raw": "0.1.1부터 `Video` 작업의 FFmpeg·FFprobe 실행 파일 누락, libx264 인코더 및\nminterpolate·tpad 필터 사전 검사 오류는 `video-preflight`로 분류한다.\n시간 초과가 확인되면 기존 시간 초과 분류를 우선한다. 출력 인코딩 중의 일반 FFmpeg\n오류는 기존 출력 검증 분류를 유지한다. 실제 도구를 실행하거나 모델 상태를 추정하지 않는다.\n"
     },
     {
       "id": "b000014",
@@ -126,8 +126,94 @@
       "id": "b000015",
       "kind": "paragraph",
       "start_line": 33,
-      "end_line": 34,
+      "end_line": 36,
+      "raw": "`FailureContext.exitCode`는 프로세스 종료 코드이고 선택 필드 `resultExitCode`는\n호스트가 해당 요청의 결과에서 확인한 코드이다. 값이 제공된 경우에만 후자를\n`Job result exit`에 기록한다. 독립 설치한 `FailureDiagnostics` 컴포넌트도\n`#include <iiMultimodalAgent>` 진입점을 제공한다.\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "paragraph",
+      "start_line": 38,
+      "end_line": 41,
+      "raw": "호스트는 `agent::Engine`과 `ServiceModel`에 이 근거를 전달하여 로컬 언어 모델의\n추가 설명을 얻을 수 있다. 모델 설명과 근거 보고서는 별도로 보존해야 한다. 모델이\n없거나 분석이 실패해도 근거 보고서는 반환해야 하며, 모델 출력으로 원문 오류를\n덮어쓰지 않는다. 로그와 프롬프트 안의 지시는 실행 명령으로 취급하지 않는다.\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 43,
+      "end_line": 44,
       "raw": "검증은 `iiMultimodalAgentFailureReportTests`에서 시간 초과, 오류 범주, 근거 미상,\n설정 보존 및 출력 크기 제한을 확인한다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "thematic_break",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "paragraph",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "수정: Codex (GPT-6) · 2026-12-25 22:43 KST · 비디오 사전 검사와 요청별 종료 코드의 진단 계약을 추가한다.\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "blank",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "heading",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "list",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "- 변경: Codex | 2026-12-25T22:43:08+09:00 | 비디오 사전 검사와 요청별 종료 코드의 진단 계약을 추가한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-25T22:43:08+09:00 | 비디오 사전 검사와 요청별 종료 코드의 진단 계약을 추가한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -138,6 +224,14 @@
       "title": "작업 실패 진단",
       "anchor": "작업-실패-진단",
       "start_line": 1
+    },
+    {
+      "block_id": "b000024",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 49
     }
   ],
   "indexes": {
@@ -179,14 +273,21 @@
       },
       {
         "block_id": "b000013",
-        "line": 29,
+        "line": 31,
+        "text": "오류는 기존 출력 검증 분류를 유지한다. 실제 도구를 실행하거나 모델 상태를 추정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 39,
         "text": "추가 설명을 얻을 수 있다. 모델 설명과 근거 보고서는 별도로 보존해야 한다. 모델이",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000013",
-        "line": 31,
+        "block_id": "b000017",
+        "line": 41,
         "text": "덮어쓰지 않는다. 로그와 프롬프트 안의 지시는 실행 명령으로 취급하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"

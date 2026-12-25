@@ -15,6 +15,9 @@ struct FailureContext {
     std::map<std::string, std::string> parameters;
     std::optional<long long> step, total, exitCode;
     bool timedOut = false;
+    // Only a matched job result supplies this value. The enclosing worker
+    // may exit normally after returning a failed request.
+    std::optional<long long> resultExitCode;
 };
 struct FailureReport {
     std::string category, summary, details;
@@ -37,6 +40,20 @@ inline FailureReport explain(const FailureContext& input) {
         report.checks = {"Inspect the final progress event and trace timestamps; distinguish preparing/loading from denoising.",
             "Check whether model/cache bytes or compute batches were still advancing before the deadline.",
             "Check the selected drive's read speed, free space and runtime cache; preserve the original model and diagnostic trace."};
+    } else if (input.operation == "Video" &&
+               (has("video tool unavailable: ffmpeg") || has("video tool unavailable: ffprobe") ||
+                has("animation requires ffmpeg;") || has("animation requires ffprobe;") ||
+                has("the selected ffmpeg does not provide the libx264 encoder") ||
+                has("interpolator requires the ffmpeg minterpolate filter") ||
+                has("interpolator requires the ffmpeg tpad filter"))) {
+        // Only known prerequisite diagnostics imply this stage. An encoder
+        // failure during output must retain its own classification.
+        report.category = "video-preflight";
+        report.summary = "Video generation stopped during the media tool check.";
+        interpretation = "The video runtime checks FFmpeg and FFprobe before inference. This error does not establish a model or output failure.";
+        report.checks = {"Verify that the application can locate and run both FFmpeg and FFprobe.",
+            "Check any configured executable paths and access permissions.",
+            "Use an FFmpeg build with libx264 and, for frame interpolation, the minterpolate and tpad filters."};
     } else if (has("unauthorized") || has("invalid access token") || has("token expired") || has("http 401") || has("http 403")) {
         report.category = "authorization"; report.summary = "The service rejected authentication or authorization.";
         interpretation = "The recorded response indicates an access failure. The exact response and requested operation determine whether the account session, token, scope or destination permission needs correction.";
@@ -119,6 +136,7 @@ inline FailureReport explain(const FailureContext& input) {
     if (input.total && *input.total > 0) out << " / " << *input.total;
     else out << " / total unknown";
     out << "\nWorker exit: "; if (input.exitCode) out << *input.exitCode; else out << "not reported";
+    if (input.resultExitCode) out << "\nJob result exit: " << *input.resultExitCode;
     out << "\nDeadline expired: " << (input.timedOut ? "yes" : "no")
         << "\n\nORIGINAL ERROR\n" << value(tail(input.error, 8192))
         << "\n\nINTERPRETATION AND LIMITS\n" << interpretation << "\n\nSUBMITTED SETTINGS\n";

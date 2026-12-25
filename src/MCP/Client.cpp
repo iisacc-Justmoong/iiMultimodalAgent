@@ -382,7 +382,11 @@ public:
         active.clear();
         for (auto& packet : queue) if (packet.request) finish(packet.request, {}, failure);
         for (auto& [id, request] : incoming) request.cancellation.cancel();
-        transport->close();
+        // The connection and its waiters already have a terminal outcome.
+        // A second error retiring the I/O adapter must neither replace the
+        // original failure nor escape this thread before callbacks drain.
+        try { transport->close(); }
+        catch (...) { /* The transport still belongs to this failed connection. */ }
         // Host callbacks must cooperate with their cancellation token, like agent tools.
         handlers.waitForDone();
         incoming.clear(); batches.clear();

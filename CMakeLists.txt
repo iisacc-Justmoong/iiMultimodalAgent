@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiMultimodalAgent VERSION 0.1.0 LANGUAGES CXX)
+project(iiMultimodalAgent VERSION 0.1.1 LANGUAGES CXX)
 include(./cmake/ModuleImports.cmake)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +18,8 @@ target_include_directories(iiMultimodalAgentFailureDiagnostics INTERFACE
 install(TARGETS iiMultimodalAgentFailureDiagnostics EXPORT iiMultimodalAgentFailureDiagnosticsTargets COMPONENT FailureDiagnostics)
 install(EXPORT iiMultimodalAgentFailureDiagnosticsTargets NAMESPACE iiMultimodalAgent::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiMultimodalAgent COMPONENT FailureDiagnostics)
+# Component-only native consumers need the extensionless import as well.
+install(FILES src/ModuleImports/iiMultimodalAgent DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iisdk COMPONENT FailureDiagnostics)
 install(FILES src/Diagnostics/FailureReport.h DESTINATION include/iiMultimodalAgent/diagnostics COMPONENT FailureDiagnostics)
 if(BUILD_TESTING)
     add_test(NAME iiMultimodalAgent.source_layout COMMAND ${CMAKE_COMMAND} -DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake)

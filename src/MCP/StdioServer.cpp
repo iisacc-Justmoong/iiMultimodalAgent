@@ -23,32 +23,68 @@ public:
 private:
     int fd_, flags_;
 };
+#if defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE)
+// Darwin may deliver a pipe signal to a different thread. Protect the
+// exclusive output descriptor for the session and restore the owner's flag
+// even when protocol setup or frame processing fails.
+class PipeWriteProtection {
+public:
+    explicit PipeWriteProtection(int fd) : fd_(fd), previous_(::fcntl(fd, F_GETNOSIGPIPE)) {
+        detail::require(previous_ >= 0 && (previous_ || ::fcntl(fd, F_SETNOSIGPIPE, 1) == 0),
+            "Cannot protect MCP output from SIGPIPE", ErrorCode::RuntimeFailure);
+    }
+    PipeWriteProtection(const PipeWriteProtection &) = delete;
+    PipeWriteProtection &operator=(const PipeWriteProtection &) = delete;
+    ~PipeWriteProtection() {
+        if (!previous_) ::fcntl(fd_, F_SETNOSIGPIPE, 0);
+    }
+private:
+    const int fd_, previous_;
+};
+#else
+// Block only for the calling thread's write. A pre-existing pending signal
+// belongs to the caller, even when that thread already blocked SIGPIPE.
 class PipeSignalMask {
 public:
     PipeSignalMask() {
         sigemptyset(&set_); sigaddset(&set_, SIGPIPE);
-        sigset_t pending; ::sigpending(&pending); hadPending_ = sigismember(&pending, SIGPIPE);
-        valid_ = ::pthread_sigmask(SIG_BLOCK, &set_, &before_) == 0;
-        detail::require(valid_, "Cannot block stdio SIGPIPE", ErrorCode::RuntimeFailure);
-    }
-    ~PipeSignalMask() {
-        if (!valid_) return;
-        if (!hadPending_ && !sigismember(&before_, SIGPIPE)) {
-            sigset_t pending; ::sigpending(&pending);
-            if (sigismember(&pending, SIGPIPE)) { int signal; ::sigwait(&set_, &signal); }
+        detail::require(::pthread_sigmask(SIG_BLOCK, &set_, &before_) == 0,
+            "Cannot block stdio SIGPIPE", ErrorCode::RuntimeFailure);
+        sigset_t pending{};
+        if (::sigpending(&pending) != 0) {
+            ::pthread_sigmask(SIG_SETMASK, &before_, nullptr);
+            throw Error(ErrorCode::RuntimeFailure, "Cannot check pending stdio signals");
         }
-        ::pthread_sigmask(SIG_SETMASK, &before_, nullptr);
+        hadPending_ = sigismember(&pending, SIGPIPE) == 1;
+    }
+    PipeSignalMask(const PipeSignalMask &) = delete;
+    PipeSignalMask &operator=(const PipeSignalMask &) = delete;
+    ~PipeSignalMask() { ::pthread_sigmask(SIG_SETMASK, &before_, nullptr); }
+
+    // EPIPE is the only write result that can generate this signal. Ignore
+    // dispositions do not queue it, so never perform an unconditional wait.
+    void consumeBrokenPipe() const noexcept {
+        if (hadPending_) return;
+        sigset_t pending{};
+        if (::sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1) {
+            int signal = 0;
+            while (::sigwait(&set_, &signal) == EINTR) {}
+        }
     }
 private:
     sigset_t set_{}, before_{};
-    bool hadPending_ = false, valid_ = false;
+    bool hadPending_ = false;
 };
+#endif
 }
 #endif
 void serveStdio(ServerOptions options, CancellationToken cancellation, int inputFd, int outputFd) {
 #ifdef Q_OS_UNIX
     detail::require(inputFd >= 0 && outputFd >= 0 && inputFd != outputFd, "Invalid MCP stdio descriptors", ErrorCode::InvalidArgument);
     const int maxFrame = options.maxMessageBytes, maxQueued = options.maxQueuedBytes;
+#if defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE)
+    PipeWriteProtection pipeProtection(outputFd);
+#endif
     NonblockingFd input(inputFd), output(outputFd);
     ServerSession session(std::move(options)); QByteArray incoming, outgoing; qsizetype written = 0;
     while (!cancellation.isCancelled()) {
@@ -100,11 +136,14 @@ void serveStdio(ServerOptions options, CancellationToken cancellation, int input
         if (!outgoing.isEmpty() && (descriptors[1].revents & POLLOUT)) {
             ssize_t count; int writeError = 0;
             {
-                // Only the writing thread needs this mask; workers and tools
-                // must retain their inherited signal behavior.
+#if !(defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE))
                 PipeSignalMask pipeSignals;
+#endif
                 count = ::write(outputFd, outgoing.constData() + written, size_t(outgoing.size() - written));
                 if (count < 0) writeError = errno;
+#if !(defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE))
+                if (writeError == EPIPE) pipeSignals.consumeBrokenPipe();
+#endif
             }
             if (count < 0 && writeError == EPIPE) break;
             if (count < 0) detail::require(writeError == EAGAIN || writeError == EWOULDBLOCK || writeError == EINTR, "MCP stdout write failed", ErrorCode::RuntimeFailure);

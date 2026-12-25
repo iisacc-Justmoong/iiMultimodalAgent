@@ -112,7 +112,7 @@
       "document_id": "urn:iisacc:document:c0d50e31ef43c8a7cb66d48a0ede59823ca9348c9f5d9cfe8d70fc60b4dbc045",
       "source": "docs/FailureDiagnostics.md",
       "agent_json": "docs/FailureDiagnostics.agent.json",
-      "source_sha256": "1a7c39f70dcab190d810705a0cfceee32c558e6890aeed597110130cc6ab51e3",
+      "source_sha256": "bedaf62d43ffb17b970c982fc942ca0790b34aea685ab0c1955b5ef144a06c7e",
       "role": "guide"
     },
     {
