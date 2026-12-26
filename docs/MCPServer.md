@@ -167,3 +167,17 @@ C++ `NotebookEdit`와 `agent.notebooks.read/edit`, CLI `agent notebooks`, MCP `i
 C++ 네이티브 Write·Edit·NotebookEdit의 원본을 사용자 메시지 경계에 기록하고 목록·수동 생성·파일 복원을 제공한다. 인증 API의 `agent.checkpoints.*`, CLI의 `agent checkpoints`, 연결 소유자에 묶인 MCP `iiMultimodalAgent.agent.checkpoints.*`가 같은 Engine을 사용한다. 저장 한도, 세션 잠금, preview·권한·작업 트리 경계와 남은 참조 기능은 [FileCheckpoints.md](FileCheckpoints.md)에 기록한다. 전체 대응 상태는 27 partial·4 pending·0 complete를 유지한다.
 
 0.47의 `iiMultimodalAgent.agent.fork`는 선택 `through_message_id`로 대화를 분기하며 `iisacc/sessionFork`로 발견한다. 현재 연결 소유자만 사용하고 Engine 소유 artifact·체크포인트를 복제한다. [SessionFork.md](SessionFork.md).
+
+## 전송 실패와 연결 수명
+
+- MCP 표준 출력에 쓰는 동안 상대가 파이프를 닫으면 쓰기 실패를 해당 연결의 오류로 처리한다. 서버는 전달받은 출력 파일 서술자를 사용 중에 독점해야 한다.
+- macOS에서는 기존 `F_GETNOSIGPIPE` 값을 보관하고 필요한 동안만 `F_SETNOSIGPIPE`를 설정한 뒤 복원한다. 다른 지원 POSIX 경로에서는 쓰는 스레드에서만 신호를 차단하고, 이번 쓰기의 `EPIPE`가 만든 신호만 수거한다. 기존 대기 신호와 호출자의 마스크는 보존한다.
+- 클라이언트의 연결 수립이나 읽기·쓰기가 실패하면 대기 요청을 먼저 종료한다. 어댑터를 닫는 중 발생한 추가 예외가 최초 실패를 덮거나 처리 스레드를 중단하지 않도록 한다. 이미 실행 중인 핸들러는 취소 토큰에 협조해야 한다.
+- `tests/mcp_pipe.cpp`와 `tests/mcp_transport_failure.cpp`가 끊긴 출력과 어댑터 종료 예외를 각각 검사한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-26 00:34 KST · 표준 입출력 연결의 파이프 단절과 종료 중 이중 실패 처리 계약을 기록한다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-26T00:34:11+09:00 | 표준 입출력 연결의 파이프 단절과 종료 중 이중 실패 처리 계약을 기록한다.

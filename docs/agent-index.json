@@ -196,7 +196,7 @@
       "document_id": "urn:iisacc:document:cca25be28bb45f22899bfbec29d009ce7b959db7e84144fee2a8aeb9daa6f943",
       "source": "docs/MCPServer.md",
       "agent_json": "docs/MCPServer.agent.json",
-      "source_sha256": "9a197d95d1ee2b0709affbca1bb0ba063b32d8673380a776aab6053e1f48591e",
+      "source_sha256": "baadb00be58050bcd8bd8fb1ba441473ea7166ec5f3f2ad7a51aa32f40001768",
       "role": "guide"
     },
     {

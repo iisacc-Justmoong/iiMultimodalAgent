@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/MCPServer.md",
-    "sha256": "9a197d95d1ee2b0709affbca1bb0ba063b32d8673380a776aab6053e1f48591e",
-    "bytes": 24854,
-    "line_count": 169,
+    "sha256": "baadb00be58050bcd8bd8fb1ba441473ea7166ec5f3f2ad7a51aa32f40001768",
+    "bytes": 26213,
+    "line_count": 183,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -286,10 +286,10 @@
     },
     {
       "id": "b000037",
+      "kind": "list",
       "start_line": 50,
       "end_line": 51,
       "raw": "- 도구: iiMultimodalAgent.agent.run; 입력: prompt, 선택 new_session·max_turns·context_paths; 동작: 해당 MCP 연결의 로컬 대화에서 에이전트 실행. 상태·텍스트·턴·사용량·실행/세션 ID를 structuredContent로 반환\n- 도구: iiMultimodalAgent.agent.session; 입력: 선택 include_messages; 동작: 해당 연결의 대화 ID·모델·메시지 수, 선택 transcript 반환. 다른 세션 ID를 입력받지 않음\n",
-      "kind": "list",
       "items": [
         {
           "marker": "-",
@@ -487,10 +487,10 @@
     },
     {
       "id": "b000063",
+      "kind": "list",
       "start_line": 88,
       "end_line": 93,
       "raw": "- 한도: 실행 중 요청 / 대기 요청; 기본값: 8 / 32\n- 한도: 역방향 요청; 기본값: 8\n- 한도: 프레임 / 출력 대기열 / 목록 스냅샷 전체 용량; 기본값: 8 MiB / 16 MiB / 16 MiB\n- 한도: 목록 페이지 / 전체 항목 / 활성 커서; 기본값: 64 / 10,000 / 8\n- 한도: 알림·구독 / 한 배열의 항목; 기본값: 128 / 128\n- 한도: 연결 내 고유 요청 ID; 기본값: 100,000\n",
-      "kind": "list",
       "items": [
         {
           "marker": "-",
@@ -1059,6 +1059,116 @@
       "start_line": 169,
       "end_line": 169,
       "raw": "0.47의 `iiMultimodalAgent.agent.fork`는 선택 `through_message_id`로 대화를 분기하며 `iisacc/sessionFork`로 발견한다. 현재 연결 소유자만 사용하고 Engine 소유 artifact·체크포인트를 복제한다. [SessionFork.md](SessionFork.md).\n"
+    },
+    {
+      "id": "b000138",
+      "kind": "blank",
+      "start_line": 170,
+      "end_line": 170,
+      "raw": "\n"
+    },
+    {
+      "id": "b000139",
+      "kind": "heading",
+      "start_line": 171,
+      "end_line": 171,
+      "raw": "## 전송 실패와 연결 수명\n",
+      "level": 2,
+      "title": "전송 실패와 연결 수명"
+    },
+    {
+      "id": "b000140",
+      "kind": "blank",
+      "start_line": 172,
+      "end_line": 172,
+      "raw": "\n"
+    },
+    {
+      "id": "b000141",
+      "kind": "list",
+      "start_line": 173,
+      "end_line": 176,
+      "raw": "- MCP 표준 출력에 쓰는 동안 상대가 파이프를 닫으면 쓰기 실패를 해당 연결의 오류로 처리한다. 서버는 전달받은 출력 파일 서술자를 사용 중에 독점해야 한다.\n- macOS에서는 기존 `F_GETNOSIGPIPE` 값을 보관하고 필요한 동안만 `F_SETNOSIGPIPE`를 설정한 뒤 복원한다. 다른 지원 POSIX 경로에서는 쓰는 스레드에서만 신호를 차단하고, 이번 쓰기의 `EPIPE`가 만든 신호만 수거한다. 기존 대기 신호와 호출자의 마스크는 보존한다.\n- 클라이언트의 연결 수립이나 읽기·쓰기가 실패하면 대기 요청을 먼저 종료한다. 어댑터를 닫는 중 발생한 추가 예외가 최초 실패를 덮거나 처리 스레드를 중단하지 않도록 한다. 이미 실행 중인 핸들러는 취소 토큰에 협조해야 한다.\n- `tests/mcp_pipe.cpp`와 `tests/mcp_transport_failure.cpp`가 끊긴 출력과 어댑터 종료 예외를 각각 검사한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "MCP 표준 출력에 쓰는 동안 상대가 파이프를 닫으면 쓰기 실패를 해당 연결의 오류로 처리한다. 서버는 전달받은 출력 파일 서술자를 사용 중에 독점해야 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "macOS에서는 기존 `F_GETNOSIGPIPE` 값을 보관하고 필요한 동안만 `F_SETNOSIGPIPE`를 설정한 뒤 복원한다. 다른 지원 POSIX 경로에서는 쓰는 스레드에서만 신호를 차단하고, 이번 쓰기의 `EPIPE`가 만든 신호만 수거한다. 기존 대기 신호와 호출자의 마스크는 보존한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "클라이언트의 연결 수립이나 읽기·쓰기가 실패하면 대기 요청을 먼저 종료한다. 어댑터를 닫는 중 발생한 추가 예외가 최초 실패를 덮거나 처리 스레드를 중단하지 않도록 한다. 이미 실행 중인 핸들러는 취소 토큰에 협조해야 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`tests/mcp_pipe.cpp`와 `tests/mcp_transport_failure.cpp`가 끊긴 출력과 어댑터 종료 예외를 각각 검사한다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000142",
+      "kind": "blank",
+      "start_line": 177,
+      "end_line": 177,
+      "raw": "\n"
+    },
+    {
+      "id": "b000143",
+      "kind": "thematic_break",
+      "start_line": 178,
+      "end_line": 178,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000144",
+      "kind": "paragraph",
+      "start_line": 179,
+      "end_line": 179,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 00:34 KST · 표준 입출력 연결의 파이프 단절과 종료 중 이중 실패 처리 계약을 기록한다.\n"
+    },
+    {
+      "id": "b000145",
+      "kind": "blank",
+      "start_line": 180,
+      "end_line": 180,
+      "raw": "\n"
+    },
+    {
+      "id": "b000146",
+      "kind": "heading",
+      "start_line": 181,
+      "end_line": 181,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000147",
+      "kind": "blank",
+      "start_line": 182,
+      "end_line": 182,
+      "raw": "\n"
+    },
+    {
+      "id": "b000148",
+      "kind": "list",
+      "start_line": 183,
+      "end_line": 183,
+      "raw": "- 변경: Codex | 2026-12-26T00:34:11+09:00 | 표준 입출력 연결의 파이프 단절과 종료 중 이중 실패 처리 계약을 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T00:34:11+09:00 | 표준 입출력 연결의 파이프 단절과 종료 중 이중 실패 처리 계약을 기록한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -1165,6 +1275,22 @@
       "title": "파일 체크포인트 (0.46)",
       "anchor": "파일-체크포인트-046",
       "start_line": 165
+    },
+    {
+      "block_id": "b000139",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "전송 실패와 연결 수명",
+      "anchor": "전송-실패와-연결-수명",
+      "start_line": 171
+    },
+    {
+      "block_id": "b000146",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 181
     }
   ],
   "indexes": {
@@ -1301,6 +1427,20 @@
         "text": "C++ `NotebookEdit`와 `agent.notebooks.read/edit`, CLI `agent notebooks`, MCP `iisacc/notebooks`는 [Notebooks.md](Notebooks.md)의 읽기 선행·경로 권한·세션/revision·원자적 저장·백업 계약을 공유한다. API의 노트북 읽기는 raw UTF-8 JSON이며 kernel 실행과 셀 이미지 렌더링은 포함하지 않는다. 생산 의존성은 기존 Qt Core이며 공식 nbformat은 독립 검증에만 사용한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000141",
+        "line": 173,
+        "text": "- MCP 표준 출력에 쓰는 동안 상대가 파이프를 닫으면 쓰기 실패를 해당 연결의 오류로 처리한다. 서버는 전달받은 출력 파일 서술자를 사용 중에 독점해야 한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000141",
+        "line": 175,
+        "text": "- 클라이언트의 연결 수립이나 읽기·쓰기가 실패하면 대기 요청을 먼저 종료한다. 어댑터를 닫는 중 발생한 추가 예외가 최초 실패를 덮거나 처리 스레드를 중단하지 않도록 한다. 이미 실행 중인 핸들러는 취소 토큰에 협조해야 한다.",
+        "basis": "lexical_match",
+        "context": "list"
       }
     ],
     "commands": [
