@@ -7,6 +7,7 @@
 #include <iiMultimodalAgent/agent/Tools.h>
 #include <iiMultimodalAgent/agent/SessionStore.h>
 #include <iiMultimodalAgent/agent/Engine.h>
+#include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiMultimodalAgent/agent/ProjectContext.h>
 #include <iiMultimodalAgent/agent/Compaction.h>
 #include <iiMultimodalAgent/agent/Api.h>

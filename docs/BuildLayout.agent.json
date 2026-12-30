@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/BuildLayout.md",
-    "sha256": "7d91c23069d870b7fc7b9179fa9d5588e0582637428617df26e220c362f92b25",
-    "bytes": 16416,
-    "line_count": 214,
+    "sha256": "8072e782b04ad7efb8a83f39f38f13abcdc5e50d1b844b70a7f18fbfe72a3a23",
+    "bytes": 17901,
+    "line_count": 229,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -968,6 +968,122 @@
       "id": "b000135",
       "start_line": 214,
       "end_line": 214
+    },
+    {
+      "id": "b000136",
+      "kind": "blank",
+      "start_line": 215,
+      "end_line": 215,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 216,
+      "end_line": 216,
+      "raw": "## 0.1.3 설치와 소비자\n",
+      "level": 2,
+      "title": "0.1.3 설치와 소비자",
+      "id": "b000137"
+    },
+    {
+      "id": "b000138",
+      "kind": "blank",
+      "start_line": 217,
+      "end_line": 217,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 218,
+      "end_line": 218,
+      "raw": "`install.sh`는 `tools/BuildHost.py`를 통해 iiSDKBuilder를 호출한다. 새 설치는 `build/merged`에 격리한다. 상위 설치기가 `build/CMakeCache.txt`를 준비한 경우에는 같은 생성기와 설치 목록을 사용한다. 기존 캐시와 분리하려면 `IIMULTIMODALAGENT_ISOLATED=ON`을 지정한다. 검증용 설치 위치는 `INSTALL_PREFIX=\"$PWD/build/install\"`로 명시한다. 지정하지 않으면 기본값은 `~/.local/SDK/iiMultimodalAgent`이다.\n",
+      "id": "b000139"
+    },
+    {
+      "id": "b000140",
+      "kind": "blank",
+      "start_line": 219,
+      "end_line": 219,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 220,
+      "end_line": 220,
+      "raw": "설치된 C++ 소비자 검사는 `build/consumer`에서 실행한다. C API 소비자는 같은 iiNetwork 및 iiJson 패키지 설정을 받는다. macOS에서 컴파일러의 암묵적 라이브러리 경로 때문에 동적 MLX 검색 경로가 생략되면, 호스트가 지정한 iiFileProvider 디렉터리를 먼저 두고 MLX 경로를 보충한다. 임시 manifest와 소켓, 테스트 세션은 `resources/.state/`에 두고 종료 시 정리한다. 데몬 소켓의 경로 길이는 빌드 키트의 디렉터리 깊이에 영향을 받지 않는다.\n",
+      "id": "b000141"
+    },
+    {
+      "id": "b000142",
+      "kind": "blank",
+      "start_line": 221,
+      "end_line": 221,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 222,
+      "end_line": 222,
+      "raw": "[검증 기록](RuntimeVerification.md)에 별도 설치 소비자, 앱 연동 예제와 실제 검증 범위를 기록한다.\n",
+      "id": "b000143"
+    },
+    {
+      "id": "b000144",
+      "kind": "blank",
+      "start_line": 223,
+      "end_line": 223,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 224,
+      "end_line": 224,
+      "raw": "---\n",
+      "id": "b000145"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 225,
+      "end_line": 225,
+      "raw": "수정: Codex (GPT-6) · 2026-12-30 16:40 KST · iiSDKBuilder 설치 및 의존 라이브러리·소켓 경로 검증 추가\n",
+      "id": "b000146"
+    },
+    {
+      "id": "b000147",
+      "kind": "blank",
+      "start_line": 226,
+      "end_line": 226,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 227,
+      "end_line": 227,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000148"
+    },
+    {
+      "id": "b000149",
+      "kind": "blank",
+      "start_line": 228,
+      "end_line": 228,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 229,
+      "end_line": 229,
+      "raw": "- 변경: Codex | 2026-12-30T16:40:32+09:00 | iiSDKBuilder 설치 및 의존 라이브러리·소켓 경로 검증 추가.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-30T16:40:32+09:00 | iiSDKBuilder 설치 및 의존 라이브러리·소켓 경로 검증 추가.",
+          "checked": null
+        }
+      ],
+      "id": "b000150"
     }
   ],
   "outline": [
@@ -978,6 +1094,22 @@
       "title": "빌드와 테스트 자원 배치",
       "anchor": "빌드와-테스트-자원-배치",
       "start_line": 1
+    },
+    {
+      "block_id": "b000137",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "0.1.3 설치와 소비자",
+      "anchor": "013-설치와-소비자",
+      "start_line": 216
+    },
+    {
+      "block_id": "b000148",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 227
     }
   ],
   "indexes": {
@@ -1103,7 +1235,15 @@
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000143",
+        "label": "검증 기록",
+        "target": "RuntimeVerification.md",
+        "kind": "relative",
+        "line": 222
+      }
+    ],
     "tables": []
   },
   "provenance": {

@@ -212,3 +212,18 @@ MCP 표준 입출력 검사의 기존 14개 단일 사례와 잘못된 프레임
 에이전트 전송 검사의 각 사례는 상태 작업 공간과 별도로 `resources/` 바로 아래 고유한 IPC 작업 공간을 사용한다. 짧은 소켓 경로로 플랫폼의 로컬 소켓 경로 길이 제한을 지키며, 서버 종료 후 해당 사례의 임시 디렉터리만 정리한다.
 
 에이전트 전송 여섯 사례는 전체 실행 외에도 각각 CTest에서 선택할 수 있다. 소켓 작업 공간과 리슨 성공 경로를 출력해 강제 종료 시 소유 작업 공간과 진행 위치를 구분한다.
+
+## 0.1.3 설치와 소비자
+
+`install.sh`는 `tools/BuildHost.py`를 통해 iiSDKBuilder를 호출한다. 새 설치는 `build/merged`에 격리한다. 상위 설치기가 `build/CMakeCache.txt`를 준비한 경우에는 같은 생성기와 설치 목록을 사용한다. 기존 캐시와 분리하려면 `IIMULTIMODALAGENT_ISOLATED=ON`을 지정한다. 검증용 설치 위치는 `INSTALL_PREFIX="$PWD/build/install"`로 명시한다. 지정하지 않으면 기본값은 `~/.local/SDK/iiMultimodalAgent`이다.
+
+설치된 C++ 소비자 검사는 `build/consumer`에서 실행한다. C API 소비자는 같은 iiNetwork 및 iiJson 패키지 설정을 받는다. macOS에서 컴파일러의 암묵적 라이브러리 경로 때문에 동적 MLX 검색 경로가 생략되면, 호스트가 지정한 iiFileProvider 디렉터리를 먼저 두고 MLX 경로를 보충한다. 임시 manifest와 소켓, 테스트 세션은 `resources/.state/`에 두고 종료 시 정리한다. 데몬 소켓의 경로 길이는 빌드 키트의 디렉터리 깊이에 영향을 받지 않는다.
+
+[검증 기록](RuntimeVerification.md)에 별도 설치 소비자, 앱 연동 예제와 실제 검증 범위를 기록한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-30 16:40 KST · iiSDKBuilder 설치 및 의존 라이브러리·소켓 경로 검증 추가
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-30T16:40:32+09:00 | iiSDKBuilder 설치 및 의존 라이브러리·소켓 경로 검증 추가.

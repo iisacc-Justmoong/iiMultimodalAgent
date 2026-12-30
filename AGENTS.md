@@ -21,6 +21,13 @@
 구성한 임베딩 의미·결합 검색을 제공한다. 자막·메타데이터를 원본 이미지 추론으로
 취급하지 않는다.
 
+## 런타임 마운트와 검증
+
+- [런타임 마운트 계약](docs/RuntimeMount.md)과 [통합 검증 기록](docs/RuntimeVerification.md)을 우선 확인한다. 모듈·설치·버전의 소유자는 `iiMultimodalAgent` 하나이다.
+- `Engine::runMounted`는 저장 세션의 실행 한 번에만 `RuntimeMount`를 부여한다. `Agent/Runtime/TurnLoop.h`와 `Agent/Harness/Dispatch.cpp`가 기존 메모리 API와 공유하는 코드이다. 이전 이름의 독립 구현 또는 별도 의존성을 추가하지 않는다.
+- 앱과 입력은 호스트가 지정한다. PID와 생성 표식, 컨트롤 재확인, 승인 및 취소 검사를 유지한다. 새 MCP·스킬·지침 마운트는 인터페이스만 제공한다. 앱 명령과 이벤트의 조합은 `example/host`에 둔다.
+- `IIMULTIMODALAGENT_ISOLATED=ON INSTALL_PREFIX="$PWD/build/install" ./install.sh`로 iiSDKBuilder 빌드, 오프라인 검사, 설치 소비자와 Python 바인딩을 검증한다. 실제 모델 추론·제품 실행·GUI 조작은 명시적으로 요청받은 경우에만 수행한다.
+
 <!-- workspace-docs:agent:start -->
 ## 문서 구조와 에이전트 탐색
 
@@ -35,6 +42,14 @@
 Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.
 
 ```sh
-python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiMultimodalAgent
+python3 -B ../../Docs/SyncAgentDocuments.py SDK/iiMultimodalAgent
+python3 -B ../../Docs/SyncAgentDocuments.py --check SDK/iiMultimodalAgent
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-30 16:40 KST · 단일 마운트 소유권과 실행 범위 및 오프라인 검증 지침 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-30T16:40:32+09:00 | 단일 마운트 소유권과 실행 범위 및 오프라인 검증 지침 반영.

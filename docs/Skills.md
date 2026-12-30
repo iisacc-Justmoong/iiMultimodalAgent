@@ -3,6 +3,8 @@
 
 # 로컬 스킬
 
+0.1.3에서 추가한 [런타임 마운트](RuntimeMount.md)의 `SkillMount`는 이름과 리비전, 위치를 전달하는 인터페이스이다. 이 정보만으로 스킬을 불러오거나 실행하지 않는다. 아래의 탐색·주입 기능은 호스트가 설정한 기존 로컬 스킬 경로에 적용된다. 자식 실행은 상위 호출의 네이티브 마운트를 물려받지 않는다.
+
 0.18.0은 C++에서 `SKILL.md` 탐색, 메타데이터 목록, 인자 치환, 인라인 대화 주입과 `context: fork` 자식 실행을 제공한다. 본문에서 요구한 읽기·수정·명령 실행은 모델의 도구 호출과 기존 호스트 권한 정책을 거친다. 공개 구조체가 바뀌어 SOVERSION은 **0.18**이며 C++ 소비자는 다시 빌드해야 한다.
 
 ## 파일과 탐색
@@ -171,3 +173,10 @@ Read $0 and return the observed result.
 관찰한 참조는 커밋 `c8cd253554319f32ff64ff7000636199f720c9bc`의 [loadSkillsDir.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/skills/loadSkillsDir.ts), [SkillTool.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/SkillTool.ts), [argumentSubstitution.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/utils/argumentSubstitution.ts), [SkillTool/prompt.ts](https://github.com/Exhen/claude-code-2.1.88/blob/c8cd253554319f32ff64ff7000636199f720c9bc/source/src/tools/SkillTool/prompt.ts)이다. TypeScript 소스와 번들 스킬 본문은 SDK에 포함하지 않았다. 검증 결과는 [Verification.md](../../iiLocalLLM/docs/Verification.md)에 별도로 기록한다.
 
 0.18.0은 직접·모델 호출의 allowed-tools를 구현한다. 인라인은 현재 실행, fork는 자식 실행에 적용하고 다음 실행·재시작·본문 복원에서 권한을 복구하지 않는다. 모델 호출은 파일 스냅샷을 권한 판정 전에 고정하며, 명시적 Deny/Ask·Plan·프로파일 범위를 유지한다. 상세한 수명과 이벤트 계약은 [Permissions.md](Permissions.md)에 있다.
+
+---
+수정: Codex (GPT-6) · 2026-12-30 16:40 KST · 기존 로컬 스킬의 동작과 마운트 인터페이스 경계 구분 및 JSON 줄 참조 동기화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-30T16:40:32+09:00 | 기존 로컬 스킬의 동작과 마운트 인터페이스 경계 구분 및 JSON 줄 참조 동기화.

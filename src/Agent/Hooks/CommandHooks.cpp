@@ -342,6 +342,12 @@ public:
         }
         return true;
     }
+    // A missing host cannot run a callback. Diagnose it synchronously without
+    // waiting for a process permit, including when invoked by a nested hook.
+    static bool missingHost(const Entry& entry,const HookInput& input) {
+        return entry.prompt && (!input.modelContext || !input.modelContext->model ||
+            (entry.prompt->agent && !input.modelContext->agentExecutor));
+    }
     HookResult execute(const Entry& entry,const HookInput& input,const QString& event,const QByteArray& payload,const CancellationToken& token) {
         bool acquired=false,reserved=false,started=false;const auto key=input.sessionId+QChar::Null+QString::number(entry.index);
         const auto begin=std::chrono::steady_clock::now();QByteArray stdoutBytes,stderrBytes;HookResult result;
@@ -355,8 +361,12 @@ public:
                 require(once.size()<options.maxOnceEntries,"Command hook once table is full",ErrorCode::ResourceLimit);once.insert(key);reserved=true;
             }
             const bool background=(entry.async||entry.rewake)&&(!input.modelContext||!input.modelContext->executionContext.forceSynchronousHooks);
-            if(background)require(permits.tryAcquire(1),"Async hook process capacity is full",ErrorCode::QueueFull);
-            else while(!permits.tryAcquire(1,20))token.throwIfCancelled();acquired=true;token.throwIfCancelled();
+            if(!missingHost(entry,input)) {
+                if(background)require(permits.tryAcquire(1),"Async hook process capacity is full",ErrorCode::QueueFull);
+                else while(!permits.tryAcquire(1,20))token.throwIfCancelled();
+                acquired=true;
+            }
+            token.throwIfCancelled();
             if(entry.prompt) {
                 const auto outcome=detail::evaluatePromptHook(*entry.prompt,input,payload,options,entry.timeout,token,[&]{started=true;});
                 result=outcome.result;diagnostic["model"]=outcome.model;
@@ -446,7 +456,17 @@ public:
         }
         const auto payload=QJsonDocument(body).toJson(QJsonDocument::Compact)+'\n';
         require(payload.size()<=options.maxInputBytes,"Command hook input exceeds byte limit",ErrorCode::ResourceLimit);
-        HookResult result;std::mutex resultMutex;std::exception_ptr failure;QThreadPool pool;pool.setMaxThreadCount(options.maxConcurrentProcesses);
+        // Resolve unavailable providers first. Use the normal diagnostic/once path
+        // so a later host attachment remains eligible. Runnable hooks still race
+        // in completion order, including the first complete permission decision.
+        HookResult result;
+        matching.removeIf([&](const Entry& entry) {
+            if(!missingHost(entry,input))return false;
+            merge(result,execute(entry,input,event,payload,token),event=="PermissionRequest");
+            return true;
+        });
+        if(matching.isEmpty())return result;
+        std::mutex resultMutex;std::exception_ptr failure;QThreadPool pool;pool.setMaxThreadCount(options.maxConcurrentProcesses);
         for(const auto& entry:matching)pool.start([&,entry] {
             try {auto value=execute(entry,input,event,payload,token);std::lock_guard lock(resultMutex);merge(result,value,event=="PermissionRequest");}
             catch(...) {std::lock_guard lock(resultMutex);if(!failure)failure=std::current_exception();}

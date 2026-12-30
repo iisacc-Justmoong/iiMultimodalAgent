@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(iiMultimodalAgent @PROJECT_VERSION@ CONFIG HINTS "${CMAKE_CURRENT_LIST_DIR}/../iiMultimodalAgent")
+if(NOT TARGET iiAgentHarness::iiAgentHarness)
+    add_library(iiAgentHarness::iiAgentHarness ALIAS iiMultimodalAgent::iiMultimodalAgent)
+endif()
+check_required_components(iiAgentHarness)

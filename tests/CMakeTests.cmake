@@ -24,6 +24,7 @@ if(BUILD_TESTING)
             "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}"
             "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/question-python-installed-consumer" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DCORE_DIR=$<TARGET_FILE_DIR:iiSDKCore::iiSDKCore>" "-DCORE_PACKAGE_DIR=${iiSDKCore_DIR}"
+            "-DNETWORK_PACKAGE_DIR=${iiNetwork_DIR}" "-DJSON_PACKAGE_DIR=${iiJson_DIR}"
             "-DGENERATOR=${CMAKE_GENERATOR}" "-DBUILD_CONFIG=$<CONFIG>" "-DINSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}"
             "-DINSTALL_DATADIR=${CMAKE_INSTALL_DATADIR}" "-DCTEST_EXECUTABLE=${CMAKE_CTEST_COMMAND}"
             "-DQT_PACKAGE_DIR=${Qt6_DIR}" "-DLOCAL_LLM_DIR=${iiLocalLLM_DIR}" "-DDECISION_DIR=${iiDecision_DIR}"
@@ -761,7 +762,10 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME iiMultimodalAgent.agent_api_daemon COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_api_smoke.py
             $<TARGET_FILE:iiMultimodalAgentD> $<TARGET_FILE:iimagent> --report "${_test_output}/agent-api-daemon-result.json")
-        set_tests_properties(iiMultimodalAgent.agent_api_daemon PROPERTIES TIMEOUT 180)
+        # QLocalServer uses a filesystem socket below the working directory. Keep the
+        # endpoint inside the short, private fixture even in a nested iiSDKBuilder kit.
+        set_tests_properties(iiMultimodalAgent.agent_api_daemon PROPERTIES TIMEOUT 180
+            WORKING_DIRECTORY "${_test_output}/tmp")
         if(TARGET iiMultimodalAgentMcpServer)
             if(NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
                 add_test(NAME iiMultimodalAgent.command_hooks_wire COMMAND ${Python3_EXECUTABLE} -B
@@ -888,7 +892,8 @@ if(BUILD_TESTING)
             add_test(NAME iiMultimodalAgent.agent_api_inference COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_api_smoke.py
                 $<TARGET_FILE:iiMultimodalAgentD> $<TARGET_FILE:iimagent> --model "${IIMULTIMODALAGENT_TEST_CHAT_GGUF}"
                 --report "${_test_output}/agent-api-inference-result.json")
-            set_tests_properties(iiMultimodalAgent.agent_api_inference PROPERTIES TIMEOUT 240 LABELS "inference")
+            set_tests_properties(iiMultimodalAgent.agent_api_inference PROPERTIES TIMEOUT 240 LABELS "inference"
+                WORKING_DIRECTORY "${_test_output}/tmp")
             add_executable(iiMultimodalAgentCompactionRuntimeSmoke tests/compaction_runtime_smoke.cpp)
             target_link_libraries(iiMultimodalAgentCompactionRuntimeSmoke PRIVATE iiMultimodalAgent::iiMultimodalAgent)
             add_test(NAME iiMultimodalAgent.compaction_inference COMMAND iiMultimodalAgentCompactionRuntimeSmoke "${IIMULTIMODALAGENT_TEST_CHAT_GGUF}")

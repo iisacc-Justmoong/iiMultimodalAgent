@@ -1,0 +1,5 @@
+#pragma once
+// Old source spelling. Installed and linked exclusively by iiMultimodalAgent.
+#include <iiMultimodalAgent/agent/Harness.h>
+#include <iiMultimodalAgent/agent/Extensions.h>
+#include <iiMultimodalAgent/agent/CorePlugin.h>

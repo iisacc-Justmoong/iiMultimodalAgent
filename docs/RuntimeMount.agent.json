@@ -1,0 +1,1248 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:042352eaeda4e49eb378f7167feff15bf3fff2efe2bef0cffab24207dcd4f2d5",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiMultimodalAgent",
+    "name": "iiMultimodalAgent",
+    "root": "SDK/iiMultimodalAgent",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/RuntimeMount.md",
+    "encoding": "utf-8",
+    "language": "ko",
+    "sha256": "57a1a58f02018ef94298e53691adcbc9ec94d9359dc4b716db4a64ef9ae9a5d2",
+    "bytes": 18143,
+    "line_count": 164
+  },
+  "document": {
+    "role": "guide",
+    "authority": "markdown_source",
+    "title": "iiMultimodalAgent 런타임 마운트"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# iiMultimodalAgent 런타임 마운트\n",
+      "level": 1,
+      "title": "iiMultimodalAgent 런타임 마운트",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "kind": "heading",
+      "start_line": 3,
+      "end_line": 3,
+      "raw": "## 어떤 API를 선택하는가\n",
+      "level": 2,
+      "title": "어떤 API를 선택하는가",
+      "id": "b000003"
+    },
+    {
+      "kind": "blank",
+      "start_line": 4,
+      "end_line": 4,
+      "raw": "\n",
+      "id": "b000004"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "`iiMultimodalAgent` 0.1.3은 대화 세션과 iiSDKCore 마운트를 함께 제공한다. 앱이 기존 에이전트에 권한을 부여하는 단위는 `Engine::runMounted` 호출 한 번이다. 대화 저장소와 Core의 수명은 서로 독립적이다.\n",
+      "id": "b000005"
+    },
+    {
+      "kind": "blank",
+      "start_line": 6,
+      "end_line": 6,
+      "raw": "\n",
+      "id": "b000006"
+    },
+    {
+      "kind": "list",
+      "start_line": 7,
+      "end_line": 11,
+      "raw": "- 일반 대화는 `Engine::run`을 사용한다. 실행 중인 앱이나 Core를 관찰할 필요가 있는 요청에만 `Engine::runMounted`로 `RuntimeMount`를 전달한다.\n- 두 호출은 같은 `Engine`, 모델, 세션 ID, 도구 실행기, 훅, iiDecision, 승인 정책과 메시지 저장소를 사용한다. 어느 호출로 대화를 이어도 이전 도구 결과를 읽을 수 있다. 이전 요청의 실행 권한까지 복원하지는 않는다.\n- 호스트가 직접 모델 콜백을 구동하던 기존 코드는 `RuntimeMount::execute(Start)`를 유지할 수 있다. 이 방식은 마운트 내부에 제한된 이력을 보관한다. 저장 세션을 이어갈 때는 한 세션 ID로 `Engine`을 사용한다. 메모리 이력을 저장 세션으로 자동 이전하지 않는다.\n- 두 방식은 [턴 진행 코드](../src/Agent/Runtime/TurnLoop.h), 도구 목록, 호출 검증, [네이티브 실행 코드](../src/Agent/Harness/Dispatch.cpp)와 Core 구독을 공유한다. 저장 세션에서는 [MountedTools](../src/Agent/Harness/MountedTools.cpp)가 각 호출을 기존 도구 계약으로 변환한다.\n- 모델은 도구 이름과 문자열 인수만 제안한다. 접근할 앱, 승인자, 사용자 신원, 플러그인 바이너리와 런타임의 소유자는 호스트가 정한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "일반 대화는 `Engine::run`을 사용한다. 실행 중인 앱이나 Core를 관찰할 필요가 있는 요청에만 `Engine::runMounted`로 `RuntimeMount`를 전달한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "두 호출은 같은 `Engine`, 모델, 세션 ID, 도구 실행기, 훅, iiDecision, 승인 정책과 메시지 저장소를 사용한다. 어느 호출로 대화를 이어도 이전 도구 결과를 읽을 수 있다. 이전 요청의 실행 권한까지 복원하지는 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "호스트가 직접 모델 콜백을 구동하던 기존 코드는 `RuntimeMount::execute(Start)`를 유지할 수 있다. 이 방식은 마운트 내부에 제한된 이력을 보관한다. 저장 세션을 이어갈 때는 한 세션 ID로 `Engine`을 사용한다. 메모리 이력을 저장 세션으로 자동 이전하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "두 방식은 [턴 진행 코드](../src/Agent/Runtime/TurnLoop.h), 도구 목록, 호출 검증, [네이티브 실행 코드](../src/Agent/Harness/Dispatch.cpp)와 Core 구독을 공유한다. 저장 세션에서는 [MountedTools](../src/Agent/Harness/MountedTools.cpp)가 각 호출을 기존 도구 계약으로 변환한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "모델은 도구 이름과 문자열 인수만 제안한다. 접근할 앱, 승인자, 사용자 신원, 플러그인 바이너리와 런타임의 소유자는 호스트가 정한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "heading",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "## C++ 호스트\n",
+      "level": 2,
+      "title": "C++ 호스트",
+      "id": "b000009"
+    },
+    {
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n",
+      "id": "b000010"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "호스트는 `iiSDKCore::Runtime`을 포함한 통합 대상을 링크한다. [전체 앱 연동 예제](../example/host/src/HostTests.cpp)와 [최소 메모리 대화 예제](../example/conversation.cpp)는 서로 다른 호스트 방식의 예이다.\n",
+      "id": "b000011"
+    },
+    {
+      "kind": "blank",
+      "start_line": 16,
+      "end_line": 16,
+      "raw": "\n",
+      "id": "b000012"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 17,
+      "end_line": 20,
+      "raw": "```cmake\nfind_package(iiMultimodalAgent 0.1.3 CONFIG REQUIRED)\ntarget_link_libraries(MyHost PRIVATE iiMultimodalAgent::iiMultimodalAgent)\n```\n",
+      "language": "cmake",
+      "code": "find_package(iiMultimodalAgent 0.1.3 CONFIG REQUIRED)\ntarget_link_libraries(MyHost PRIVATE iiMultimodalAgent::iiMultimodalAgent)\n",
+      "closed": true,
+      "id": "b000013"
+    },
+    {
+      "kind": "blank",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "\n",
+      "id": "b000014"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "아래 함수는 호스트가 만든 엔진과 세션, 살아 있는 Core와 이벤트 루프를 받는다. 호스트가 구동하는 이벤트 루프 스레드를 결과 대기로 막지 않는다.\n",
+      "id": "b000015"
+    },
+    {
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n",
+      "id": "b000016"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 24,
+      "end_line": 37,
+      "raw": "```cpp\n#include <iiMultimodalAgent>\n\nnamespace a = iiMultimodalAgent::agent;\nnamespace h = a::harness;\n\na::RunHandle readRuntime(a::Engine& engine, const QString& sessionId,\n                         ii::runtime::Runtime& core, ii::runtime::EventLoop& loop) {\n    h::Config config;\n    config.inspect = h::Grant::allow;\n    auto mount = std::make_shared<a::RuntimeMount>(core, loop, std::move(config));\n    return engine.runMounted({sessionId, \"Report current worker and queue counts.\"}, mount);\n}\n```\n",
+      "language": "cpp",
+      "code": "#include <iiMultimodalAgent>\n\nnamespace a = iiMultimodalAgent::agent;\nnamespace h = a::harness;\n\na::RunHandle readRuntime(a::Engine& engine, const QString& sessionId,\n                         ii::runtime::Runtime& core, ii::runtime::EventLoop& loop) {\n    h::Config config;\n    config.inspect = h::Grant::allow;\n    auto mount = std::make_shared<a::RuntimeMount>(core, loop, std::move(config));\n    return engine.runMounted({sessionId, \"Report current worker and queue counts.\"}, mount);\n}\n",
+      "closed": true,
+      "id": "b000017"
+    },
+    {
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "\n",
+      "id": "b000018"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "모델이 도구를 선택하고 엔진의 [의사결정 게이트](DecisionGate.md)와 권한 검사를 모두 통과해야 관찰이 일어난다. 기본 정책은 호스트가 실행과 도구의 가치·비용·확률을 제공하지 않으면 `deferred`를 반환한다. 신뢰할 수 있는 값을 호스트에서 주입한다. 호스트가 직접 관찰할 때에는 마운트를 보관하고 `mount->execute(h::Observe{})`의 `snapshot`을 읽는다.\n",
+      "id": "b000019"
+    },
+    {
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n",
+      "id": "b000020"
+    },
+    {
+      "kind": "heading",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "### 수명과 실행 순서\n",
+      "level": 3,
+      "title": "수명과 실행 순서",
+      "id": "b000021"
+    },
+    {
+      "kind": "blank",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "\n",
+      "id": "b000022"
+    },
+    {
+      "kind": "list",
+      "start_line": 43,
+      "end_line": 47,
+      "raw": "1. 호스트는 Core, 이벤트 루프, 사용자별 정책, 선택한 앱의 식별 정보와 접근 어댑터를 준비한다.\n2. `RuntimeMount` 생성 시 Core 세션 하나를 만들고 `ComputeRouter`에 이 런타임만 등록한다. 설정이 잘못됐거나 모니터 신호 슬롯 확보에 실패하면 생성에 실패한다.\n3. 호스트가 이벤트 루프를 계속 구동한다. 최초 신호와 변경 신호가 처리될 때 `samples`가 증가한다. 기본 `coalesce` 50 ms는 연속 신호를 합치는 최소 간격이다. 유휴 상태에서 모델을 반복 호출하지 않는다.\n4. 한 마운트에는 한 번에 한 실행만 허용한다. 실행 중에도 호스트 관찰은 가능하다. 중복 실행과 슬롯 변경은 거절한다. 메모리 대화가 승인을 기다리는 동안에도 마운트는 사용 중이다.\n5. `RunHandle::cancel()` 또는 Core 세션 중지는 실행 취소로 전달된다. 제공자는 중지 신호에 협조해야 한다. 이미 OS가 수락한 명령은 완료될 수 있다. 종료 시 호스트가 실행 완료를 확인하고 마운트, 이벤트 루프, 런타임 순으로 정리한다. 마운트가 호스트 런타임을 정지하지는 않는다.\n",
+      "items": [
+        {
+          "marker": "1.",
+          "text": "호스트는 Core, 이벤트 루프, 사용자별 정책, 선택한 앱의 식별 정보와 접근 어댑터를 준비한다.",
+          "checked": null
+        },
+        {
+          "marker": "2.",
+          "text": "`RuntimeMount` 생성 시 Core 세션 하나를 만들고 `ComputeRouter`에 이 런타임만 등록한다. 설정이 잘못됐거나 모니터 신호 슬롯 확보에 실패하면 생성에 실패한다.",
+          "checked": null
+        },
+        {
+          "marker": "3.",
+          "text": "호스트가 이벤트 루프를 계속 구동한다. 최초 신호와 변경 신호가 처리될 때 `samples`가 증가한다. 기본 `coalesce` 50 ms는 연속 신호를 합치는 최소 간격이다. 유휴 상태에서 모델을 반복 호출하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "4.",
+          "text": "한 마운트에는 한 번에 한 실행만 허용한다. 실행 중에도 호스트 관찰은 가능하다. 중복 실행과 슬롯 변경은 거절한다. 메모리 대화가 승인을 기다리는 동안에도 마운트는 사용 중이다.",
+          "checked": null
+        },
+        {
+          "marker": "5.",
+          "text": "`RunHandle::cancel()` 또는 Core 세션 중지는 실행 취소로 전달된다. 제공자는 중지 신호에 협조해야 한다. 이미 OS가 수락한 명령은 완료될 수 있다. 종료 시 호스트가 실행 완료를 확인하고 마운트, 이벤트 루프, 런타임 순으로 정리한다. 마운트가 호스트 런타임을 정지하지는 않는다.",
+          "checked": null
+        }
+      ],
+      "id": "b000023"
+    },
+    {
+      "kind": "blank",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "\n",
+      "id": "b000024"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "`monitoring`은 구독과 루프의 준비 상태를 나타낸다. 실제 신호 처리 여부는 작업 전후의 `samples`로 확인한다. 마운트를 보관한 채 여러 저장 요청에서 순차적으로 다시 전달할 수 있다. 마운트와 사용자별 플러그인을 다른 사용자에게 넘기지 않는다.\n",
+      "id": "b000025"
+    },
+    {
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n",
+      "id": "b000026"
+    },
+    {
+      "kind": "heading",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "## 도구와 권한\n",
+      "level": 2,
+      "title": "도구와 권한",
+      "id": "b000027"
+    },
+    {
+      "kind": "blank",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "\n",
+      "id": "b000028"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "모든 기본 권한은 `Grant::deny`이다. `ask`는 해당 동작에 대한 검토를 요구하고 `allow`는 마운트 수준에서 허용한다. 호스트의 `authorize`는 허용 범위를 좁힐 수 있다. 저장 세션의 도구 필터, 계획 모드, 명시적 거부, 훅, 의사결정과 권한 정책은 계속 적용된다. 도구 입력은 `{\"argument\":\"...\"}`이다.\n",
+      "id": "b000029"
+    },
+    {
+      "kind": "blank",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "\n",
+      "id": "b000030"
+    },
+    {
+      "kind": "list",
+      "start_line": 55,
+      "end_line": 59,
+      "raw": "- `runtime.inspect`는 빈 인수로 전체 워커와 큐, 실행·대기·취소 수, 모니터 상태를 읽는다. 상태 값 0, 1, 2, 3은 순서대로 실행 중, 배출 중, 취소 중, 정지이다.\n- `runtime.queues`는 빈 인수로 큐별 용량과 처리 통계를 읽는다. 두 조회는 `inspect` 권한을 사용한다.\n- `runtime.resize`는 `resize` 권한과 양수인 `max_workers`가 필요하다. 공백, 부호, 앞자리 0이 없는 십진수만 허용한다. 상한은 호스트 한도와 Core 용량 중 작은 값이다. 변경은 공유 런타임 전체에 영향을 미치며 마운트가 사라져도 유지된다.\n- `process.inspect`는 `observe` 권한으로 선택한 프로세스 정보를 먼저 읽고 접근 가능한 컨트롤을 반환한다. 빈 인수를 사용한다.\n- `process.act`는 `act` 권한, 동작 제공자와 직전에 읽은 컨트롤의 ID가 필요하다. 검토 화면에는 호스트가 확인한 대상과 역할, 이름, 동작을 전달한다. 모델이 PID나 네이티브 핸들을 지정할 수 없다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`runtime.inspect`는 빈 인수로 전체 워커와 큐, 실행·대기·취소 수, 모니터 상태를 읽는다. 상태 값 0, 1, 2, 3은 순서대로 실행 중, 배출 중, 취소 중, 정지이다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`runtime.queues`는 빈 인수로 큐별 용량과 처리 통계를 읽는다. 두 조회는 `inspect` 권한을 사용한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`runtime.resize`는 `resize` 권한과 양수인 `max_workers`가 필요하다. 공백, 부호, 앞자리 0이 없는 십진수만 허용한다. 상한은 호스트 한도와 Core 용량 중 작은 값이다. 변경은 공유 런타임 전체에 영향을 미치며 마운트가 사라져도 유지된다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`process.inspect`는 `observe` 권한으로 선택한 프로세스 정보를 먼저 읽고 접근 가능한 컨트롤을 반환한다. 빈 인수를 사용한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`process.act`는 `act` 권한, 동작 제공자와 직전에 읽은 컨트롤의 ID가 필요하다. 검토 화면에는 호스트가 확인한 대상과 역할, 이름, 동작을 전달한다. 모델이 PID나 네이티브 핸들을 지정할 수 없다.",
+          "checked": null
+        }
+      ],
+      "id": "b000031"
+    },
+    {
+      "kind": "blank",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "\n",
+      "id": "b000032"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 61,
+      "end_line": 61,
+      "raw": "저장 세션의 마운트 도구는 실행에 한정된 도구 목록에 등록한다. 검증 에이전트나 다른 세션, 후속 자동 실행, 원격 API에 활성 권한을 넘기지 않는다. 대화에 기록된 도구 결과는 다음 턴에서 다시 보일 수 있으므로 호스트가 노출할 이름과 결과를 제한한다. 신뢰할 수 없는 도구 출력을 정책으로 사용하지 않는다.\n",
+      "id": "b000033"
+    },
+    {
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n",
+      "id": "b000034"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "메모리 대화는 `waiting`과 단일 사용 티켓을 반환한다. 호스트가 `Resolve{ticket, true}`로 승인하거나 `Resolve{ticket, false}`로 거절한다. 승인 시 인수를 바꿀 수 없다. 대기 중 취소는 `Cancel`, 실행 중 취소는 `Start`의 중지 토큰, 유휴 상태의 기록 삭제는 `Reset`이다. 저장 세션에서는 엔진의 기존 [권한 요청](PermissionRequests.md) 절차를 쓴다.\n",
+      "id": "b000035"
+    },
+    {
+      "kind": "blank",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "\n",
+      "id": "b000036"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "기본 `max_steps`는 16이며 저장 세션에서는 `RunRequest::maxTurns`와 비교해 작은 값을 사용한다. `max_bytes` 기본값은 8 MiB이다. 메모리 대화에서는 누적 입력·호출·결과·응답을 합산한다. 보관할 기록 수는 `max_history`로 정하며 기본값은 256개이다. 저장 세션에서는 마운트 인수와 결과에 크기 한도를 적용하고 세션 자체의 문맥·미디어 예산을 별도로 적용한다. 워커 수 변경과 앱 조작은 예상 결과를 기록할 공간이 있는지 먼저 검사한다.\n",
+      "id": "b000037"
+    },
+    {
+      "kind": "blank",
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "\n",
+      "id": "b000038"
+    },
+    {
+      "kind": "heading",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "## 프로세스를 먼저 읽는 앱 조작\n",
+      "level": 2,
+      "title": "프로세스를 먼저 읽는 앱 조작",
+      "id": "b000039"
+    },
+    {
+      "kind": "blank",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "\n",
+      "id": "b000040"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 69,
+      "end_line": 69,
+      "raw": "호스트가 고른 PID로 생성 시각과 실행 이름을 먼저 얻는다. 다음 예시는 마운트 생성 전의 설정이다.\n",
+      "id": "b000041"
+    },
+    {
+      "kind": "blank",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "\n",
+      "id": "b000042"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 71,
+      "end_line": 80,
+      "raw": "```cpp\nauto desktop = h::native_desktop();\nauto process = desktop.probe(selectedPid);\nif (!process)\n    throw std::runtime_error(\"Process unavailable\");\nconfig.target = process->target;\nconfig.desktop = std::move(desktop);\nconfig.observe = h::Grant::allow;\nconfig.act = h::Grant::ask;\n```\n",
+      "language": "cpp",
+      "code": "auto desktop = h::native_desktop();\nauto process = desktop.probe(selectedPid);\nif (!process)\n    throw std::runtime_error(\"Process unavailable\");\nconfig.target = process->target;\nconfig.desktop = std::move(desktop);\nconfig.observe = h::Grant::allow;\nconfig.act = h::Grant::ask;\n",
+      "closed": true,
+      "id": "b000043"
+    },
+    {
+      "kind": "blank",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "\n",
+      "id": "b000044"
+    },
+    {
+      "kind": "list",
+      "start_line": 82,
+      "end_line": 87,
+      "raw": "- macOS에서는 `proc_pidinfo`로 식별한 뒤 접근성 API로 컨트롤을 조회하고 지원하는 요소에 `press` 또는 `raise`를 요청한다.\n- Windows에서는 프로세스 생성 시각과 실행 이름을 확인하고 UI Automation의 `Invoke`를 사용한다.\n- Linux에서는 `/proc/<pid>/stat`의 생성 틱과 스레드 수를 읽는다. 빌드에 GIO가 포함되고 접근성 버스를 사용할 수 있을 때 AT-SPI 동작을 요청한다.\n- 네이티브 제공자가 없는 플랫폼에서는 조회가 `Fault::unavailable`로 끝난다. 앱 소유 명령이나 상태는 호스트가 `Desktop`에 `probe`, `controls`, `perform`을 주입해서 제공할 수 있다.\n- 화면 캡처, 프로세스 메모리 덤프, 전역 키보드 수집은 수행하지 않는다. 접근성 권한이 없으면 관찰 가능한 프로세스 정보와 표면 상태만 반환한다. 다른 창이나 좌표 클릭으로 자동 전환하지 않는다.\n- 최대 256개 컨트롤을 다룬다. 조회를 다시 시작하면 이전 ID가 만료된다. 읽기 실패나 한도 초과 결과의 ID는 사용할 수 없다. 동작 시 PID, 생성 표식, 이름과 컨트롤의 키·역할·이름·동작을 다시 확인한다. 실행 요청은 기존 관찰을 소진한다. 성공은 플랫폼의 요청 수락을 뜻하며, 작업 결과는 다시 조회해 확인한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "macOS에서는 `proc_pidinfo`로 식별한 뒤 접근성 API로 컨트롤을 조회하고 지원하는 요소에 `press` 또는 `raise`를 요청한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Windows에서는 프로세스 생성 시각과 실행 이름을 확인하고 UI Automation의 `Invoke`를 사용한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Linux에서는 `/proc/<pid>/stat`의 생성 틱과 스레드 수를 읽는다. 빌드에 GIO가 포함되고 접근성 버스를 사용할 수 있을 때 AT-SPI 동작을 요청한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "네이티브 제공자가 없는 플랫폼에서는 조회가 `Fault::unavailable`로 끝난다. 앱 소유 명령이나 상태는 호스트가 `Desktop`에 `probe`, `controls`, `perform`을 주입해서 제공할 수 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "화면 캡처, 프로세스 메모리 덤프, 전역 키보드 수집은 수행하지 않는다. 접근성 권한이 없으면 관찰 가능한 프로세스 정보와 표면 상태만 반환한다. 다른 창이나 좌표 클릭으로 자동 전환하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "최대 256개 컨트롤을 다룬다. 조회를 다시 시작하면 이전 ID가 만료된다. 읽기 실패나 한도 초과 결과의 ID는 사용할 수 없다. 동작 시 PID, 생성 표식, 이름과 컨트롤의 키·역할·이름·동작을 다시 확인한다. 실행 요청은 기존 관찰을 소진한다. 성공은 플랫폼의 요청 수락을 뜻하며, 작업 결과는 다시 조회해 확인한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000045"
+    },
+    {
+      "kind": "blank",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "\n",
+      "id": "b000046"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 89,
+      "end_line": 89,
+      "raw": "자체 앱의 명령은 [호스트 바인딩](../example/host/src/Bindings.cpp)처럼 `iiAgentApplicationInterface`의 사용자와 객체·기능을 호스트가 고정하여 슬롯으로 연결할 수 있다. 앱 소유 스레드에서 실행해야 하는 명령은 `onOwner`로 전달하고 이벤트 루프를 구동한다. `iiComputerUse`와 Core의 터치 입력도 이 호스트 예제에서 선택적으로 변환한다. 이 두 앱 연동 SDK는 통합 라이브러리의 필수 의존성이 아니다.\n",
+      "id": "b000047"
+    },
+    {
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n",
+      "id": "b000048"
+    },
+    {
+      "kind": "heading",
+      "start_line": 91,
+      "end_line": 91,
+      "raw": "## 입력과 미디어\n",
+      "level": 2,
+      "title": "입력과 미디어",
+      "id": "b000049"
+    },
+    {
+      "kind": "blank",
+      "start_line": 92,
+      "end_line": 92,
+      "raw": "\n",
+      "id": "b000050"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 93,
+      "end_line": 93,
+      "raw": "`a::withInputs(request, inputs, videoFrames)`는 하나의 `RunRequest`에 입력 1~64개를 합친다. MIME 형식은 비어 있지 않은 최대 128바이트의 UTF-8 문자열이다. 데이터가 없는 항목은 거절한다. MIME과 텍스트 데이터에는 NUL 문자를 허용하지 않는다.\n",
+      "id": "b000051"
+    },
+    {
+      "kind": "blank",
+      "start_line": 94,
+      "end_line": 94,
+      "raw": "\n",
+      "id": "b000052"
+    },
+    {
+      "kind": "list",
+      "start_line": 95,
+      "end_line": 98,
+      "raw": "- `text`는 프롬프트에 추가한다. `structured`, `resource`, `pointer`, `keyboard`, `touch`, `runtime`, `application`은 종류·MIME·데이터를 담은 JSON으로 프롬프트에 추가한다. 리소스 경로를 자동으로 열거나 장치에 연결하지 않는다.\n- `image`와 `audio`는 바이너리를 원본 그대로 보존할 수 있도록 Base64로 인코딩해 콘텐츠에 넣는다.\n- `video`는 호스트가 제공한 디코더로 시간 정보가 있는 이미지 프레임을 만든다. 각 프레임에는 `type`이 `image`이고 `timestamp_ms`, `mimeType`, `data`가 있어야 한다. 엔진이 시간 순서, 허용 형식과 예산을 검사한다. 실제로 처리할 수 있는 모달리티는 선택한 모델에 달려 있다.\n- 메모리 대화에서는 `Turn::history`가 입력 바이트를 그대로 보관한다. 모델 콜백과 슬롯에 전달되는 뷰는 호출 동안에만 유효하다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`text`는 프롬프트에 추가한다. `structured`, `resource`, `pointer`, `keyboard`, `touch`, `runtime`, `application`은 종류·MIME·데이터를 담은 JSON으로 프롬프트에 추가한다. 리소스 경로를 자동으로 열거나 장치에 연결하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`image`와 `audio`는 바이너리를 원본 그대로 보존할 수 있도록 Base64로 인코딩해 콘텐츠에 넣는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`video`는 호스트가 제공한 디코더로 시간 정보가 있는 이미지 프레임을 만든다. 각 프레임에는 `type`이 `image`이고 `timestamp_ms`, `mimeType`, `data`가 있어야 한다. 엔진이 시간 순서, 허용 형식과 예산을 검사한다. 실제로 처리할 수 있는 모달리티는 선택한 모델에 달려 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메모리 대화에서는 `Turn::history`가 입력 바이트를 그대로 보관한다. 모델 콜백과 슬롯에 전달되는 뷰는 호출 동안에만 유효하다.",
+          "checked": null
+        }
+      ],
+      "id": "b000053"
+    },
+    {
+      "kind": "blank",
+      "start_line": 99,
+      "end_line": 99,
+      "raw": "\n",
+      "id": "b000054"
+    },
+    {
+      "kind": "heading",
+      "start_line": 100,
+      "end_line": 100,
+      "raw": "## 플러그인\n",
+      "level": 2,
+      "title": "플러그인",
+      "id": "b000055"
+    },
+    {
+      "kind": "blank",
+      "start_line": 101,
+      "end_line": 101,
+      "raw": "\n",
+      "id": "b000056"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 102,
+      "end_line": 102,
+      "raw": "`RuntimeMount::execute(Slot)`은 유휴 상태에서 호스트의 도구 한 개를 등록한다. 최대 128개를 등록할 수 있다. 이름은 영문, 숫자, 밑줄, 마침표, 하이픈을 사용한 1~96바이트 문자열이다. 설명은 1~2048바이트의 UTF-8 문자열이다. 중복이나 예약 범위 `runtime.`, `process.`를 거절한다. `Remove{name}`으로 등록을 해제한다.\n",
+      "id": "b000057"
+    },
+    {
+      "kind": "blank",
+      "start_line": 103,
+      "end_line": 103,
+      "raw": "\n",
+      "id": "b000058"
+    },
+    {
+      "kind": "list",
+      "start_line": 104,
+      "end_line": 107,
+      "raw": "- `Access::none`은 인수와 취소 토큰만 제공한다. `read`와 `control`은 슬롯 권한, 마운트의 `inspect` 권한을 모두 확인한 후 Core 통계 사본을 제공한다.\n- `control`은 `Reply::workers`로 워커 수 변경을 제안할 수 있다. 원래 플러그인의 이름과 요청 수를 표시하고 `runtime.resize` 검사를 별도로 수행한다. 마운트와 엔진의 허용 범위를 벗어나면 변경하지 않는다. 제안을 처리할 때 플러그인을 다시 호출하지 않는다.\n- [Core 플러그인 어댑터](../src/Agent/Harness/CorePlugin.h)의 `core_slot`은 호스트가 검증하고 로드한 `ii::plugin::Plugin`의 소유권을 받는다. `ii_sdk_plugin_v1`의 연산 번호는 `0x49414801`이다. Core CBOR 요청은 `(argument, counters)`, 응답은 `(success, text, optional workers)`이다. 응답 버퍼 상한은 65,536바이트이다. [플러그인 예제](../tests/harness/Plugin.cpp)에 메모리 반환 규칙이 있다.\n- 슬롯은 Core 객체 포인터와 사용자 인증 정보를 전달하지 않는다. 같은 프로세스에 로드된 네이티브 코드에는 별도의 격리 경계가 없으므로 호스트가 신뢰하는 모듈만 로드한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`Access::none`은 인수와 취소 토큰만 제공한다. `read`와 `control`은 슬롯 권한, 마운트의 `inspect` 권한을 모두 확인한 후 Core 통계 사본을 제공한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`control`은 `Reply::workers`로 워커 수 변경을 제안할 수 있다. 원래 플러그인의 이름과 요청 수를 표시하고 `runtime.resize` 검사를 별도로 수행한다. 마운트와 엔진의 허용 범위를 벗어나면 변경하지 않는다. 제안을 처리할 때 플러그인을 다시 호출하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[Core 플러그인 어댑터](../src/Agent/Harness/CorePlugin.h)의 `core_slot`은 호스트가 검증하고 로드한 `ii::plugin::Plugin`의 소유권을 받는다. `ii_sdk_plugin_v1`의 연산 번호는 `0x49414801`이다. Core CBOR 요청은 `(argument, counters)`, 응답은 `(success, text, optional workers)`이다. 응답 버퍼 상한은 65,536바이트이다. [플러그인 예제](../tests/harness/Plugin.cpp)에 메모리 반환 규칙이 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯은 Core 객체 포인터와 사용자 인증 정보를 전달하지 않는다. 같은 프로세스에 로드된 네이티브 코드에는 별도의 격리 경계가 없으므로 호스트가 신뢰하는 모듈만 로드한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000059"
+    },
+    {
+      "kind": "blank",
+      "start_line": 108,
+      "end_line": 108,
+      "raw": "\n",
+      "id": "b000060"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "[McpMount, SkillMount, InstructionMount, MountPort](../src/Agent/Harness/Extensions.h)는 연결 규격만 정의한다. 이 경로에서는 위치 문자열을 열거나 서버·스킬·지침을 탐색하거나 실행하지 않는다. 기존 에이전트가 별도 설정으로 제공하던 MCP와 스킬 기능은 유지된다.\n",
+      "id": "b000061"
+    },
+    {
+      "kind": "blank",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "\n",
+      "id": "b000062"
+    },
+    {
+      "kind": "heading",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "## Python\n",
+      "level": 2,
+      "title": "Python",
+      "id": "b000063"
+    },
+    {
+      "kind": "blank",
+      "start_line": 112,
+      "end_line": 112,
+      "raw": "\n",
+      "id": "b000064"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 113,
+      "end_line": 113,
+      "raw": "설치한 모듈의 `lib/iiMultimodalAgent/python`을 같은 Python 버전의 검색 경로에 둔다. Python `Host`가 Core와 이벤트 루프 스레드를 소유한다. 아래 함수에는 서로 분리된 세션 저장소 경로와 기존 작업 디렉터리의 절대 경로를 전달한다. 예시 수치는 자동 시험용이다.\n",
+      "id": "b000065"
+    },
+    {
+      "kind": "blank",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "\n",
+      "id": "b000066"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 115,
+      "end_line": 136,
+      "raw": "```python\nimport iiMultimodalAgent as agent\n\ndef read_workers(sessions, workspace):\n    host = agent.Host(workers=1, capacity=8)\n    mount = agent.RuntimeMount(host, inspect=agent.Grant.allow)\n\n    def plan(turn):\n        last = turn[\"messages\"][-1]\n        if last[\"role\"] == \"tool\":\n            return agent.Answer(last[\"text\"])\n        return agent.Call(\"runtime.inspect\", \"\")\n\n    engine = agent.Engine(\n        sessions, workspace, \"offline\", plan,\n        value_unit=\"test\",\n        estimates={\"run\": (10, 1, 0, .99), \"runtime.inspect\": (10, 1, 0, .99)},\n        approve=lambda review: review[\"name\"] == \"runtime.inspect\",\n    )\n    batch = agent.Start([agent.Input(agent.Kind.text, \"text/plain\", b\"Read workers\")])\n    return engine.execute(batch, mount)\n```\n",
+      "language": "python",
+      "code": "import iiMultimodalAgent as agent\n\ndef read_workers(sessions, workspace):\n    host = agent.Host(workers=1, capacity=8)\n    mount = agent.RuntimeMount(host, inspect=agent.Grant.allow)\n\n    def plan(turn):\n        last = turn[\"messages\"][-1]\n        if last[\"role\"] == \"tool\":\n            return agent.Answer(last[\"text\"])\n        return agent.Call(\"runtime.inspect\", \"\")\n\n    engine = agent.Engine(\n        sessions, workspace, \"offline\", plan,\n        value_unit=\"test\",\n        estimates={\"run\": (10, 1, 0, .99), \"runtime.inspect\": (10, 1, 0, .99)},\n        approve=lambda review: review[\"name\"] == \"runtime.inspect\",\n    )\n    batch = agent.Start([agent.Input(agent.Kind.text, \"text/plain\", b\"Read workers\")])\n    return engine.execute(batch, mount)\n",
+      "closed": true,
+      "id": "b000067"
+    },
+    {
+      "kind": "blank",
+      "start_line": 137,
+      "end_line": 137,
+      "raw": "\n",
+      "id": "b000068"
+    },
+    {
+      "kind": "list",
+      "start_line": 138,
+      "end_line": 140,
+      "raw": "- `Engine.execute`가 반환하는 `session_id`로 같은 모델과 작업 공간의 대화를 재개할 수 있다. 필요한 마운트를 다시 전달한다. Python의 `plan`은 `Answer` 또는 `Call`을 반환한다. `approve`에는 호스트가 결정한 호출 설명이 전달된다.\n- 영상은 `execute(..., video_frames=decoder)`로 변환한다. `decoder(mime, data)`가 `(밀리초, 이미지 MIME, bytes)` 튜플을 시간순으로 반환한다.\n- 메모리 대화에서는 `RuntimeMount(host, plan, ...)`과 `execute(Start(...))`를 쓴다. 이 콜백에는 `messages` 대신 `history`가 제공된다. 반환 상태는 `Status` 열거형이다. [Python 자동 시험](../tests/harness/PythonTests.py)에서 세션 재개, 승인 티켓, 취소와 권한 회수를 확인할 수 있다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`Engine.execute`가 반환하는 `session_id`로 같은 모델과 작업 공간의 대화를 재개할 수 있다. 필요한 마운트를 다시 전달한다. Python의 `plan`은 `Answer` 또는 `Call`을 반환한다. `approve`에는 호스트가 결정한 호출 설명이 전달된다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "영상은 `execute(..., video_frames=decoder)`로 변환한다. `decoder(mime, data)`가 `(밀리초, 이미지 MIME, bytes)` 튜플을 시간순으로 반환한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메모리 대화에서는 `RuntimeMount(host, plan, ...)`과 `execute(Start(...))`를 쓴다. 이 콜백에는 `messages` 대신 `history`가 제공된다. 반환 상태는 `Status` 열거형이다. [Python 자동 시험](../tests/harness/PythonTests.py)에서 세션 재개, 승인 티켓, 취소와 권한 회수를 확인할 수 있다.",
+          "checked": null
+        }
+      ],
+      "id": "b000069"
+    },
+    {
+      "kind": "blank",
+      "start_line": 141,
+      "end_line": 141,
+      "raw": "\n",
+      "id": "b000070"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "Qt 6.8.3 기반 빌드에서 `QCoreApplication`이 없는 Python 호스트는 첫 저장 세션 생성 시 TLS 플러그인 초기화와 관련된 `QObject::connect` 경고를 출력할 수 있다. 이 바인딩의 웹 도구는 비활성 상태이다. 라이브러리가 호스트의 Qt 애플리케이션 객체를 만들거나 전역 로그 설정을 변경하지 않는다.\n",
+      "id": "b000071"
+    },
+    {
+      "kind": "blank",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "\n",
+      "id": "b000072"
+    },
+    {
+      "kind": "heading",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "## 이전 코드의 호환 경로\n",
+      "level": 2,
+      "title": "이전 코드의 호환 경로",
+      "id": "b000073"
+    },
+    {
+      "kind": "blank",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "\n",
+      "id": "b000074"
+    },
+    {
+      "kind": "list",
+      "start_line": 146,
+      "end_line": 151,
+      "raw": "- 새 코드는 `#include <iiMultimodalAgent>`와 `iiMultimodalAgent::agent::RuntimeMount`를 사용한다. 이전 `#include <iiAgentHarness>`, 개별 공개 헤더 네 개, `ii::harness::Harness`와 `iiAgentHarness::iiAgentHarness`는 통합 대상에 연결된다.\n- `find_package(iiAgentHarness 0.1 CONFIG REQUIRED)`는 통합 설치본에서 호환 설정만 읽는다. 이전 별도 설치본을 가리키는 `iiAgentHarness_DIR` 또는 CMake 캐시가 있으면 통합 설치본의 `lib/cmake/iiAgentHarness`로 변경하고 다시 빌드한다. 별도 라이브러리를 링크한 기존 바이너리의 호환성을 보장하지 않는다.\n- Python의 `import iiAgentHarness`는 통합 모듈의 공개 객체를 재사용한다. 이전 설치 경로를 검색 경로 맨 앞에 두지 않는다. 이전 모듈과 통합 모듈을 동시에 배포할 필요가 없다.\n- 네이티브 관찰과 Linux 접근성은 `IIMULTIMODALAGENT_NATIVE_DESKTOP` 및 `IIMULTIMODALAGENT_ATSPI`로 선택한다. `IIMULTIMODALAGENT_NATIVE_SURFACE`는 빌드 시 네이티브 컨트롤 제공자가 포함되었는지 표시한다. 실제 접근 권한은 별도로 확인한다.\n- 직접 CMake를 구성할 때 `IIMULTIMODALAGENT_BUILD_PYTHON`과 `IIMULTIMODALAGENT_BUILD_EXAMPLE`은 기본적으로 꺼져 있다. 표준 설치 스크립트는 두 옵션을 켜며 Python 바인딩은 환경 변수로 끌 수 있다.\n- 기존 모듈의 라이선스는 루트 [LICENSE](../LICENSE)에 있다. 병합한 [하네스 원본 라이선스](../resources/agent/licenses/iiAgentHarness-LICENSE)와 [pybind11 라이선스](../resources/agent/licenses/pybind11-LICENSE)를 별도로 보존한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "새 코드는 `#include <iiMultimodalAgent>`와 `iiMultimodalAgent::agent::RuntimeMount`를 사용한다. 이전 `#include <iiAgentHarness>`, 개별 공개 헤더 네 개, `ii::harness::Harness`와 `iiAgentHarness::iiAgentHarness`는 통합 대상에 연결된다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`find_package(iiAgentHarness 0.1 CONFIG REQUIRED)`는 통합 설치본에서 호환 설정만 읽는다. 이전 별도 설치본을 가리키는 `iiAgentHarness_DIR` 또는 CMake 캐시가 있으면 통합 설치본의 `lib/cmake/iiAgentHarness`로 변경하고 다시 빌드한다. 별도 라이브러리를 링크한 기존 바이너리의 호환성을 보장하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Python의 `import iiAgentHarness`는 통합 모듈의 공개 객체를 재사용한다. 이전 설치 경로를 검색 경로 맨 앞에 두지 않는다. 이전 모듈과 통합 모듈을 동시에 배포할 필요가 없다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "네이티브 관찰과 Linux 접근성은 `IIMULTIMODALAGENT_NATIVE_DESKTOP` 및 `IIMULTIMODALAGENT_ATSPI`로 선택한다. `IIMULTIMODALAGENT_NATIVE_SURFACE`는 빌드 시 네이티브 컨트롤 제공자가 포함되었는지 표시한다. 실제 접근 권한은 별도로 확인한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "직접 CMake를 구성할 때 `IIMULTIMODALAGENT_BUILD_PYTHON`과 `IIMULTIMODALAGENT_BUILD_EXAMPLE`은 기본적으로 꺼져 있다. 표준 설치 스크립트는 두 옵션을 켜며 Python 바인딩은 환경 변수로 끌 수 있다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기존 모듈의 라이선스는 루트 [LICENSE](../LICENSE)에 있다. 병합한 [하네스 원본 라이선스](../resources/agent/licenses/iiAgentHarness-LICENSE)와 [pybind11 라이선스](../resources/agent/licenses/pybind11-LICENSE)를 별도로 보존한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000075"
+    },
+    {
+      "kind": "blank",
+      "start_line": 152,
+      "end_line": 152,
+      "raw": "\n",
+      "id": "b000076"
+    },
+    {
+      "kind": "heading",
+      "start_line": 153,
+      "end_line": 153,
+      "raw": "## 참고한 설계\n",
+      "level": 2,
+      "title": "참고한 설계",
+      "id": "b000077"
+    },
+    {
+      "kind": "blank",
+      "start_line": 154,
+      "end_line": 154,
+      "raw": "\n",
+      "id": "b000078"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 155,
+      "end_line": 155,
+      "raw": "[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)의 도구 실행과 세션·승인 흐름 및 [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/)의 실행기와 세션·검증 경계를 참고했다. [Claude Code](https://github.com/anthropics/claude-code)와 [Codex](https://github.com/openai/codex)는 호스트 도구와 대화 상호작용의 참조 프로젝트이다. 두 CLI나 외부 에이전트 SDK의 설치는 필요하지 않다.\n",
+      "id": "b000079"
+    },
+    {
+      "kind": "blank",
+      "start_line": 156,
+      "end_line": 156,
+      "raw": "\n",
+      "id": "b000080"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 157,
+      "end_line": 157,
+      "raw": "현재 확인한 동작과 플랫폼별 한계는 [통합 검증 기록](RuntimeVerification.md)에 있다.\n",
+      "id": "b000081"
+    },
+    {
+      "kind": "blank",
+      "start_line": 158,
+      "end_line": 158,
+      "raw": "\n",
+      "id": "b000082"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 159,
+      "end_line": 159,
+      "raw": "---\n",
+      "id": "b000083"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 160,
+      "end_line": 160,
+      "raw": "작성: Codex (GPT-6) · 2026-12-30 16:40 KST\n",
+      "id": "b000084"
+    },
+    {
+      "kind": "blank",
+      "start_line": 161,
+      "end_line": 161,
+      "raw": "\n",
+      "id": "b000085"
+    },
+    {
+      "kind": "heading",
+      "start_line": 162,
+      "end_line": 162,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000086"
+    },
+    {
+      "kind": "blank",
+      "start_line": 163,
+      "end_line": 163,
+      "raw": "\n",
+      "id": "b000087"
+    },
+    {
+      "kind": "list",
+      "start_line": 164,
+      "end_line": 164,
+      "raw": "- 작성: Codex | 2026-12-30T16:40:32+09:00 | 통합 세션과 마운트의 수명·호스트 권한·언어별 사용법 정리.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "작성: Codex | 2026-12-30T16:40:32+09:00 | 통합 세션과 마운트의 수명·호스트 권한·언어별 사용법 정리.",
+          "checked": null
+        }
+      ],
+      "id": "b000088"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "iiMultimodalAgent 런타임 마운트",
+      "anchor": "iimultimodalagent-런타임-마운트",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "어떤 API를 선택하는가",
+      "anchor": "어떤-api를-선택하는가",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000009",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "C++ 호스트",
+      "anchor": "c-호스트",
+      "start_line": 13
+    },
+    {
+      "block_id": "b000021",
+      "parent_id": "b000009",
+      "level": 3,
+      "title": "수명과 실행 순서",
+      "anchor": "수명과-실행-순서",
+      "start_line": 41
+    },
+    {
+      "block_id": "b000027",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "도구와 권한",
+      "anchor": "도구와-권한",
+      "start_line": 51
+    },
+    {
+      "block_id": "b000039",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "프로세스를 먼저 읽는 앱 조작",
+      "anchor": "프로세스를-먼저-읽는-앱-조작",
+      "start_line": 67
+    },
+    {
+      "block_id": "b000049",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "입력과 미디어",
+      "anchor": "입력과-미디어",
+      "start_line": 91
+    },
+    {
+      "block_id": "b000055",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "플러그인",
+      "anchor": "플러그인",
+      "start_line": 100
+    },
+    {
+      "block_id": "b000063",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Python",
+      "anchor": "python",
+      "start_line": 111
+    },
+    {
+      "block_id": "b000073",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "이전 코드의 호환 경로",
+      "anchor": "이전-코드의-호환-경로",
+      "start_line": 144
+    },
+    {
+      "block_id": "b000077",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "참고한 설계",
+      "anchor": "참고한-설계",
+      "start_line": 153
+    },
+    {
+      "block_id": "b000086",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 162
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000007",
+        "line": 9,
+        "text": "- 호스트가 직접 모델 콜백을 구동하던 기존 코드는 `RuntimeMount::execute(Start)`를 유지할 수 있다. 이 방식은 마운트 내부에 제한된 이력을 보관한다. 저장 세션을 이어갈 때는 한 세션 ID로 `Engine`을 사용한다. 메모리 이력을 저장 세션으로 자동 이전하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000019",
+        "line": 39,
+        "text": "모델이 도구를 선택하고 엔진의 [의사결정 게이트](DecisionGate.md)와 권한 검사를 모두 통과해야 관찰이 일어난다. 기본 정책은 호스트가 실행과 도구의 가치·비용·확률을 제공하지 않으면 `deferred`를 반환한다. 신뢰할 수 있는 값을 호스트에서 주입한다. 호스트가 직접 관찰할 때에는 마운트를 보관하고 `mount->execute(h::Observe{})`의 `snapshot`을 읽는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000023",
+        "line": 45,
+        "text": "3. 호스트가 이벤트 루프를 계속 구동한다. 최초 신호와 변경 신호가 처리될 때 `samples`가 증가한다. 기본 `coalesce` 50 ms는 연속 신호를 합치는 최소 간격이다. 유휴 상태에서 모델을 반복 호출하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000023",
+        "line": 47,
+        "text": "5. `RunHandle::cancel()` 또는 Core 세션 중지는 실행 취소로 전달된다. 제공자는 중지 신호에 협조해야 한다. 이미 OS가 수락한 명령은 완료될 수 있다. 종료 시 호스트가 실행 완료를 확인하고 마운트, 이벤트 루프, 런타임 순으로 정리한다. 마운트가 호스트 런타임을 정지하지는 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000033",
+        "line": 61,
+        "text": "저장 세션의 마운트 도구는 실행에 한정된 도구 목록에 등록한다. 검증 에이전트나 다른 세션, 후속 자동 실행, 원격 API에 활성 권한을 넘기지 않는다. 대화에 기록된 도구 결과는 다음 턴에서 다시 보일 수 있으므로 호스트가 노출할 이름과 결과를 제한한다. 신뢰할 수 없는 도구 출력을 정책으로 사용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 86,
+        "text": "- 화면 캡처, 프로세스 메모리 덤프, 전역 키보드 수집은 수행하지 않는다. 접근성 권한이 없으면 관찰 가능한 프로세스 정보와 표면 상태만 반환한다. 다른 창이나 좌표 클릭으로 자동 전환하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000047",
+        "line": 89,
+        "text": "자체 앱의 명령은 [호스트 바인딩](../example/host/src/Bindings.cpp)처럼 `iiAgentApplicationInterface`의 사용자와 객체·기능을 호스트가 고정하여 슬롯으로 연결할 수 있다. 앱 소유 스레드에서 실행해야 하는 명령은 `onOwner`로 전달하고 이벤트 루프를 구동한다. `iiComputerUse`와 Core의 터치 입력도 이 호스트 예제에서 선택적으로 변환한다. 이 두 앱 연동 SDK는 통합 라이브러리의 필수 의존성이 아니다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000051",
+        "line": 93,
+        "text": "`a::withInputs(request, inputs, videoFrames)`는 하나의 `RunRequest`에 입력 1~64개를 합친다. MIME 형식은 비어 있지 않은 최대 128바이트의 UTF-8 문자열이다. 데이터가 없는 항목은 거절한다. MIME과 텍스트 데이터에는 NUL 문자를 허용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000053",
+        "line": 95,
+        "text": "- `text`는 프롬프트에 추가한다. `structured`, `resource`, `pointer`, `keyboard`, `touch`, `runtime`, `application`은 종류·MIME·데이터를 담은 JSON으로 프롬프트에 추가한다. 리소스 경로를 자동으로 열거나 장치에 연결하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000059",
+        "line": 105,
+        "text": "- `control`은 `Reply::workers`로 워커 수 변경을 제안할 수 있다. 원래 플러그인의 이름과 요청 수를 표시하고 `runtime.resize` 검사를 별도로 수행한다. 마운트와 엔진의 허용 범위를 벗어나면 변경하지 않는다. 제안을 처리할 때 플러그인을 다시 호출하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000059",
+        "line": 107,
+        "text": "- 슬롯은 Core 객체 포인터와 사용자 인증 정보를 전달하지 않는다. 같은 프로세스에 로드된 네이티브 코드에는 별도의 격리 경계가 없으므로 호스트가 신뢰하는 모듈만 로드한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000061",
+        "line": 109,
+        "text": "[McpMount, SkillMount, InstructionMount, MountPort](../src/Agent/Harness/Extensions.h)는 연결 규격만 정의한다. 이 경로에서는 위치 문자열을 열거나 서버·스킬·지침을 탐색하거나 실행하지 않는다. 기존 에이전트가 별도 설정으로 제공하던 MCP와 스킬 기능은 유지된다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 142,
+        "text": "Qt 6.8.3 기반 빌드에서 `QCoreApplication`이 없는 Python 호스트는 첫 저장 세션 생성 시 TLS 플러그인 초기화와 관련된 `QObject::connect` 경고를 출력할 수 있다. 이 바인딩의 웹 도구는 비활성 상태이다. 라이브러리가 호스트의 Qt 애플리케이션 객체를 만들거나 전역 로그 설정을 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000075",
+        "line": 147,
+        "text": "- `find_package(iiAgentHarness 0.1 CONFIG REQUIRED)`는 통합 설치본에서 호환 설정만 읽는다. 이전 별도 설치본을 가리키는 `iiAgentHarness_DIR` 또는 CMake 캐시가 있으면 통합 설치본의 `lib/cmake/iiAgentHarness`로 변경하고 다시 빌드한다. 별도 라이브러리를 링크한 기존 바이너리의 호환성을 보장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000075",
+        "line": 151,
+        "text": "- 기존 모듈의 라이선스는 루트 [LICENSE](../LICENSE)에 있다. 병합한 [하네스 원본 라이선스](../resources/agent/licenses/iiAgentHarness-LICENSE)와 [pybind11 라이선스](../resources/agent/licenses/pybind11-LICENSE)를 별도로 보존한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      }
+    ],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000007",
+        "label": "턴 진행 코드",
+        "target": "../src/Agent/Runtime/TurnLoop.h",
+        "kind": "relative",
+        "line": 10
+      },
+      {
+        "block_id": "b000007",
+        "label": "네이티브 실행 코드",
+        "target": "../src/Agent/Harness/Dispatch.cpp",
+        "kind": "relative",
+        "line": 10
+      },
+      {
+        "block_id": "b000007",
+        "label": "MountedTools",
+        "target": "../src/Agent/Harness/MountedTools.cpp",
+        "kind": "relative",
+        "line": 10
+      },
+      {
+        "block_id": "b000011",
+        "label": "전체 앱 연동 예제",
+        "target": "../example/host/src/HostTests.cpp",
+        "kind": "relative",
+        "line": 15
+      },
+      {
+        "block_id": "b000011",
+        "label": "최소 메모리 대화 예제",
+        "target": "../example/conversation.cpp",
+        "kind": "relative",
+        "line": 15
+      },
+      {
+        "block_id": "b000019",
+        "label": "의사결정 게이트",
+        "target": "DecisionGate.md",
+        "kind": "relative",
+        "line": 39
+      },
+      {
+        "block_id": "b000035",
+        "label": "권한 요청",
+        "target": "PermissionRequests.md",
+        "kind": "relative",
+        "line": 63
+      },
+      {
+        "block_id": "b000047",
+        "label": "호스트 바인딩",
+        "target": "../example/host/src/Bindings.cpp",
+        "kind": "relative",
+        "line": 89
+      },
+      {
+        "block_id": "b000059",
+        "label": "Core 플러그인 어댑터",
+        "target": "../src/Agent/Harness/CorePlugin.h",
+        "kind": "relative",
+        "line": 106
+      },
+      {
+        "block_id": "b000059",
+        "label": "플러그인 예제",
+        "target": "../tests/harness/Plugin.cpp",
+        "kind": "relative",
+        "line": 106
+      },
+      {
+        "block_id": "b000061",
+        "label": "McpMount, SkillMount, InstructionMount, MountPort",
+        "target": "../src/Agent/Harness/Extensions.h",
+        "kind": "relative",
+        "line": 109
+      },
+      {
+        "block_id": "b000069",
+        "label": "Python 자동 시험",
+        "target": "../tests/harness/PythonTests.py",
+        "kind": "relative",
+        "line": 140
+      },
+      {
+        "block_id": "b000075",
+        "label": "LICENSE",
+        "target": "../LICENSE",
+        "kind": "relative",
+        "line": 151
+      },
+      {
+        "block_id": "b000075",
+        "label": "하네스 원본 라이선스",
+        "target": "../resources/agent/licenses/iiAgentHarness-LICENSE",
+        "kind": "relative",
+        "line": 151
+      },
+      {
+        "block_id": "b000075",
+        "label": "pybind11 라이선스",
+        "target": "../resources/agent/licenses/pybind11-LICENSE",
+        "kind": "relative",
+        "line": 151
+      },
+      {
+        "block_id": "b000079",
+        "label": "Claude Agent SDK",
+        "target": "https://code.claude.com/docs/en/agent-sdk/overview",
+        "kind": "external",
+        "line": 155
+      },
+      {
+        "block_id": "b000079",
+        "label": "OpenAI Agents SDK",
+        "target": "https://openai.github.io/openai-agents-python/",
+        "kind": "external",
+        "line": 155
+      },
+      {
+        "block_id": "b000079",
+        "label": "Claude Code",
+        "target": "https://github.com/anthropics/claude-code",
+        "kind": "external",
+        "line": 155
+      },
+      {
+        "block_id": "b000079",
+        "label": "Codex",
+        "target": "https://github.com/openai/codex",
+        "kind": "external",
+        "line": 155
+      },
+      {
+        "block_id": "b000081",
+        "label": "통합 검증 기록",
+        "target": "RuntimeVerification.md",
+        "kind": "relative",
+        "line": 157
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

@@ -312,6 +312,19 @@ public:
         // Missing model code above must not consume the once entry; only a
         // started executor consumes it. Prompt provider is independently run.
         hooks.callback()(input,{});hooks.callback()(input,{});CTEST_COMPARE(agents,1);CTEST_COMPARE(selected,"last");CTEST_COMPARE(prompts,2);
+        // An unavailable provider is knowable before dispatch. A fast runnable prompt
+        // must not obscure this diagnostic, even if listed first on a single worker.
+        limits.maxConcurrentProcesses=1;
+        a::CommandHooks reversed({{"hooks",QJsonObject{{"Stop",QJsonArray{QJsonObject{{"hooks",QJsonArray{prompt,two}}}}}}}},limits);
+        const auto executor=context->agentExecutor;
+        context->agentExecutor={};
+        const auto missing=reversed.callback()(input,{});
+        CTEST_COMPARE(missing.diagnostics.size(),2);
+        CTEST_COMPARE(missing.diagnostics.first().toObject()["hook_type"],"agent");
+        CTEST_COMPARE(missing.diagnostics.first().toObject()["error_code"],"runtime_unavailable");
+        context->agentExecutor=executor;
+        reversed.callback()(input,{});reversed.callback()(input,{});
+        CTEST_COMPARE(agents,2);CTEST_COMPARE(prompts,5);
     }
 };
 int main(int argc, char** argv)

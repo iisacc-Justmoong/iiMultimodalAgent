@@ -1,5 +1,6 @@
 #pragma once
 #include <iiMultimodalAgent/agent/Engine.h>
+#include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiMultimodalAgent/agent/Api.h>
 #include <iiMultimodalAgent/agent/DecisionGate.h>
 #include <iiMultimodalAgent/agent/Rag.h>

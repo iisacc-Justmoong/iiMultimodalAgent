@@ -22,6 +22,29 @@ find_dependency(Qt6 6.8.3 EXACT COMPONENTS Core Network)
 set(PACKAGE_PREFIX_DIR "${_iimultimodalagent_package_prefix}")
 unset(_iimultimodalagent_package_prefix)
 include("${CMAKE_CURRENT_LIST_DIR}/iiMultimodalAgentTargets.cmake")
+# iiDecision can export MLX as a link-only dependency. CMake omits the runtime
+# path if LIBRARY_PATH made the MLX directory an implicit compiler search path.
+# In that case prefer the host file provider before the copy bundled alongside
+# MLX. Otherwise leave CMake's normal ordering and the consumer's rpaths intact.
+if(APPLE AND TARGET mlx)
+    get_target_property(_agent_mlx_type mlx TYPE)
+    get_target_property(_agent_decision_links iiDecision::iiDecision INTERFACE_LINK_LIBRARIES)
+    if(_agent_mlx_type STREQUAL "SHARED_LIBRARY" AND _agent_decision_links MATCHES "(^|[;:])mlx([;>]|$)")
+        string(REPLACE ";" "$<SEMICOLON>" _agent_implicit_dirs
+            "${CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES};${CMAKE_C_IMPLICIT_LINK_DIRECTORIES}")
+        set(_agent_mlx_implicit "$<IN_LIST:$<TARGET_FILE_DIR:mlx>,${_agent_implicit_dirs}>")
+        target_link_options(iiMultimodalAgent::iiMultimodalAgent INTERFACE
+            "$<${_agent_mlx_implicit}:LINKER:-rpath,$<TARGET_FILE_DIR:iiFileProvider::Native>>"
+            "$<${_agent_mlx_implicit}:LINKER:-rpath,$<TARGET_FILE_DIR:mlx>>")
+        unset(_agent_mlx_implicit)
+        unset(_agent_implicit_dirs)
+    endif()
+    unset(_agent_mlx_type)
+    unset(_agent_decision_links)
+endif()
+if(@IIMULTIMODALAGENT_BUILD_PYTHON@)
+    set_and_check(IIMULTIMODALAGENT_AGENT_PYTHON_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/iiMultimodalAgent/python")
+endif()
 set_and_check(IIMULTIMODALAGENT_VIEWS_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_DATADIR@/iiMultimodalAgent/views")
 if(EXISTS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_DATADIR@/iiMultimodalAgent/python/iiquestion_presentation.py")
     set(IIMULTIMODALAGENT_PYTHON_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_DATADIR@/iiMultimodalAgent/python")

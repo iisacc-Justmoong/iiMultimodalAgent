@@ -10,3 +10,5 @@ __pycache__/
 !/resources/skills.qrc
 !/resources/skills/
 !/resources/skills/**
+!/resources/agent/
+!/resources/agent/**

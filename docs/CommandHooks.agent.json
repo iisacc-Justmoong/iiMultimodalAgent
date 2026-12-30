@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/CommandHooks.md",
-    "sha256": "926518bd0e4fc04d527f59deeb93a1b79073abadac3de54c74257df376b77e98",
-    "bytes": 16183,
-    "line_count": 110,
+    "sha256": "baff60ade209ed2b8fb1721288503cea6db70fad59754f838be265244de62f74",
+    "bytes": 16755,
+    "line_count": 117,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -438,11 +438,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000049",
       "kind": "paragraph",
       "start_line": 82,
       "end_line": 82,
-      "raw": "명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.\n"
+      "raw": "모델 또는 에이전트 실행기가 누락된 훅은 실행 슬롯을 점유하기 전에 `runtime_unavailable` 진단을 남긴다. 실제 실행을 시작하지 않은 일회성 훅은 다음 호출에서 필요한 호스트를 제공하면 실행될 수 있다. 실행 가능한 명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.\n",
+      "id": "b000049"
     },
     {
       "id": "b000050",
@@ -640,6 +640,64 @@
       "start_line": 110,
       "end_line": 110,
       "raw": "0.33.0의 비동기 실행·완료 문맥·재실행·세션 정리와 제어 API는 [AsyncHooks.md](AsyncHooks.md)를 따른다. 비동기 결과는 이미 끝난 호출을 차단하거나 바꾸지 않는다.\n"
+    },
+    {
+      "id": "b000074",
+      "kind": "blank",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 112,
+      "end_line": 112,
+      "raw": "---\n",
+      "id": "b000075"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 113,
+      "end_line": 113,
+      "raw": "수정: Codex (GPT-6) · 2026-12-30 16:40 KST · 실행기 누락 진단 순서와 실행 가능한 훅의 완료 순서 구분\n",
+      "id": "b000076"
+    },
+    {
+      "id": "b000077",
+      "kind": "blank",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000078"
+    },
+    {
+      "id": "b000079",
+      "kind": "blank",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "- 변경: Codex | 2026-12-30T16:40:32+09:00 | 실행기 누락 진단 순서와 실행 가능한 훅의 완료 순서 구분.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-30T16:40:32+09:00 | 실행기 누락 진단 순서와 실행 가능한 훅의 완료 순서 구분.",
+          "checked": null
+        }
+      ],
+      "id": "b000080"
     }
   ],
   "outline": [
@@ -682,6 +740,14 @@
       "title": "한도와 남은 범위",
       "anchor": "한도와-남은-범위",
       "start_line": 86
+    },
+    {
+      "block_id": "b000078",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 115
     }
   ],
   "indexes": {
@@ -745,7 +811,7 @@
       {
         "block_id": "b000049",
         "line": 82,
-        "text": "명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.",
+        "text": "모델 또는 에이전트 실행기가 누락된 훅은 실행 슬롯을 점유하기 전에 `runtime_unavailable` 진단을 남긴다. 실제 실행을 시작하지 않은 일회성 훅은 다음 호출에서 필요한 호스트를 제공하면 실행될 수 있다. 실행 가능한 명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -781,6 +847,13 @@
         "block_id": "b000069",
         "line": 106,
         "text": "0.32.0부터 성공한 MCP 호출의 PostToolUse는 `hookSpecificOutput.updatedMCPToolOutput`을 지원한다. 문자열·MCP 콘텐츠 배열, 원본 구조화 결과 제거, 병합·오류·MCP 재전달 스키마의 계약은 [McpOutputHooks.md](McpOutputHooks.md)를 따른다. 명령 종료 코드가 0이 아니거나 비정상 종료하면 결과 변경을 적용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 108,
+        "text": "macOS 회귀 검사에서는 QProcess 명령 인자에 직접 넣은 한글이 분해형 유니코드로 전달되는 현상을 관찰했다. 이 변경에서 명령 실행기의 인자 인코딩은 수정하지 않았다. 정확한 stdout 코드 포인트를 비교하는 테스트는 JSON Unicode escape를 출력하며, HTTP와 C++ 콜백은 원래 한글 문자열을 직접 검증한다. 고정 스크립트·UTF-8 파일 출력과 명령 인자 문자열은 서로 다른 경로이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -903,7 +976,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

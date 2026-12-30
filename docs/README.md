@@ -5,9 +5,10 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)
-- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)
-- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](Entrypoints/THIRD_PARTY_NOTICES.agent.json)
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- [`AGENTS.md`](../AGENTS.md)와 [에이전트 JSON](entrypoints/AGENTS.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
+- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json)
 - Document: [`docs/AgentAPI.md`](AgentAPI.md); Agent JSON: [JSON](AgentAPI.agent.json)
 - Document: [`docs/AgentHarness.md`](AgentHarness.md); Agent JSON: [JSON](AgentHarness.agent.json)
 - Document: [`docs/AgentHooks.md`](AgentHooks.md); Agent JSON: [JSON](AgentHooks.agent.json)
@@ -57,6 +58,8 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/PromptHooks.md`](PromptHooks.md); Agent JSON: [JSON](PromptHooks.agent.json)
 - Document: [`docs/QuestionUI.md`](QuestionUI.md); Agent JSON: [JSON](QuestionUI.agent.json)
 - Document: [`docs/Rag.md`](Rag.md); Agent JSON: [JSON](Rag.agent.json)
+- [런타임 마운트](RuntimeMount.md)와 [에이전트 JSON](RuntimeMount.agent.json)
+- [통합 검증 기록](RuntimeVerification.md)과 [에이전트 JSON](RuntimeVerification.agent.json)
 - Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)
 - Document: [`docs/SessionClear.md`](SessionClear.md); Agent JSON: [JSON](SessionClear.agent.json)
 - Document: [`docs/SessionEnd.md`](SessionEnd.md); Agent JSON: [JSON](SessionEnd.agent.json)
@@ -76,3 +79,10 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/Worktrees.md`](Worktrees.md); Agent JSON: [JSON](Worktrees.agent.json)
 - Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-30 16:40 KST · 마운트·검증 문서와 에이전트 지침의 실제 경로 연결
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-30T16:40:32+09:00 | 마운트·검증 문서와 에이전트 지침의 실제 경로 연결.

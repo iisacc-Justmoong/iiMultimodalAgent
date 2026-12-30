@@ -24,7 +24,9 @@
 #include <iiMultimodalAgent/agent/MultimodalTools.h>
 #include <iiMultimodalAgent/Inference.h>
 
+namespace ii::harness { class RuntimeMount; }
 namespace iiMultimodalAgent::agent {
+using RuntimeMount = ii::harness::RuntimeMount;
 struct PluginSnapshot;
 struct EngineOptions {
     QString sessionsDirectory;
@@ -173,6 +175,9 @@ public:
     QJsonArray close(QString reason = "other");
     ProjectContext context(const QString& sessionId, const QStringList& targetPaths = {}, const CancellationToken& = {}) const;
     RunHandle run(RunRequest, EventCallback = {});
+    // Inject a host-selected Core mount for this foreground request only. The mount cannot be
+    // inherited by later requests, model output, hooks, child sessions or network clients.
+    RunHandle runMounted(RunRequest, std::shared_ptr<RuntimeMount>, EventCallback = {});
     RunHandle compact(CompactRequest, EventCallback = {});
     QJsonObject enqueueInput(const QString& sessionId, const QJsonObject&, const CancellationToken& = {});
     QJsonObject queuedInputs(const QString& sessionId, int offset = 0, int limit = 100, const CancellationToken& = {}) const;

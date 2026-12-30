@@ -13,8 +13,11 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=DYLD_LIBRARY_PATH --un
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "Installed Python question consumer failed")
 endif()
+# Reuse the exact network and transitive JSON packages selected by the host.
+# Each SDK has a separate prefix, including in isolated iiSDKBuilder kits.
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_ROOT}/tests/question-c-consumer" -B "${TEST_ROOT}/c-consumer"
     -G "${GENERATOR}" "-DiiMultimodalAgent_DIR=${prefix}/${INSTALL_LIBDIR}/cmake/iiMultimodalAgent"
+    "-DiiNetwork_DIR=${NETWORK_PACKAGE_DIR}" "-DiiJson_DIR=${JSON_PACKAGE_DIR}"
     "-DiiSDKCore_DIR=${CORE_PACKAGE_DIR}" "-DQt6_DIR=${QT_PACKAGE_DIR}" "-DiiLocalLLM_DIR=${LOCAL_LLM_DIR}"
     "-DiiDecision_DIR=${DECISION_DIR}" "-DiiLocalDiffusion_DIR=${LOCAL_DIFFUSION_DIR}" "-DiiAudioGen_DIR=${AUDIO_DIR}"
     "-DiiVoiceOver_DIR=${VOICE_DIR}" "-DiiFileProvider_DIR=${FILE_PROVIDER_DIR}"

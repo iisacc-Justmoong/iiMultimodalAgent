@@ -79,7 +79,7 @@ PermissionRequest 이외의 지원 이벤트의 hookSpecificOutput은 이름 일
 
 0.22의 UserPromptSubmit은 허용된 stdout/추가 문맥을 입력에 연결한다. SessionStart의 성공한 stdout도 문맥에 추가하지만 종료 2·차단 reason·continue:false를 거부권으로 적용하지 않는다. 초기 입력 게시, 원문 보존, 차단 입력 제외와 재개·압축 계약은 [InputLifecycle.md](InputLifecycle.md)를 따른다.
 
-명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.
+모델 또는 에이전트 실행기가 누락된 훅은 실행 슬롯을 점유하기 전에 `runtime_unavailable` 진단을 남긴다. 실제 실행을 시작하지 않은 일회성 훅은 다음 호출에서 필요한 호스트를 제공하면 실행될 수 있다. 실행 가능한 명령들은 같은 원본 입력을 받아 제한된 동시성으로 실행한다. 결과는 완료 순서로 합친다. PermissionRequest는 첫 완료 결정의 behavior·입력·갱신 목록을 함께 보존하며 나머지는 진단만 수집한다. 다음 병합 규칙은 다른 이벤트에 적용된다. 차단·중단은 하나라도 있으면 유지하고 권한은 deny > ask > allow이다. updatedInput은 마지막 완료 결과를 사용한다. 변경 입력을 다음 명령에 직렬 전달하지 않는다. 하나가 차단해도 다른 명령의 외부 효과는 되돌리지 않는다.
 
 명령 완료 진단에는 이벤트·설정 인덱스·명령 SHA-256·종료 코드·시간·결과와 stdout/stderr 각각 최대 4096자가 들어간다. systemMessage는 별도 진단으로 전달한다. suppressOutput은 stdout 진단만 숨기고 제어 결과·stderr·systemMessage를 삭제하지 않는다. 스크립트 출력은 호스트 이벤트에 전달된다. API `agent.info.hooks_enabled`와 MCP tools/list `_meta["iisacc/hooksEnabled"]`로 활성 여부를 확인한다. API 스트림과 progressToken이 있는 MCP 요청은 기존 hook 이벤트로 진단을 전달한다. 활성 여부는 콜백 등록 여부이며 비어 있는 명령 설정도 등록된 콜백으로 표시될 수 있다. 전체 생명주기 지원 목록이나 설정 내용을 공개하는 API는 아니다.
 
@@ -108,3 +108,10 @@ macOS에서 검증한 데스크톱 POSIX 명령 실행기이다. Windows·iOS·A
 macOS 회귀 검사에서는 QProcess 명령 인자에 직접 넣은 한글이 분해형 유니코드로 전달되는 현상을 관찰했다. 이 변경에서 명령 실행기의 인자 인코딩은 수정하지 않았다. 정확한 stdout 코드 포인트를 비교하는 테스트는 JSON Unicode escape를 출력하며, HTTP와 C++ 콜백은 원래 한글 문자열을 직접 검증한다. 고정 스크립트·UTF-8 파일 출력과 명령 인자 문자열은 서로 다른 경로이다.
 
 0.33.0의 비동기 실행·완료 문맥·재실행·세션 정리와 제어 API는 [AsyncHooks.md](AsyncHooks.md)를 따른다. 비동기 결과는 이미 끝난 호출을 차단하거나 바꾸지 않는다.
+
+---
+수정: Codex (GPT-6) · 2026-12-30 16:40 KST · 실행기 누락 진단 순서와 실행 가능한 훅의 완료 순서 구분
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-30T16:40:32+09:00 | 실행기 누락 진단 순서와 실행 가능한 훅의 완료 순서 구분.

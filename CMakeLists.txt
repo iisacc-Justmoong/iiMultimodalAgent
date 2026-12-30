@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiMultimodalAgent VERSION 0.1.1 LANGUAGES CXX)
+project(iiMultimodalAgent VERSION 0.1.3 LANGUAGES CXX)
 include(./cmake/ModuleImports.cmake)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -162,6 +162,7 @@ if(BUILD_TESTING AND IIMULTIMODALAGENT_TEST_MCP_PYTHON)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_mcp_bytecode.py"
         COMMENT "Prepare managed MCP dependency bytecode" VERBATIM)
 endif()
+include(cmake/RuntimeMount.cmake)
 include(tests/CMakeTests.cmake)
 
 install(TARGETS iiMultimodalAgent iiMultimodalAgentImageTypes EXPORT iiMultimodalAgentTargets
@@ -185,7 +186,8 @@ install(DIRECTORY src/Legacy/qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimo
     FILES_MATCHING PATTERN "*.qml")
 install(FILES catalog/harness-parity.json README.md LICENSE THIRD_PARTY_NOTICES.md
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent)
-install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/docs)
+install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/docs
+    PATTERN ".*" EXCLUDE)
 install(DIRECTORY resources/skills/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/skills
     FILES_MATCHING PATTERN "SKILL.md")
 install(FILES third_party/cpp-httplib/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/licenses RENAME cpp-httplib.LICENSE)
