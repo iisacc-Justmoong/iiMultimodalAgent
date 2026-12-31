@@ -18,10 +18,10 @@ endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_ROOT}/tests/question-c-consumer" -B "${TEST_ROOT}/c-consumer"
     -G "${GENERATOR}" "-DiiMultimodalAgent_DIR=${prefix}/${INSTALL_LIBDIR}/cmake/iiMultimodalAgent"
     "-DiiNetwork_DIR=${NETWORK_PACKAGE_DIR}" "-DiiJson_DIR=${JSON_PACKAGE_DIR}"
-    "-DiiSDKCore_DIR=${CORE_PACKAGE_DIR}" "-DQt6_DIR=${QT_PACKAGE_DIR}" "-DiiLocalLLM_DIR=${LOCAL_LLM_DIR}"
+    "-DiiSDKCore_DIR=${CORE_PACKAGE_DIR}" "-DiiLocalLLM_DIR=${LOCAL_LLM_DIR}"
     "-DiiDecision_DIR=${DECISION_DIR}" "-DiiLocalDiffusion_DIR=${LOCAL_DIFFUSION_DIR}" "-DiiAudioGen_DIR=${AUDIO_DIR}"
     "-DiiVoiceOver_DIR=${VOICE_DIR}" "-DiiFileProvider_DIR=${FILE_PROVIDER_DIR}"
-    "-DiiFileProviderNative_DIR=${FILE_PROVIDER_NATIVE_DIR}" "-DCMAKE_BUILD_TYPE=${BUILD_CONFIG}" RESULT_VARIABLE result)
+    "-DCMAKE_BUILD_TYPE=${BUILD_CONFIG}" RESULT_VARIABLE result)
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "Cannot configure installed C question consumer")
 endif()

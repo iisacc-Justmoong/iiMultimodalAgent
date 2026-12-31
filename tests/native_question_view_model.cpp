@@ -11,7 +11,7 @@ using namespace iiMultimodalAgent::agent::presentation;
 
 static QuestionRequest request(std::string id, bool multiple = false) {
     return {std::move(id), {{"__proto__", "Renderer", multiple,
-        {{"Qt", "Native", "<b>Native</b>"}, {"Web", "Browser", "**Browser**"}}}}};
+        {{"Desktop", "Native", "<b>Native</b>"}, {"Web", "Browser", "**Browser**"}}}}};
 }
 
 int main() {
@@ -58,7 +58,7 @@ int main() {
     CHECK(model.read.send({})->requests.size() == 2);
     model.submit();
     CHECK(responses.size() == 1 && responses[0].id == "first");
-    CHECK(responses[0].answers.at("__proto__") == "Qt, Web, 직접 입력\n두 번째 줄");
+    CHECK(responses[0].answers.at("__proto__") == "Desktop, Web, 직접 입력\n두 번째 줄");
     CHECK(responses[0].annotations.at("__proto__").notes == "검토 메모\n두 번째 줄");
     CHECK(responses[0].annotations.at("__proto__").preview.empty());
 

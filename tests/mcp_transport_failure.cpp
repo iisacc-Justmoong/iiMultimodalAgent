@@ -1,5 +1,7 @@
+#include <string>
+#include <vector>
+#include <set>
 #include "../src/MCP/ClientTransport.h"
-#include <QCoreApplication>
 #include <cstdlib>
 #include <exception>
 
@@ -12,8 +14,8 @@ class FaultyTransport final : public mcp::detail::ClientTransport {
 public:
     explicit FaultyTransport(int &closes) : closes_(closes) {}
     void start() override { throw 41; }
-    void send(const QByteArray &) override {}
-    QList<mcp::detail::TransportEvent> poll() override { return {}; }
+    void send(const std::string &) override {}
+    std::vector<mcp::detail::TransportEvent> poll() override { return {}; }
     void close() override { ++closes_; throw 42; }
 private:
     int &closes_;
@@ -27,7 +29,7 @@ struct FaultyClient final : mcp::Client {
 }
 
 int main(int argc, char **argv) {
-    QCoreApplication app(argc, argv);
+    
     // Give an exception escaping the I/O thread a distinct test exit code.
     std::set_terminate([] { std::_Exit(95); });
     int closes = 0;

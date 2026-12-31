@@ -29,9 +29,9 @@ def main():
     for name in ('DYLD_LIBRARY_PATH', 'DYLD_FRAMEWORK_PATH', 'DYLD_FALLBACK_LIBRARY_PATH', 'LIBRARY_PATH'):
         env.pop(name, None)
     question = {'questions': [{'question': 'Which platforms?', 'header': 'Platforms', 'multiSelect': True,
-        'options': [{'label': 'Qt', 'description': 'Desktop', 'preview': '**Qt**'}, {'label': 'Web', 'description': 'Browser'}]}],
+        'options': [{'label': 'Desktop', 'description': 'Desktop', 'preview': '**Desktop**'}, {'label': 'Web', 'description': 'Browser'}]}],
         'metadata': {'source': 'society.preferences'}}
-    answered = dict(question, answers={'Which platforms?': 'Qt, Web, custom'},
+    answered = dict(question, answers={'Which platforms?': 'Desktop, Web, custom'},
         annotations={'Which platforms?': {'notes': '사용자 선택', 'preview': '**Selected**'}})
     decision = {'behavior': 'allow', 'updatedInput': answered}
     token, other = secrets.token_urlsafe(36), secrets.token_urlsafe(36)

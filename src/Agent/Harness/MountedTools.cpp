@@ -1,6 +1,12 @@
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <thread>
+#include <iiJson/Document.h>
+#include <cstdint>
+#include <chrono>
+#include <memory>
+#include <RequestId.h>
 #include "MountedTools.h"
 #include "State.h"
-#include <QtCore/QUuid>
 #include <condition_variable>
 #include <mutex>
 #include <utility>
@@ -79,24 +85,24 @@ void preview(ToolDefinition& tool, const h::Review& review) {
     auto& data = tool.metadata;
     data["access"] = static_cast<int>(review.access);
     if (!review.origin.empty())
-        data["origin"] = QString::fromStdString(review.origin);
+        data["origin"] = std::string(review.origin);
     if (review.target) {
         const auto& t = *review.target;
-        data["target"] = QJsonObject{{"pid", qint64(t.pid)},
-                                     {"birth", QString::number(t.birth)},
-                                     {"name", QString::fromStdString(t.name)}};
+        data["target"] = ii::json::Object{{"pid", std::int64_t(t.pid)},
+                                     {"birth", std::to_string(t.birth)},
+                                     {"name", std::string(t.name)}};
     }
     if (review.control) {
         const auto& c = *review.control;
-        data["control"] = QJsonObject{{"role", QString::fromStdString(c.role)},
-                                      {"label", QString::fromStdString(c.label)},
-                                      {"verb", QString::fromStdString(c.verb)}};
+        data["control"] = ii::json::Object{{"role", std::string(c.role)},
+                                      {"label", std::string(c.label)},
+                                      {"verb", std::string(c.verb)}};
     }
 }
 } // namespace
 
 // One mount admits exactly one run at a time. Holding this lease never locks a Core worker.
-MountedTools::MountedTools(std::shared_ptr<RuntimeMount> mount, QString session, QString run,
+MountedTools::MountedTools(std::shared_ptr<RuntimeMount> mount, std::string session, std::string run,
                            CancellationToken token)
     : owner_(std::move(mount)), state(*owner_->state_), sessionId(std::move(session)), runId(std::move(run)),
       worker(std::this_thread::get_id()), maxSteps(state.config.max_steps) {
@@ -140,21 +146,21 @@ void verify(const MountedTools& lease, const ToolContext& c) {
 
 /// Prepare a single use invocation. The host receives its trusted target metadata before approval.
 PreparedTool prepareMounted(const std::shared_ptr<MountedTools>& lease, const ToolDefinition& def,
-                            const QJsonObject& args, const ToolContext& context) {
+                            const ii::json::Object& args, const ToolContext& context) {
     verify(*lease, context);
     auto& state = lease->state;
-    auto argument = args["argument"].toString().toStdString();
+    auto argument = args["argument"].text();
     if (!h::detail::text_valid(argument))
         reject(h::Status::invalid);
     if (argument.size() > state.config.max_bytes)
         reject(h::Status::limit);
-    auto action = h::detail::prepare(state, {def.name.toStdString(), std::move(argument)});
+    auto action = h::detail::prepare(state, {def.name, std::move(argument)});
     if (!action)
         reject(action.error());
     if (lease->applying) {
         if (def.name != "runtime.resize" || args["argument"] != lease->applying->count)
             reject(h::Status::denied);
-        action->review.origin = lease->applying->source.toStdString();
+        action->review.origin = lease->applying->source;
     }
     if (action->receipt.size() > state.config.max_bytes)
         reject(h::Status::limit);
@@ -202,10 +208,10 @@ PreparedTool prepareMounted(const std::shared_ptr<MountedTools>& lease, const To
                     if (next->receipt.size() >= state.config.max_bytes - reply->text.size())
                         reject(h::Status::limit);
                     self->pending =
-                        MountedTools::Proposal{QString::fromStdString(call.tool), context.procedureToolCallId,
-                                               QString::fromStdString(next->review.call.argument)};
+                        MountedTools::Proposal{std::string(call.tool), context.procedureToolCallId,
+                                               std::string(next->review.call.argument)};
                 }
-                return {QString::fromStdString(reply->text)};
+                return {std::string(reply->text)};
             }};
 }
 
@@ -216,18 +222,18 @@ void installMountedTools(const std::shared_ptr<MountedTools>& lease, ToolRegistr
     for (const auto& descriptor : state.tools) {
         Tool tool;
         auto& def = tool.definition;
-        def.name = QString::fromStdString(descriptor.name);
-        def.description = QString::fromStdString(descriptor.description);
+        def.name = std::string(descriptor.name);
+        def.description = std::string(descriptor.description);
         def.inputSchema = {{"type", "object"},
-                           {"required", QJsonArray{"argument"}},
+                           {"required", ii::json::Array{"argument"}},
                            {"additionalProperties", false},
-                           {"properties", QJsonObject{{"argument", QJsonObject{{"type", "string"}}}}}};
+                           {"properties", ii::json::Object{{"argument", ii::json::Object{{"type", "string"}}}}}};
         def.readOnly =
             def.name == "runtime.inspect" || def.name == "runtime.queues" || def.name == "process.inspect";
         def.concurrencySafe = false;
         def.metadata = {{"source", "iisacc.runtime"}, {"iimagent.preserve_arguments", true}};
         tool.requiresPermission = h::detail::grantFor(state, descriptor.name) == h::Grant::ask;
-        tool.prepare = [weak = std::weak_ptr{lease}, definition = def](const QJsonObject& args,
+        tool.prepare = [weak = std::weak_ptr{lease}, definition = def](const ii::json::Object& args,
                                                                        const ToolContext& context) {
             auto self = weak.lock();
             if (!self)
@@ -255,14 +261,14 @@ ToolResult settleProposal(MountedTools& lease, const ToolCall& original, ToolRes
             value.reset();
         }
     } clear{lease.applying};
-    ToolCall change{QUuid::createUuid().toString(QUuid::WithoutBraces),
+    ToolCall change{iiLocalLLM::detail::requestId(),
                     "runtime.resize",
                     {{"argument", lease.applying->count}}};
     auto child = context;
     child.decisionReceipt.reset();
     child.allowedTools.clear();
     auto result = runner.run(change, child, callback);
-    if (result.isError || result.metadata["iilocal.decision_deferred"].toBool())
+    if (result.isError || result.metadata["iilocal.decision_deferred"].flag())
         return result;
     output.text += '\n' + result.text;
     return output;

@@ -17,8 +17,7 @@ def main():
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
             server.bind(str(socket_path))
         socket_path.unlink()
-        # Qt's user-only socket creates an additional private temporary
-        # directory before listening, so the raw bind alone is insufficient.
+        # Verify both the platform limit and the application listener on this path.
         subprocess.run([sys.argv[2], str(socket_path)], check=True)
 
 

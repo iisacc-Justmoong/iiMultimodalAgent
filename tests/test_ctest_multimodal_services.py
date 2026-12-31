@@ -29,7 +29,7 @@ class MultimodalServicesCTestContract(unittest.TestCase):
             "authenticatedClientsGetSeparateProviderDirectories",
         ):
             self.assertIn(f'runner.run("{case}"', source)
-        self.assertIn('QDir::temp().filePath("image-profile-XXXXXX")', source)
+        self.assertIn('agent_ctest::Workspace root', source)
         self.assertNotIn('IIMULTIMODAL_TEST_RESOURCES', source)
         self.assertNotRegex(source, r"\b(?:QTest|QSignalSpy|QAbstractItemModelTester)\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
 

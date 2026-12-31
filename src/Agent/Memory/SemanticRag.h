@@ -1,4 +1,8 @@
 #pragma once
+#include <string>
+#include <vector>
+#include <memory>
+
 
 #include <iiMultimodalAgent/agent/Rag.h>
 
@@ -11,22 +15,22 @@ enum class EmbeddingPurpose { Query, Document };
 class IIMULTIMODALAGENT_EXPORT EmbeddingProvider {
 public:
     virtual ~EmbeddingProvider() = default;
-    virtual QString fingerprint(const CancellationToken& = {}) const = 0;
-    virtual QList<float> embed(const QString&, EmbeddingPurpose, const CancellationToken&) const = 0;
+    virtual std::string fingerprint(const CancellationToken& = {}) const = 0;
+    virtual std::vector<float> embed(const std::string&, EmbeddingPurpose, const CancellationToken&) const = 0;
 };
 
 struct LocalEmbeddingOptions {
-    QString model; // A model:// reference already loaded in the host's Service.
-    QString queryPrefix;
-    QString documentPrefix;
+    std::string model; // A model:// reference already loaded in the host's Service.
+    std::string queryPrefix;
+    std::string documentPrefix;
 };
 
 // The host retains Service and controls model loading and residency.
 class IIMULTIMODALAGENT_EXPORT LocalEmbeddingProvider final : public EmbeddingProvider {
 public:
     LocalEmbeddingProvider(Service&, LocalEmbeddingOptions);
-    QString fingerprint(const CancellationToken& = {}) const override;
-    QList<float> embed(const QString&, EmbeddingPurpose, const CancellationToken&) const override;
+    std::string fingerprint(const CancellationToken& = {}) const override;
+    std::vector<float> embed(const std::string&, EmbeddingPurpose, const CancellationToken&) const override;
 private:
     Service* service_;
     LocalEmbeddingOptions options_;
@@ -44,9 +48,9 @@ struct SemanticOptions {
 class IIMULTIMODALAGENT_EXPORT SemanticKnowledgeIndex final : public KnowledgeRetriever {
 public:
     SemanticKnowledgeIndex(std::shared_ptr<const KnowledgeIndex>, std::shared_ptr<const EmbeddingProvider>,
-                           QString absoluteVectorPath, SemanticOptions = {});
+                           std::string absoluteVectorPath, SemanticOptions = {});
     void refresh(const CancellationToken& = {});
-    QList<KnowledgeHit> search(const QString&, int limit, const CancellationToken& = {}) const override;
+    std::vector<KnowledgeHit> search(const std::string&, int limit, const CancellationToken& = {}) const override;
 private:
     class Impl;
     std::shared_ptr<Impl> d;
@@ -57,7 +61,7 @@ class IIMULTIMODALAGENT_EXPORT HybridKnowledgeRetriever final : public Knowledge
 public:
     HybridKnowledgeRetriever(std::shared_ptr<const KnowledgeRetriever> lexical,
                              std::shared_ptr<const KnowledgeRetriever> semantic);
-    QList<KnowledgeHit> search(const QString&, int limit, const CancellationToken& = {}) const override;
+    std::vector<KnowledgeHit> search(const std::string&, int limit, const CancellationToken& = {}) const override;
 private:
     std::shared_ptr<const KnowledgeRetriever> lexical_, semantic_;
 };

@@ -1,4 +1,9 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <cstdint>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Tools.h>
 
 namespace iiMultimodalAgent::agent {
@@ -16,13 +21,13 @@ struct SessionHistoryOptions {
 // Cursors are short-lived, single-use and bound to this instance + owner session.
 class IIMULTIMODALAGENT_EXPORT SessionHistory {
 public:
-    explicit SessionHistory(QString sessionsDirectory, SessionHistoryOptions = {});
-    QJsonObject search(const QString& ownerSessionId,const QString& workspace,
-        const QJsonObject& arguments,const CancellationToken& = {}) const;
+    explicit SessionHistory(std::string sessionsDirectory, SessionHistoryOptions = {});
+    ii::json::Object search(const std::string& ownerSessionId,const std::string& workspace,
+        const ii::json::Object& arguments,const CancellationToken& = {}) const;
     Tool tool(bool deferred = false) const;
     // Host-only scheduling metadata. Excludes the current owner and returns
     // same-workspace transcripts modified strictly after sinceMs. No content.
-    QJsonArray recent(const QString& ownerSessionId,const QString& workspace,qint64 sinceMs,
+    ii::json::Array recent(const std::string& ownerSessionId,const std::string& workspace,std::int64_t sinceMs,
         const CancellationToken& = {}) const;
 private:
     class Impl;

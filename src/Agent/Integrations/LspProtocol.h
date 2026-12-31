@@ -1,12 +1,15 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+
 #include <iiMultimodalAgent/agent/Lsp.h>
 namespace iiMultimodalAgent::agent::detail {
 class LanguageServer {
 public:
-    LanguageServer(LspServerOptions,LspOptions,QString root);
+    LanguageServer(LspServerOptions,LspOptions,std::string root);
     ~LanguageServer();
-    QJsonValue query(QString operation,QString file,QString language,QString text,int line,int character,QString query,const CancellationToken&);
-    QJsonObject snapshot() const;
+    ii::json::Item query(std::string operation,std::string file,std::string language,std::string text,int line,int character,std::string query,const CancellationToken&);
+    ii::json::Object snapshot() const;
     void close();
 private:
     class Impl;

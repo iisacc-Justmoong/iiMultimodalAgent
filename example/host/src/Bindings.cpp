@@ -1,5 +1,7 @@
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <iiJson/Document.h>
+#include <vector>
 #include "Bindings.h"
-#include <QtCore/QJsonDocument>
 #include <stdexcept>
 #include <future>
 #include <thread>
@@ -10,7 +12,7 @@ namespace h = ii::harness;
 namespace app = iiAgentApplicationInterface;
 // Only the caller chooses which input events enter a conversation.
 h::Input input(const ii::computer_use::MouseEvent& event) {
-    QJsonObject body{{"source", "pointer"},
+    ii::json::Object body{{"source", "pointer"},
                      {"type", static_cast<int>(event.type)},
                      {"button", static_cast<int>(event.button)},
                      {"scrollX", event.scroll_x},
@@ -20,21 +22,21 @@ h::Input input(const ii::computer_use::MouseEvent& event) {
         body["y"] = event.y;
     }
     return {h::Kind::pointer, "application/json",
-            QJsonDocument(body).toJson(QJsonDocument::Compact).toStdString()};
+            ii::json::serialize(body)};
 }
 
 h::Input input(const ii::runtime::touch::TouchEvent& event) {
-    QJsonObject body{{"source", "touch"},      {"type", static_cast<int>(event.kind)},
+    ii::json::Object body{{"source", "touch"},      {"type", static_cast<int>(event.kind)},
                      {"x", event.sample.x},    {"y", event.sample.y},
                      {"scale", event.scale},   {"pressure", event.sample.pressure},
                      {"pen", event.sample.pen}};
     return {h::Kind::touch, "application/json",
-            QJsonDocument(body).toJson(QJsonDocument::Compact).toStdString()};
+            ii::json::serialize(body)};
 }
 
 namespace {
-QString utf8(const std::string& text) {
-    return QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size()));
+std::string utf8(const std::string& text) {
+    return std::string(text.data(), static_cast<std::ptrdiff_t>(text.size()));
 }
 
 // Explicitly map media into native model content. Do not open resources or transcribe device data.
@@ -58,21 +60,21 @@ a::ModelRequest convert(const h::Turn& turn, const VideoFrames& frames) {
         definition.name = utf8(tool.name);
         definition.description = utf8(tool.description);
         definition.inputSchema = {{"type", "object"},
-                                  {"required", QJsonArray{"argument"}},
+                                  {"required", ii::json::Array{"argument"}},
                                   {"additionalProperties", false},
-                                  {"properties", QJsonObject{{"argument", QJsonObject{{"type", "string"}}}}}};
-        request.tools.append(definition);
+                                  {"properties", ii::json::Object{{"argument", ii::json::Object{{"type", "string"}}}}}};
+        request.tools.push_back(definition);
     }
     for (const auto& entry : turn.history) {
         if (auto* inputs = std::get_if<std::vector<h::Input>>(&entry))
-            request.messages.append(message(*inputs, frames));
+            request.messages.push_back(message(*inputs, frames));
         else if (auto* exchange = std::get_if<h::Exchange>(&entry)) {
-            auto id = QString("tool_%1").arg(request.messages.size());
+            auto id = std::string("tool_%1").arg(request.messages.size());
             a::ToolCall call{id, utf8(exchange->call.tool), {{"argument", utf8(exchange->call.argument)}}};
-            request.messages.append(a::Message{{}, a::MessageRole::Assistant, {}, {call}});
-            request.messages.append(a::Message{{}, a::MessageRole::Tool, utf8(exchange->result), {}, id});
+            request.messages.push_back(a::Message{{}, a::MessageRole::Assistant, {}, {call}});
+            request.messages.push_back(a::Message{{}, a::MessageRole::Tool, utf8(exchange->result), {}, id});
         } else
-            request.messages.append(
+            request.messages.push_back(
                 a::Message{{}, a::MessageRole::Assistant, utf8(std::get<h::Answer>(entry).text)});
     }
     return request;
@@ -80,7 +82,7 @@ a::ModelRequest convert(const h::Turn& turn, const VideoFrames& frames) {
 } // namespace
 
 // This adapter never starts the older Engine or its extension loaders.
-h::Model model(a::Model& provider, QString modelId, QString contextId, VideoFrames frames) {
+h::Model model(a::Model& provider, std::string modelId, std::string contextId, VideoFrames frames) {
     return [&provider, modelId, contextId, frames = std::move(frames)](const h::Turn& turn) -> h::Decision {
         auto request = convert(turn, frames);
         request.model = modelId;
@@ -88,14 +90,14 @@ h::Model model(a::Model& provider, QString modelId, QString contextId, VideoFram
         iiMultimodalAgent::CancellationToken token;
         std::stop_callback cancel(turn.stop, [&] { token.cancel(); });
         auto reply = provider.generate(request, token,
-                                       [stop = turn.stop](const QString&) { return !stop.stop_requested(); });
-        if (reply.toolCalls.isEmpty())
-            return h::Answer{reply.text.toStdString()};
+                                       [stop = turn.stop](const std::string&) { return !stop.stop_requested(); });
+        if (reply.toolCalls.empty())
+            return h::Answer{reply.text};
         const auto& call = reply.toolCalls.front();
         if (reply.toolCalls.size() != 1 || call.arguments.size() != 1 ||
-            !call.arguments.value("argument").isString())
+            !call.arguments.field("argument").is_text())
             throw std::invalid_argument("invalid model tool call");
-        return h::Call{call.name.toStdString(), call.arguments.value("argument").toString().toStdString()};
+        return h::Call{call.name, call.arguments.field("argument").text()};
     };
 }
 

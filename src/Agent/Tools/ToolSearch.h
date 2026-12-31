@@ -1,4 +1,7 @@
 #pragma once
+#include <string>
+#include <vector>
+
 #include <iiMultimodalAgent/agent/Tools.h>
 
 namespace iiMultimodalAgent::agent {
@@ -9,7 +12,7 @@ struct ToolSearchOptions {
 };
 // Search names/descriptions/app metadata, require +terms, or select:name1,name2.
 // Selecting a definition never grants permission to execute it.
-IIMULTIMODALAGENT_EXPORT ToolResult searchTools(const QList<ToolDefinition>&, const QString& query,
+IIMULTIMODALAGENT_EXPORT ToolResult searchTools(const std::vector<ToolDefinition>&, const std::string& query,
     int maxResults = 5);
 namespace detail {
 // Called on an isolated turn snapshot. The complete original transcript is used

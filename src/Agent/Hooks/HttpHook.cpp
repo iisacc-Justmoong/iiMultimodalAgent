@@ -1,195 +1,173 @@
+#include <AgentEndpoint.h>
+#include <algorithm>
+#include <iiSDKCore/Process/Process.h>
+#include <iiJson/Document.h>
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <string>
+#include <vector>
+#include <map>
+#include <set>
+#include <cstdint>
+#include <AgentText.h>
 #include <iiMultimodalAgent/agent/HttpHook.h>
-#include <QtCore/QEventLoop>
-#include <QtCore/QRegularExpression>
-#include <QtCore/QTimer>
-#include <QtNetwork/QHostInfo>
-#include <QtNetwork/QNetworkAccessManager>
-#include <QtNetwork/QNetworkReply>
-#include <QtNetwork/QSslSocket>
 #include <chrono>
 #include <cstring>
 
 namespace iiMultimodalAgent::agent::detail {
 namespace {
 using Clock=std::chrono::steady_clock;
-void require(bool value,const QString& text,ErrorCode code=ErrorCode::InvalidArgument) {
+void require(bool value,const std::string& text,ErrorCode code=ErrorCode::InvalidArgument) {
     if(!value)throw Error(code,text);
 }
-QStringList strings(const QJsonValue& value,int maximum=128) {
-    require(value.isArray()&&value.toArray().size()<=maximum,"Invalid HTTP hook policy array");
-    QStringList result;
-    for(const auto& item:value.toArray()) {
-        require(item.isString()&&item.toString().size()<=8192&&!item.toString().contains(QChar::Null),"Invalid HTTP hook policy string");
-        result.append(item.toString());
+std::vector<std::string> strings(const ii::json::Item& value,int maximum=128) {
+    require(value.is_array()&&value.array().size()<=maximum,"Invalid HTTP hook policy array");
+    std::vector<std::string> result;
+    for(const auto& item:value.array()) {
+        require(item.is_text()&&item.text().size()<=8192&&!item.text().contains('\0'),"Invalid HTTP hook policy string");
+        result.push_back(item.text());
     }
     return result;
 }
-bool patternMatches(const QString& url,const QString& pattern) {
-    auto expression=QRegularExpression::escape(pattern);expression.replace("\\*",".*");
-    return QRegularExpression("\\A"+expression+"\\z",QRegularExpression::DotMatchesEverythingOption).match(url).hasMatch();
+bool patternMatches(const std::string& url,const std::string& pattern) {
+    auto expression=agent_text::literal(pattern);agent_text::substitute(expression,"\\*",".*");
+    return agent_text::Pattern("\\A"+expression+"\\z",agent_text::dot_all).search(url).matched();
 }
-QString headerValue(QString value,const HttpHook& hook,const QProcessEnvironment& environment) {
-    static const QRegularExpression variables("\\$\\{([A-Z_][A-Z0-9_]*)\\}|\\$([A-Z_][A-Z0-9_]*)");
-    QString result;qsizetype end=0;
-    for(auto it=variables.globalMatch(value);it.hasNext();) {
-        const auto match=it.next();result+=value.sliced(end,match.capturedStart()-end);
-        const auto name=match.captured(1).isEmpty()?match.captured(2):match.captured(1);
-        if(hook.allowedEnvVars.contains(name))result+=environment.value(name);
-        end=match.capturedEnd();
+std::string headerValue(std::string value,const HttpHook& hook,const ii::process::Environment& environment) {
+    static const agent_text::Pattern variables("\\$\\{([A-Z_][A-Z0-9_]*)\\}|\\$([A-Z_][A-Z0-9_]*)");
+    std::string result;std::ptrdiff_t end=0;
+    for(auto it=variables.scan(value);it.hasNext();) {
+        const auto match=it.next();result+=value.substr(end,match.start()-end);
+        const auto name=match.group(1).empty()?match.group(2):match.group(1);
+        if(hook.allowedEnvVars.contains(name))result+=agent_text::lookup(environment,name);
+        end=match.end();
         require(result.size()<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
     }
-    result+=value.sliced(end);result.remove('\r');result.remove('\n');result.remove(QChar::Null);
-    require(result.toUtf8().size()<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
-    for(const auto ch:result)require((ch.unicode()>=0x20&&ch.unicode()!=0x7f)||ch=='\t',"Invalid HTTP hook header value");
+    result+=value.substr(end);std::erase(result,'\r');std::erase(result,'\n');std::erase(result,'\0');
+    require(result.size()<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
+    for(const auto ch:result)require((static_cast<unsigned char>(ch)>=0x20&&static_cast<unsigned char>(ch)!=0x7f)||ch=='\t',"Invalid HTTP hook header value");
     return result;
 }
-QString firstEnvironment(const QProcessEnvironment& env,const QStringList& keys) {
-    for(const auto& key:keys)if(!env.value(key).isEmpty())return env.value(key);
+std::string firstEnvironment(const ii::process::Environment& env,const std::vector<std::string>& keys) {
+    for(const auto& key:keys)if(!agent_text::lookup(env,key).empty())return agent_text::lookup(env,key);
     return {};
 }
-bool bypassProxy(const QUrl& url,const QString& value) {
+bool bypassProxy(const ii::core::Uri& url,const std::string& value) {
     if(value=="*")return true;
-    auto host=url.host().toLower();if(host.contains(':'))host='['+host+']';
-    const auto withPort=host+':'+QString::number(url.port(url.scheme()=="https"?443:80));
-    for(const auto& item:value.toLower().split(QRegularExpression("[,\\s]+"),Qt::SkipEmptyParts)) {
+    auto host=ii::core::ascii_lower(url.host);if(host.contains(':'))host='['+host+']';
+    const auto withPort=host+':'+std::to_string(agent_endpoint::port(url));
+    for(const auto& item:agent_text::Pattern("[,\\s]+").tokens(ii::core::ascii_lower(value))) {
         if(item.contains(':')) {if(item==withPort)return true;}
-        else if(item.startsWith('.')) {if(host==item.sliced(1)||host.endsWith(item))return true;}
+        else if(item.starts_with('.')) {if(host==item.substr(1)||host.ends_with(item))return true;}
         else if(item==host)return true;
     }
     return false;
 }
-QNetworkProxy proxyFor(const QUrl& url,const CommandHookOptions& options) {
+ii::network::HttpProxy proxyFor(const ii::core::Uri& url,const CommandHookOptions& options) {
+    using enum ii::network::ProxyType;
     if(options.httpProxy) {
-        const auto proxy=*options.httpProxy;
-        require(proxy.type()==QNetworkProxy::NoProxy||proxy.type()==QNetworkProxy::HttpProxy
-            ||proxy.type()==QNetworkProxy::HttpCachingProxy||proxy.type()==QNetworkProxy::Socks5Proxy,"Invalid HTTP hook host proxy");
+        const auto& proxy=*options.httpProxy;
+        require(proxy.type==disabled || proxy.type==http || proxy.type==socks5 || proxy.type==socks5_hostname,
+            "Invalid HTTP hook host proxy");
         return proxy;
     }
-    const auto value=firstEnvironment(options.environment,{"https_proxy","HTTPS_PROXY","http_proxy","HTTP_PROXY"});
-    if(value.isEmpty()||bypassProxy(url,firstEnvironment(options.environment,{"no_proxy","NO_PROXY"})))return QNetworkProxy(QNetworkProxy::NoProxy);
-    const QUrl proxy(value,QUrl::StrictMode);
-    require(proxy.isValid()&&!proxy.host().isEmpty()&&!proxy.hasQuery()&&!proxy.hasFragment()
-        &&(proxy.path().isEmpty()||proxy.path()=="/")&&proxy.port(80)>0,"Invalid HTTP hook environment proxy");
-    require(proxy.scheme()=="http","Qt HTTP hooks require an HTTP proxy transport",ErrorCode::RuntimeUnavailable);
-    return QNetworkProxy(QNetworkProxy::HttpProxy,proxy.host(),quint16(proxy.port(80)),proxy.userName(),proxy.password());
-}
-QList<QHostAddress> resolve(const QString& host,Clock::time_point deadline,const CancellationToken& token) {
-    QHostAddress literal;if(literal.setAddress(host))return {literal};
-    QEventLoop loop;QTimer timer;timer.setInterval(10);QHostInfo result;bool finished=false;
-    QObject::connect(&timer,&QTimer::timeout,&loop,[&]{if(token.isCancelled()||Clock::now()>=deadline)loop.quit();});
-    const auto lookup=QHostInfo::lookupHost(host,&loop,[&](const QHostInfo& info){result=info;finished=true;loop.quit();});
-    timer.start();loop.exec();if(!finished)QHostInfo::abortHostLookup(lookup);
-    token.throwIfCancelled();require(Clock::now()<deadline,"HTTP hook timed out",ErrorCode::Timeout);
-    require(finished&&result.error()==QHostInfo::NoError&&!result.addresses().isEmpty(),"HTTP hook DNS resolution failed",ErrorCode::RuntimeFailure);
-    return result.addresses();
-}
-class Upload final:public QIODevice {
-    const QByteArray& bytes;qsizetype offset=0;
-public:
-    explicit Upload(const QByteArray& value):bytes(value){open(QIODevice::ReadOnly);}
-    bool isSequential() const override{return true;}
-    qint64 size() const override{return bytes.size();}
-    qint64 bytesAvailable() const override{return bytes.size()-offset+QIODevice::bytesAvailable();}
-    bool atEnd() const override{return offset==bytes.size();}
-protected:
-    qint64 readData(char* target,qint64 maximum) override {
-        const auto count=std::min<qint64>(maximum,bytes.size()-offset);if(count<=0)return -1;
-        std::memcpy(target,bytes.constData()+offset,size_t(count));offset+=count;return count;
+    auto value=firstEnvironment(options.environment,{"https_proxy","HTTPS_PROXY","http_proxy","HTTP_PROXY"});
+    if(value.empty()||bypassProxy(url,firstEnvironment(options.environment,{"no_proxy","NO_PROXY"})))return {disabled};
+    ii::network::HttpProxy result{http};
+    const auto scheme=value.find("://");
+    require(scheme!=value.npos && ii::core::ascii_lower(value.substr(0,scheme))=="http",
+        "HTTP hook proxy requires HTTP transport",ErrorCode::RuntimeUnavailable);
+    const auto begin=scheme+3;
+    if(auto at=value.find('@',begin);at!=value.npos) {
+        require(at<value.find_first_of("/?#",begin),"Invalid proxy credentials");
+        const auto credentials=value.substr(begin,at-begin);
+        const auto colon=credentials.find(':');
+        auto user=ii::core::percent_decode(credentials.substr(0,colon));
+        auto password=ii::core::percent_decode(colon==credentials.npos?"":credentials.substr(colon+1));
+        require(user && password,"Invalid proxy credential encoding");
+        result.username=*user;
+        result.password=*password;
+        value.erase(begin,at-begin+1);
     }
-    qint64 writeData(const char*,qint64) override{return -1;}
-};
+    const auto proxy=ii::core::parse_uri(value);
+    require(proxy && proxy->scheme=="http" && !proxy->query && !proxy->fragment &&
+        (proxy->path.empty() || proxy->path=="/"),"Invalid HTTP hook environment proxy");
+    result.address="http://"+agent_endpoint::hostname(*proxy)+":"+std::to_string(proxy->port.value_or(80));
+    return result;
 }
-void validateHttpHookSettings(const QJsonObject& settings) {
+}
+void validateHttpHookSettings(const ii::json::Object& settings) {
     for(const auto& key:{"allowedHttpHookUrls","httpHookAllowedEnvVars"})if(settings.contains(key))strings(settings[key]);
 }
-HttpHook parseHttpHook(const QJsonObject& object,const QJsonObject& settings) {
-    HttpHook hook;require(object["url"].isString(),"HTTP hook requires a URL");hook.url=object["url"].toString();
-    const QUrl url(hook.url,QUrl::StrictMode);
-    require(hook.url.size()<=8192&&!hook.url.contains(QChar::Null)&&url.isValid()&&(url.scheme()=="http"||url.scheme()=="https")
-        &&!url.host().isEmpty()&&url.userInfo().isEmpty()&&!url.hasFragment()&&url.port(80)>0,"Invalid HTTP hook URL");
+HttpHook parseHttpHook(const ii::json::Object& object,const ii::json::Object& settings) {
+    HttpHook hook;require(object["url"].is_text(),"HTTP hook requires a URL");hook.url=object["url"].text();
+    const auto url=ii::core::parse_uri(hook.url);
+    require(hook.url.size()<=8192 && url && (url->scheme=="http"||url->scheme=="https") && !url->fragment,"Invalid HTTP hook URL");
     if(settings.contains("allowedHttpHookUrls")) {
         const auto patterns=strings(settings["allowedHttpHookUrls"]);hook.permitted=false;
         for(const auto& pattern:patterns)hook.permitted|=patternMatches(hook.url,pattern);
     }
     if(object.contains("allowedEnvVars"))for(const auto& name:strings(object["allowedEnvVars"]))hook.allowedEnvVars.insert(name);
     if(settings.contains("httpHookAllowedEnvVars")) {
-        const auto names=strings(settings["httpHookAllowedEnvVars"]);QSet<QString> allowed(names.begin(),names.end());hook.allowedEnvVars.intersect(allowed);
+        const auto names=strings(settings["httpHookAllowedEnvVars"]);std::set<std::string> allowed(names.begin(),names.end());std::erase_if(hook.allowedEnvVars,[&](const auto& name){return !allowed.contains(name);});
     }
     if(object.contains("headers")) {
-        require(object["headers"].isObject()&&object["headers"].toObject().size()<=128,"Invalid HTTP hook headers");
-        static const QRegularExpression name("\\A[!#$%&'*+.^_`|~0-9A-Za-z-]+\\z");
-        const auto headers=object["headers"].toObject();qsizetype bytes=0;
+        require(object["headers"].is_object()&&object["headers"].object().size()<=128,"Invalid HTTP hook headers");
+        static const agent_text::Pattern name("\\A[!#$%&'*+.^_`|~0-9A-Za-z-]+\\z");
+        const auto headers=object["headers"].object();std::ptrdiff_t bytes=0;
         for(auto it=headers.begin();it!=headers.end();++it) {
-            const auto key=it.key().toLatin1().toLower();
-            require(it.key().size()<=128&&name.match(it.key()).hasMatch()&&it->isString()&&!hook.headers.contains(key),"Invalid HTTP hook header");
-            require(!QList<QByteArray>{"host","content-length","transfer-encoding","connection","proxy-authorization","proxy-connection","upgrade","te","trailer"}.contains(key),"HTTP hook transport header is reserved");
-            bytes+=key.size()+it->toString().toUtf8().size();require(bytes<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
-            hook.headers.insert(key,it->toString());
+            const auto key=ii::core::ascii_lower(it->first);
+            require(it->first.size()<=128&&name.search(it->first).matched()&&it->second.is_text()&&!hook.headers.contains(key),"Invalid HTTP hook header");
+            require(!std::set<std::string>{"host","content-length","transfer-encoding","connection","proxy-authorization","proxy-connection","upgrade","te","trailer"}.contains(key),"HTTP hook transport header is reserved");
+            bytes+=key.size()+it->second.text().size();require(bytes<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
+            hook.headers.emplace(key,it->second.text());
         }
     }
     return hook;
 }
-bool blockedHookAddress(const QHostAddress& address) {
-    bool isV4=false;const auto v4=address.toIPv4Address(&isV4);
-    if(isV4) {
-        const auto first=v4>>24,second=(v4>>16)&255;
+bool blockedHookAddress(const ii::network::IpAddress& address) {
+    if(auto v4=agent_endpoint::ipv4(address)) {
+        const auto first=*v4>>24,second=(*v4>>16)&255;
         return first==0||first==10||(first==100&&second>=64&&second<=127)||(first==169&&second==254)
-            ||(first==172&&second>=16&&second<=31)||(first==192&&second==168);
+            ||(first==172&&second>=16&&second<=31)||(first==192&&second==168)||first>=224;
     }
-    if(address.protocol()!=QAbstractSocket::IPv6Protocol)return true;
-    const auto v6=address.toIPv6Address();
-    return address==QHostAddress(QHostAddress::AnyIPv6)||(v6[0]&0xfe)==0xfc||(v6[0]==0xfe&&(v6[1]&0xc0)==0x80);
+    return address.is_unspecified() || address.is_multicast() || address.is_link_local() ||
+        (address.bytes()[0]&0xfe)==0xfc;
 }
-HttpHookResult postHttpHook(const HttpHook& hook,const QByteArray& payload,const CommandHookOptions& options,
+HttpHookResult postHttpHook(const HttpHook& hook,const std::string& payload,const CommandHookOptions& options,
     int timeoutMs,const CancellationToken& token,const std::function<void()>& started) {
-    token.throwIfCancelled();require(hook.permitted,"HTTP hook URL is not allowed",ErrorCode::Unauthorized);
+    token.throwIfCancelled();
+    require(hook.permitted,"HTTP hook URL is not allowed",ErrorCode::Unauthorized);
     const auto deadline=Clock::now()+std::chrono::milliseconds(timeoutMs);
-    const QUrl original(hook.url,QUrl::StrictMode);auto destination=original;
-    const auto proxy=proxyFor(original,options);QMap<QByteArray,QByteArray> headers;qsizetype bytes=0;
-    for(auto it=hook.headers.begin();it!=hook.headers.end();++it) {
-        const auto value=headerValue(it.value(),hook,options.environment).toUtf8();bytes+=it.key().size()+value.size();
-        require(bytes<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);headers.insert(it.key(),value);
+    const auto url=ii::core::parse_uri(hook.url);
+    require(url && !url->fragment && (url->scheme=="https"||url->scheme=="http"),"Invalid HTTP hook URL");
+    ii::network::HttpRequest request;
+    request.method="POST"; request.url=hook.url; request.body=payload;
+    request.version=ii::network::HttpVersion::http1_1;
+    request.proxy=proxyFor(*url,options);
+    request.maximum_bytes=options.maxOutputBytes;
+    request.tls=options.httpSslConfiguration;
+    request.headers={{"content-type","application/json"},{"accept","application/json"}};
+    std::size_t bytes=0;
+    for(const auto& [key,field]:hook.headers) {
+        const auto value=headerValue(field,hook,options.environment);
+        bytes+=key.size()+value.size();
+        require(bytes<=65536,"HTTP hook headers exceed limit",ErrorCode::ResourceLimit);
+        request.headers[key]=value;
     }
-    if(proxy.type()==QNetworkProxy::NoProxy) {
-        const auto addresses=resolve(original.host(),deadline,token);
-        for(const auto& address:addresses)require(!blockedHookAddress(address),"HTTP hook resolved to a private or link-local address",ErrorCode::Unauthorized);
-        auto chosen=addresses.first();for(const auto& address:addresses)if(address.protocol()==QAbstractSocket::IPv4Protocol){chosen=address;break;}
-        // Pin the validated address. Host and TLS identity still use the URL's
-        // original name; there is no second hostname lookup at connect time.
-        destination.setHost(chosen.toString());
-    }
-    token.throwIfCancelled();require(Clock::now()<deadline,"HTTP hook timed out",ErrorCode::Timeout);
-    QNetworkAccessManager manager;manager.setProxy(proxy);
-    QNetworkRequest request(destination);request.setPeerVerifyName(original.host());
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::ManualRedirectPolicy);
-    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute,QNetworkRequest::AlwaysNetwork);
-    request.setAttribute(QNetworkRequest::CacheSaveControlAttribute,false);
-    request.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
-    request.setAttribute(QNetworkRequest::CookieSaveControlAttribute,QNetworkRequest::Manual);
-    request.setAttribute(QNetworkRequest::DoNotBufferUploadDataAttribute,true);
-    request.setAttribute(QNetworkRequest::Http2AllowedAttribute,false);
-    auto ssl=options.httpSslConfiguration;ssl.setPeerVerifyMode(QSslSocket::VerifyPeer);request.setSslConfiguration(ssl);
-    request.setRawHeader("Host",original.authority(QUrl::FullyEncoded).toUtf8());
-    request.setRawHeader("Content-Type","application/json");request.setRawHeader("Accept","application/json");
-    for(auto it=headers.begin();it!=headers.end();++it)request.setRawHeader(it.key(),it.value());
-    request.setHeader(QNetworkRequest::ContentLengthHeader,payload.size());
-    Upload upload(payload);started();std::unique_ptr<QNetworkReply> reply(manager.post(request,&upload));
-    reply->setReadBufferSize(std::min(options.maxOutputBytes+1,65536));
-    QEventLoop loop;QTimer timer;timer.setInterval(10);HttpHookResult result;bool overflow=false;
-    auto drain=[&] {
-        if(!reply->isOpen())return;
-        result.body+=reply->read(options.maxOutputBytes+1-result.body.size());
-        if(result.body.size()>options.maxOutputBytes){overflow=true;reply->abort();loop.quit();}
-    };
-    QObject::connect(reply.get(),&QNetworkReply::readyRead,&loop,drain);
-    QObject::connect(reply.get(),&QNetworkReply::finished,&loop,&QEventLoop::quit);
-    QObject::connect(&timer,&QTimer::timeout,&loop,[&]{if(token.isCancelled()||Clock::now()>=deadline){reply->abort();loop.quit();}});
-    timer.start();if(!reply->isFinished())loop.exec();drain();
-    token.throwIfCancelled();require(!overflow,"HTTP hook response exceeds byte limit",ErrorCode::ResourceLimit);
-    require(Clock::now()<deadline,"HTTP hook timed out",ErrorCode::Timeout);
-    result.status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    require(result.status!=0&&reply->error()!=QNetworkReply::SslHandshakeFailedError,"HTTP hook network or TLS request failed",ErrorCode::RuntimeFailure);
-    require(reply->error()==QNetworkReply::NoError||result.status<200||result.status>=300,"HTTP hook response was interrupted",ErrorCode::RuntimeFailure);
-    return result;
+    std::optional<ii::network::IpAddress> address;
+    if(request.proxy.type==ii::network::ProxyType::disabled)
+        address=agent_endpoint::checked(*url,token,[](const auto& ip){return !blockedHookAddress(ip);});
+    token.throwIfCancelled();
+    request.timeout=std::chrono::ceil<std::chrono::milliseconds>(deadline-Clock::now());
+    require(request.timeout.count()>0,"HTTP hook timed out",ErrorCode::Timeout);
+    started();
+    auto cancelled=[&]{return token.isCancelled();};
+    auto reply=address ? ii::network::perform_http_to(std::move(request),*address,cancelled)
+                       : ii::network::perform_http(std::move(request),cancelled);
+    token.throwIfCancelled();
+    require(!reply.too_large,"HTTP hook response exceeds byte limit",ErrorCode::ResourceLimit);
+    require(!reply.timed_out && Clock::now()<deadline,"HTTP hook timed out",ErrorCode::Timeout);
+    require(reply.status!=0 && reply.error.empty(),"HTTP hook network or TLS request failed",ErrorCode::RuntimeFailure);
+    return {static_cast<int>(reply.status),std::move(reply.body)};
 }
 }

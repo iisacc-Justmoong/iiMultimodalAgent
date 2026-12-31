@@ -1,10 +1,18 @@
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include "NativeFixture.h"
+#include <iiFileProviderNativeDevice.h>
+#include <PathInfo.h>
+#include <iiJson/Document.h>
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <iiFileProviderNative.h>
+#include <FileOperations.h>
+#include <string>
+#include <vector>
+#include <cstdint>
+#include <memory>
+#include <AgentFiles.h>
 #include <iiMultimodalAgent/agent/SemanticRag.h>
-#include <QtCore/QFile>
-#include <QtCore/QDir>
-#include <QtCore/QJsonDocument>
-#include <QtCore/QTemporaryDir>
 #include "CTestSupport.h"
-#include <QCoreApplication>
 #include <limits>
 
 using namespace iiLocalLLM;
@@ -13,13 +21,13 @@ namespace a = iiMultimodalAgent::agent;
 namespace {
 class Embeddings final : public a::EmbeddingProvider {
 public:
-    QString version = "fixture-model-v1";
+    std::string version = "fixture-model-v1";
     mutable int documents = 0, queries = 0;
     bool invalid = false;
     bool wrongQueryDimension = false;
     mutable std::function<void()> onDocument;
-    QString fingerprint(const CancellationToken& token) const override { token.throwIfCancelled(); return version; }
-    QList<float> embed(const QString& text, a::EmbeddingPurpose purpose, const CancellationToken& token) const override {
+    std::string fingerprint(const CancellationToken& token) const override { token.throwIfCancelled(); return version; }
+    std::vector<float> embed(const std::string& text, a::EmbeddingPurpose purpose, const CancellationToken& token) const override {
         token.throwIfCancelled();
         if (purpose == a::EmbeddingPurpose::Document) {
             ++documents;
@@ -27,23 +35,23 @@ public:
         } else ++queries;
         if (invalid) return {std::numeric_limits<float>::quiet_NaN(), 1.0f};
         if (purpose == a::EmbeddingPurpose::Query && wrongQueryDimension) return {1.0f, 0.0f, 0.0f};
-        if (text.contains("painting", Qt::CaseInsensitive) || text.contains("recover", Qt::CaseInsensitive)) return {1.0f, 0.0f};
+        if (ii::core::ascii_lower(text).contains(ii::core::ascii_lower("painting")) || ii::core::ascii_lower(text).contains(ii::core::ascii_lower("recover"))) return {1.0f, 0.0f};
         return {0.0f, 1.0f};
     }
 };
 class LocalModel final : public RuntimeModel, public EmbeddingRuntimeModel {
 public:
-    TokenList tokenize(const QList<ChatMessage>&, const CancellationToken&) override { return {1}; }
+    TokenList tokenize(const std::vector<ChatMessage>&, const CancellationToken&) override { return {1}; }
     std::unique_ptr<RuntimeContext> createContext(const CancellationToken&) override { return {}; }
-    QList<float> embedText(const QString& text, const CancellationToken& token) override {
-        token.throwIfCancelled(); return text.startsWith("query: ") ? QList<float>{1, 0} : QList<float>{0, 1};
+    std::vector<float> embedText(const std::string& text, const CancellationToken& token) override {
+        token.throwIfCancelled(); return text.starts_with("query: ") ? std::vector<float>{1, 0} : std::vector<float>{0, 1};
     }
 };
 class LocalRuntime final : public Runtime {
 public:
-    QString id() const override { return "embedding-fixture"; }
+    std::string id() const override { return "embedding-fixture"; }
     bool supportsModel(const ModelSpec& spec) const override { return spec.format == "test"; }
-    QList<RuntimeDevice> devices(const HardwareInfo&) const override { return {{ComputeBackend::Cpu, {}}}; }
+    std::vector<RuntimeDevice> devices(const HardwareInfo&) const override { return {{ComputeBackend::Cpu, {}}}; }
     MemoryEstimate estimateMemory(const ModelSpec&, int) const override { return {1024, 0, 0, "fixture"}; }
     std::shared_ptr<RuntimeModel> load(const ModelSpec&, const RuntimeDevice&, const CancellationToken&) override {
         return std::make_shared<LocalModel>();
@@ -57,14 +65,14 @@ public:
         observed = request; return {"The artwork was archived [S1].", {}};
     }
 };
-a::KnowledgeSource source(QString id, QString text, QString revision = "v1") {
+a::KnowledgeSource source(std::string id, std::string text, std::string revision = "v1") {
     return {id, "Creative project", "society://asset/" + id, revision, "document", {{"canvas:" + id, text}}};
 }
 struct Fixture {
-    QTemporaryDir root;
-    std::shared_ptr<a::KnowledgeIndex> knowledge = std::make_shared<a::KnowledgeIndex>(root.filePath("sources.json"));
+    agent_ctest::Workspace root;
+    std::shared_ptr<a::KnowledgeIndex> knowledge = std::make_shared<a::KnowledgeIndex>(root.join("sources.json"));
     std::shared_ptr<Embeddings> embeddings = std::make_shared<Embeddings>();
-    QString vectors = root.filePath("vectors.json");
+    std::string vectors = root.join("vectors.json");
     std::shared_ptr<a::SemanticKnowledgeIndex> semantic = std::make_shared<a::SemanticKnowledgeIndex>(
         knowledge, embeddings, vectors, a::SemanticOptions{.minimumSimilarity = 0.1});
 };
@@ -76,21 +84,21 @@ public:
         Fixture f;
         f.knowledge->upsert(source("art", "The painting stays safe in its original archive."));
         f.knowledge->upsert(source("meal", "A recipe contains tomatoes."));
-        CTEST_CHECK(f.knowledge->search("recover work", 5).isEmpty());
+        CTEST_CHECK(f.knowledge->search("recover work", 5).empty());
         CTEST_THROWS(Error, (void)f.semantic->search("recover work", 5));
         f.semantic->refresh();
         const auto hits = f.semantic->search("recover work", 5);
-        CTEST_COMPARE(hits.size(), 1); CTEST_COMPARE(hits.front().sourceId, QString("art"));
-        CTEST_COMPARE(hits.front().sourceUri, QString("society://asset/art"));
-        CTEST_COMPARE(hits.front().revision, QString("v1"));
-        CTEST_COMPARE(hits.front().locator, QString("canvas:art"));
+        CTEST_COMPARE(hits.size(), 1); CTEST_COMPARE(hits.front().sourceId, std::string("art"));
+        CTEST_COMPARE(hits.front().sourceUri, std::string("society://asset/art"));
+        CTEST_COMPARE(hits.front().revision, std::string("v1"));
+        CTEST_COMPARE(hits.front().locator, std::string("canvas:art"));
         CTEST_COMPARE(hits.front().sha256.size(), 64);
         CTEST_CHECK(hits.front().rankingScore > 0.99);
         CTEST_COMPARE(f.embeddings->documents, 2); CTEST_COMPARE(f.embeddings->queries, 1);
         auto model = std::make_shared<AnswerModel>();
         const auto answer = a::Rag(f.semantic, model).answer("recover work", "fixture");
         CTEST_COMPARE(answer.status, a::RagStatus::Answered);
-        CTEST_COMPARE(answer.evidence.front().sourceId, QString("art"));
+        CTEST_COMPARE(answer.evidence.front().sourceId, std::string("art"));
         CTEST_CHECK(model->observed.messages.back().text.contains("The painting stays safe"));
     }
     void changesAndModelVersionsRequireRefreshWithoutStaleHits() {
@@ -102,21 +110,21 @@ public:
         f.knowledge->upsert(source("art", "The painting changed.", "v2"));
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5));
         f.semantic->refresh(); CTEST_COMPARE(f.embeddings->documents, 3);
-        CTEST_COMPARE(f.semantic->search("recover", 5).front().revision, QString("v2"));
+        CTEST_COMPARE(f.semantic->search("recover", 5).front().revision, std::string("v2"));
         CTEST_CHECK(f.knowledge->remove("art"));
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5));
-        f.semantic->refresh(); CTEST_CHECK(f.semantic->search("recover", 5).isEmpty());
+        f.semantic->refresh(); CTEST_CHECK(f.semantic->search("recover", 5).empty());
         f.embeddings->version = "fixture-model-v2";
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5));
         f.semantic->refresh(); CTEST_COMPARE(f.embeddings->documents, 4);
     }
     void invalidEmbeddingsAndDamagedCachesFailClosed() {
         Fixture f; f.knowledge->upsert(source("art", "A painting.")); f.semantic->refresh();
-        QFile before(f.vectors); CTEST_CHECK(before.open(QIODevice::ReadOnly)); const auto original = before.readAll(); before.close();
+        iiFileProvider::native::Device before(false); const auto beforePathForIO=iiFileProvider::fsio::path(f.vectors); CTEST_CHECK(agent_files::openRead(before,beforePathForIO)); const auto original = agent_files::read(before,before.size()); before.close();
         f.knowledge->upsert(source("art", "New painting.")); f.embeddings->invalid = true;
         CTEST_THROWS(Error, f.semantic->refresh());
-        CTEST_CHECK(before.open(QIODevice::ReadOnly)); CTEST_COMPARE(before.readAll(), original); before.close();
-        CTEST_CHECK(before.open(QIODevice::WriteOnly | QIODevice::Truncate)); before.write("bad"); before.close();
+        CTEST_CHECK(agent_files::openRead(before,beforePathForIO)); CTEST_COMPARE(agent_files::read(before,before.size()), original); before.close();
+        CTEST_CHECK(agent_files::openWrite(before,beforePathForIO)); agent_files::write(before,"bad"); before.close();
         CTEST_THROWS(Error, f.semantic->refresh());
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5));
     }
@@ -130,10 +138,10 @@ public:
         CTEST_COMPARE(hits.size(), 2);
         // The keyword hit appears in both ranked lists, so reciprocal rank
         // fusion boosts it above the semantic-only hit.
-        CTEST_COMPARE(hits.front().sourceId, QString("keyword"));
-        CTEST_COMPARE(hits.back().sourceId, QString("art"));
+        CTEST_COMPARE(hits.front().sourceId, std::string("keyword"));
+        CTEST_COMPARE(hits.back().sourceId, std::string("art"));
         const auto lexical = f.knowledge->search("recover", 5);
-        CTEST_CHECK(!lexical.isEmpty()); CTEST_COMPARE(lexical.front().sourceId, QString("keyword"));
+        CTEST_CHECK(!lexical.empty()); CTEST_COMPARE(lexical.front().sourceId, std::string("keyword"));
     }
     void cancellationAndBadQueryStopWork() {
         Fixture f; f.knowledge->upsert(source("art", "A painting."));
@@ -141,44 +149,45 @@ public:
         CTEST_THROWS(Error, f.semantic->refresh(token));
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5, token));
         CTEST_THROWS(Error, (void)f.semantic->search(" ", 5));
-        CTEST_THROWS(Error, (void)a::SemanticKnowledgeIndex(f.knowledge, f.embeddings, f.root.filePath("sources.json")));
+        CTEST_THROWS(Error, (void)a::SemanticKnowledgeIndex(f.knowledge, f.embeddings, f.root.join("sources.json")));
     }
     void modelSizedChunksKeepExactUtf8Offsets() {
         Fixture f;
-        const auto text = QString("painting ") + QString(200, QChar(u'가'));
+        const auto text = std::string("painting ") + agent_ctest::repeat("가",200);
         f.knowledge->upsert(source("art", text));
         a::SemanticOptions options; options.minimumSimilarity = 0.1;
         options.maxChunkCodeUnits = 64; options.overlapCodeUnits = 8;
         a::SemanticKnowledgeIndex shortChunks(f.knowledge, f.embeddings, f.vectors, options);
         shortChunks.refresh();
         const auto hits = shortChunks.search("recover", 5);
-        CTEST_CHECK(!hits.isEmpty());
+        CTEST_CHECK(!hits.empty());
         for (const auto& hit : hits) {
-            CTEST_CHECK(hit.text.size() <= 64);
-            CTEST_COMPARE(text.toUtf8().mid(hit.startByte, hit.endByte - hit.startByte), hit.text.toUtf8());
+            CTEST_CHECK(ii::core::utf16_units(hit.text) <= 64);
+            CTEST_COMPARE(hit.endByte - hit.startByte, hit.text.size());
+            CTEST_COMPARE(text.substr(hit.startByte, hit.endByte - hit.startByte), hit.text);
         }
         CTEST_CHECK(f.embeddings->documents > 1);
     }
     void changingSourcesDuringRefreshCannotPublishMixedVectors() {
         Fixture f; f.knowledge->upsert(source("art", "A painting.")); f.semantic->refresh();
-        QFile file(f.vectors); CTEST_CHECK(file.open(QIODevice::ReadOnly)); const auto original = file.readAll(); file.close();
+        iiFileProvider::native::Device file(false); const auto filePathForIO=iiFileProvider::fsio::path(f.vectors); CTEST_CHECK(agent_files::openRead(file,filePathForIO)); const auto original = agent_files::read(file,file.size()); file.close();
         f.knowledge->upsert(source("art", "The painting changed."));
         f.embeddings->onDocument = [&] { f.knowledge->upsert(source("other", "A recipe.")); };
         CTEST_THROWS(Error, f.semantic->refresh());
-        CTEST_CHECK(file.open(QIODevice::ReadOnly)); CTEST_COMPARE(file.readAll(), original); file.close();
+        CTEST_CHECK(agent_files::openRead(file,filePathForIO)); CTEST_COMPARE(agent_files::read(file,file.size()), original); file.close();
         f.semantic->refresh();
         f.embeddings->wrongQueryDimension = true;
         CTEST_THROWS(Error, (void)f.semantic->search("recover", 5));
     }
     void localProviderUsesServiceAndFingerprintsModelConfiguration() {
         Fixture f;
-        const auto package = f.root.filePath("package"); CTEST_CHECK(QDir().mkpath(package));
-        QFile weights(QDir(package).filePath("model.test")); CTEST_CHECK(weights.open(QIODevice::WriteOnly));
-        CTEST_COMPARE(weights.write("fixture"), qint64(7)); weights.close();
+        const auto package = f.root.join("package"); CTEST_CHECK(iiFileProvider::fsio::ensureDirectory(package));
+        iiFileProvider::native::Device weights(false); const auto weightsPathForIO=iiFileProvider::fsio::path(iiFileProvider::fsio::PathInfo(package).join("model.test")); CTEST_CHECK(agent_files::openWrite(weights,weightsPathForIO));
+        CTEST_COMPARE(agent_files::write(weights,"fixture"), std::int64_t(7)); weights.close();
         ModelManifest manifest{"local-embed", "test", "test", "none", 128, {"embedding"}, "model.test"};
-        QFile metadata(QDir(package).filePath("manifest.json")); CTEST_CHECK(metadata.open(QIODevice::WriteOnly));
-        CTEST_CHECK(metadata.write(QJsonDocument(manifestObject(manifest)).toJson()) > 0); metadata.close();
-        ServiceOptions options; options.modelsDirectory = f.root.filePath("models"); options.keepAliveMs = 300000;
+        iiFileProvider::native::Device metadata(false); const auto metadataPathForIO=iiFileProvider::fsio::path(iiFileProvider::fsio::PathInfo(package).join("manifest.json")); CTEST_CHECK(agent_files::openWrite(metadata,metadataPathForIO));
+        CTEST_CHECK(agent_files::write(metadata,ii::json::serialize(manifestObject(manifest))) > 0); metadata.close();
+        ServiceOptions options; options.modelsDirectory = f.root.join("models"); options.keepAliveMs = 300000;
         Service service(options); service.registerRuntime(std::make_shared<LocalRuntime>()).get();
         (void)service.installModel(package).get(); (void)service.loadModel({"model://local-embed", 128}).get();
         a::LocalEmbeddingProvider provider(service, {"model://local-embed", "query: ", "passage: "});
@@ -194,7 +203,7 @@ public:
 
 int main(int argc, char** argv)
 {
-    QCoreApplication application(argc, argv);
+    
     agent_ctest::CTestRunner runner;
     SemanticRagTests tests;
     runner.run("semanticMatchesBeyondLexicalAndRetainsProvenance", [&] { tests.semanticMatchesBeyondLexicalAndRetainsProvenance(); });

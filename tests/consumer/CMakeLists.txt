@@ -2,16 +2,15 @@ cmake_minimum_required(VERSION 3.24)
 project(iiMultimodalAgentConsumer LANGUAGES CXX)
 find_package(iiAgentHarness 0.1 CONFIG REQUIRED)
 find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED)
-if(NOT EXISTS "${IIMULTIMODALAGENT_VIEWS_DIR}/UserQuestionsSheet.lvui" OR
-   EXISTS "${IIMULTIMODALAGENT_VIEWS_DIR}/UserQuestionsSheet.qml" OR
-   NOT EXISTS "${IIMULTIMODALAGENT_LEGACY_QML_DIR}/UserQuestionsSheet.qml" OR
-   NOT IIMULTIMODALAGENT_QML_DIR STREQUAL IIMULTIMODALAGENT_LEGACY_QML_DIR)
-    message(FATAL_ERROR "Native and legacy question views were not packaged separately")
+if(NOT EXISTS "${IIMULTIMODALAGENT_VIEWS_DIR}/UserQuestionsSheet.lvui")
+    message(FATAL_ERROR "Missing LVUI user questions sheet")
 endif()
 if(NOT TARGET iiMultimodalAgent::NativeImages)
     message(FATAL_ERROR "The installed agent package must expose its native image runtime to bundle deployers")
 endif()
 enable_testing()
+add_subdirectory(../rag_consumer rag_consumer)
+add_test(NAME iiMultimodalAgent.installed_rag_index COMMAND rag_consumer)
 include(../RuntimeBindings.cmake)
 get_target_property(_old_target iiAgentHarness::iiAgentHarness ALIASED_TARGET)
 if(NOT _old_target STREQUAL "iiMultimodalAgent::iiMultimodalAgent")
@@ -25,11 +24,21 @@ target_link_libraries(agent_mounted_consumer PRIVATE iiMultimodalAgent::iiMultim
 add_test(NAME iiMultimodalAgent.installed_mount COMMAND agent_mounted_consumer)
 # This project has a private iiSDKBuilder prefix. Production installation never includes a test executable.
 install(TARGETS agent_legacy_consumer agent_mounted_consumer RUNTIME DESTINATION bin)
+find_package(ZLIB REQUIRED)
 foreach(_kind decision_gate decision_engine multimodal multimodal_services session_history memory_dream)
     add_executable(agent_${_kind}_consumer ../${_kind}_tests.cpp)
     target_link_libraries(agent_${_kind}_consumer PRIVATE iiMultimodalAgent::iiMultimodalAgent)
+    target_include_directories(agent_${_kind}_consumer PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../src")
     set_target_properties(agent_${_kind}_consumer PROPERTIES CXX_EXTENSIONS OFF)
     add_test(NAME iiMultimodalAgent.installed_${_kind} COMMAND agent_${_kind}_consumer)
+endforeach()
+target_link_libraries(agent_multimodal_services_consumer PRIVATE ZLIB::ZLIB)
+# Standalone clients must compile exclusively against the package interface.
+foreach(_sample api compaction consumer discovery inputs local_applications mcp_http_server
+                mcp_server shells subagents tasks)
+    add_executable(agent_client_${_sample} ${_sample}.cpp)
+    target_link_libraries(agent_client_${_sample} PRIVATE iiMultimodalAgent::iiMultimodalAgent)
+    add_test(NAME iiMultimodalAgent.installed_client_${_sample} COMMAND agent_client_${_sample})
 endforeach()
 add_executable(agent_consumer agent.cpp)
 target_link_libraries(agent_consumer PRIVATE iiMultimodalAgent::iiMultimodalAgent)
@@ -65,7 +74,7 @@ add_test(NAME iiMultimodalAgent.consumer_output_cleanup COMMAND "${CMAKE_COMMAND
 set_tests_properties(iiMultimodalAgent.consumer_output_setup PROPERTIES FIXTURES_SETUP AgentConsumerTestOutput)
 set_tests_properties(iiMultimodalAgent.consumer_output_cleanup PROPERTIES FIXTURES_CLEANUP AgentConsumerTestOutput)
 set_tests_properties(${_tests} PROPERTIES FIXTURES_REQUIRED AgentConsumerTestOutput)
-set_tests_properties(${_tests} PROPERTIES TIMEOUT 120 ENVIRONMENT_MODIFICATION
+set_tests_properties(${_tests} PROPERTIES WORKING_DIRECTORY "${_consumer_output}/tmp" TIMEOUT 120 ENVIRONMENT_MODIFICATION
     "TMPDIR=set:${_consumer_output}/tmp;TMP=set:${_consumer_output}/tmp;TEMP=set:${_consumer_output}/tmp;IILOCALLLM_APP_ENDPOINTS=set:${_consumer_output}/tmp/app-endpoints")
 set_tests_properties(iiMultimodalAgent.runtime_bindings PROPERTIES TIMEOUT 600)
 if(APPLE)

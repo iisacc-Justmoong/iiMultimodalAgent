@@ -1,22 +1,26 @@
 #pragma once
+
+#include <iiNetwork/Address.h>
+
+#include <iiJson/Document.h>
+#include <string>
+#include <map>
+#include <set>
+
 #include <iiMultimodalAgent/agent/CommandHooks.h>
-#include <QtCore/QMap>
-#include <QtCore/QSet>
-#include <QtCore/QUrl>
-#include <QtNetwork/QHostAddress>
 
 namespace iiMultimodalAgent::agent::detail {
 struct HttpHook {
-    QString url;
-    QMap<QByteArray,QString> headers;
-    QSet<QString> allowedEnvVars;
+    std::string url;
+    std::map<std::string,std::string> headers;
+    std::set<std::string> allowedEnvVars;
     bool permitted=true;
 };
-HttpHook parseHttpHook(const QJsonObject&,const QJsonObject& settings);
-void validateHttpHookSettings(const QJsonObject&);
-struct HttpHookResult {int status=0;QByteArray body;};
-HttpHookResult postHttpHook(const HttpHook&,const QByteArray&,const CommandHookOptions&,
+HttpHook parseHttpHook(const ii::json::Object&,const ii::json::Object& settings);
+void validateHttpHookSettings(const ii::json::Object&);
+struct HttpHookResult {int status=0;std::string body;};
+HttpHookResult postHttpHook(const HttpHook&,const std::string&,const CommandHookOptions&,
     int timeoutMs,const CancellationToken&,const std::function<void()>& started);
 // Same direct-network ranges as the reference, including IPv4-mapped IPv6.
-bool blockedHookAddress(const QHostAddress&);
+bool blockedHookAddress(const ii::network::IpAddress&);
 }

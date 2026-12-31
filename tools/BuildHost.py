@@ -24,13 +24,7 @@ def build(consumer, prefix, jobs):
     source = ROOT / "tests/consumer" if consumer else ROOT
     name = "iiMultimodalAgentConsumer" if consumer else "iiMultimodalAgent"
     output = ROOT / "build" / ("consumer" if consumer else "merged" if isolated else "iiSDKBuilder")
-    qt = os.getenv("QT_PREFIX_PATH") or os.getenv("QT_PREFIX")
-    if not qt and mode == "macos":
-        qt = next((str(p) for p in (Path("/Volumes/Archive/Qt/6.8.3/macos"),
-                                    Path("/Volumes/Storage/Qt/6.8.3/macos")) if p.is_dir()), None)
     prefixes = [str(prefix)] if consumer else []
-    if qt:
-        prefixes.append(qt)
     prefixes.extend(s for s in os.getenv("CMAKE_PREFIX_PATH", "").replace(os.pathsep, ";").split(";") if s)
     prefixes += [str(sdk / module) for module in ("iiSDKCore", "iiFileProvider", "iiDecision", "iiNetwork",
                  "iiJson", "iiLocalLLM", "iiLocalDiffusion", "iiAudioGen", "iiVoiceOver", "iiGPU")]

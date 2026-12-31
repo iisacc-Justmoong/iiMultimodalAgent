@@ -47,11 +47,13 @@ find_package(iiLocalDiffusion 0.6 CONFIG REQUIRED)
 set_target_properties(iiLocalDiffusion::iiLocalDiffusion PROPERTIES IMPORTED_NO_SYSTEM TRUE)
 find_package(iiAudioGen 0.3 CONFIG REQUIRED)
 find_package(iiVoiceOver 0.2 CONFIG REQUIRED)
-find_package(iiFileProvider 0.6 CONFIG REQUIRED)
-find_package(iiFileProviderNative 0.8.2 CONFIG REQUIRED)
+find_package(iiFileProvider 0.11.1 CONFIG REQUIRED)
 find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Runtime HINTS "$ENV{HOME}/.local/SDK/iiSDKCore")
 find_package(iiNetwork 0.6 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiNetwork")
-find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Core Network)
+find_package(iiJson 0.1.2 CONFIG REQUIRED)
+find_package(ICU REQUIRED COMPONENTS uc i18n)
+find_package(ZLIB REQUIRED)
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
 if(WIN32)
     add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -59,6 +61,13 @@ endif()
 
 # This package owns every harness implementation and its private parsers.
 include(cmake/Sources.cmake)
+# The published and embedded skill must always come from the same file.
+set(_builtin_skill "${CMAKE_CURRENT_SOURCE_DIR}/resources/skills/find-iso/SKILL.md")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_builtin_skill}")
+file(READ "${_builtin_skill}" _skill_text HEX)
+string(REGEX REPLACE "(..)" "0x\\1," _skill_bytes "${_skill_text}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/include/BuiltinSkill.h"
+    "#pragma once\nnamespace ii_agent_resources { inline constexpr unsigned char find_iso[] = { ${_skill_bytes} }; }\n")
 add_library(iiMultimodalAgentImageTypes INTERFACE)
 set_target_properties(iiMultimodalAgentImageTypes PROPERTIES EXPORT_NAME ImageTypes)
 target_compile_features(iiMultimodalAgentImageTypes INTERFACE cxx_std_23)
@@ -67,14 +76,14 @@ target_include_directories(iiMultimodalAgentImageTypes INTERFACE
 add_library(iiMultimodalAgentImages SHARED src/providers/ImagePlugin.cpp)
 target_compile_features(iiMultimodalAgentImages PRIVATE cxx_std_23)
 target_include_directories(iiMultimodalAgentImages PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
-target_link_libraries(iiMultimodalAgentImages PRIVATE iiFileProvider::Native iiLocalDiffusion::iiLocalDiffusion)
+target_link_libraries(iiMultimodalAgentImages PRIVATE iiFileProvider::iiFileProvider iiLocalDiffusion::iiLocalDiffusion)
 if(APPLE)
-    get_target_property(_native_provider_kind iiFileProvider::Native TYPE)
+    get_target_property(_native_provider_kind iiFileProvider::iiFileProvider TYPE)
     if(_native_provider_kind STREQUAL "SHARED_LIBRARY")
         # CMake/macOS keep the last repeated dylib entry, so nominal library
         # ordering alone cannot protect this choice from bundled older copies.
         target_link_options(iiMultimodalAgentImages BEFORE PRIVATE
-            "LINKER:-needed_library,$<TARGET_FILE:iiFileProvider::Native>")
+            "LINKER:-needed_library,$<TARGET_FILE:iiFileProvider::iiFileProvider>")
     endif()
 endif()
 set_target_properties(iiMultimodalAgentImages PROPERTIES
@@ -82,23 +91,28 @@ set_target_properties(iiMultimodalAgentImages PROPERTIES
     CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
     VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     INSTALL_RPATH_USE_LINK_PATH TRUE)
+# Internal Unicode implementation. CLI utilities and tests use the same
+# translation unit, without adding private regex symbols to the SDK ABI.
+add_library(iiMultimodalAgentText OBJECT src/AgentText.cpp)
+set_target_properties(iiMultimodalAgentText PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
+target_link_libraries(iiMultimodalAgentText PRIVATE iiSDKCore::Runtime iiJson::iiJson ICU::uc ICU::i18n)
 add_library(iiMultimodalAgent SHARED ${_agent_sources}
+    $<TARGET_OBJECTS:iiMultimodalAgentText>
     src/Agent/Tools/MultimodalTools.cpp
-    src/providers/ImageLoader.cpp
-    resources/skills.qrc)
+    src/providers/ImageLoader.cpp)
 add_dependencies(iiMultimodalAgent iiMultimodalAgentImages)
 add_library(iiMultimodalAgent::iiMultimodalAgent ALIAS iiMultimodalAgent)
 target_compile_features(iiMultimodalAgent PUBLIC cxx_std_23)
 target_compile_definitions(iiMultimodalAgent PRIVATE IIMULTIMODALAGENT_BUILDING_LIBRARY
     IIMULTIMODALAGENT_IMAGE_PLUGIN_NAME="$<TARGET_FILE_NAME:iiMultimodalAgentImages>")
 target_link_libraries(iiMultimodalAgent
-    PRIVATE "$<LINK_ONLY:iiFileProvider::Native>"
-    PUBLIC iiLocalLLM::iiLocalLLM iiDecision::iiDecision
+    PUBLIC iiFileProvider::iiFileProvider iiJson::iiJson iiLocalLLM::iiLocalLLM iiDecision::iiDecision
         iiMultimodalAgentImageTypes iiAudioGen::iiAudioGen iiVoiceOver::iiVoiceOver iiSDKCore::Runtime
-    PRIVATE iiFileProvider::iiFileProvider iiNetwork::iiNetwork Threads::Threads ${CMAKE_DL_LIBS})
+    PUBLIC iiNetwork::iiNetwork
+    PRIVATE ICU::uc ICU::i18n ZLIB::ZLIB OpenSSL::Crypto Threads::Threads ${CMAKE_DL_LIBS})
 if(APPLE AND _native_provider_kind STREQUAL "SHARED_LIBRARY")
     target_link_options(iiMultimodalAgent BEFORE PUBLIC
-        "LINKER:-needed_library,$<TARGET_FILE:iiFileProvider::Native>")
+        "LINKER:-needed_library,$<TARGET_FILE:iiFileProvider::iiFileProvider>")
 endif()
 target_include_directories(iiMultimodalAgent PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
@@ -106,7 +120,7 @@ target_include_directories(iiMultimodalAgent PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/cpp-httplib")
 set_target_properties(iiMultimodalAgent PROPERTIES
-    AUTOMOC ON AUTORCC ON CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
+    CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN YES VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     INSTALL_RPATH_USE_LINK_PATH TRUE)
@@ -127,7 +141,7 @@ include(cmake/PermissionParsers.cmake)
 
 add_executable(iiMultimodalAgentD tools/service_main.cpp)
 add_executable(iiMultimodalAgentService tools/service_main.cpp)
-add_executable(iimagent tools/client_main.cpp tools/IpcClient.cpp)
+add_executable(iimagent tools/client_main.cpp)
 add_executable(iimagent-rag tools/rag_main.cpp)
 add_executable(iiMultimodalAgentPlugins tools/plugins_main.cpp)
 set_target_properties(iiMultimodalAgentService PROPERTIES OUTPUT_NAME iimagent-service)
@@ -140,9 +154,12 @@ if(UNIX)
 endif()
 foreach(_entrypoint IN LISTS _agent_entrypoints)
     if(_entrypoint STREQUAL "iimagent")
-        target_link_libraries(${_entrypoint} PRIVATE Qt6::Core Qt6::Network)
+        target_link_libraries(${_entrypoint} PRIVATE iiLocalLLM::iiLocalLLM)
     else()
-        target_link_libraries(${_entrypoint} PRIVATE iiMultimodalAgent::iiMultimodalAgent)
+        target_link_libraries(${_entrypoint} PRIVATE iiMultimodalAgent::iiMultimodalAgent ICU::uc ICU::i18n)
+    endif()
+    if(_entrypoint MATCHES "iiMultimodalAgent(McpServer|D|Service)$")
+        target_sources(${_entrypoint} PRIVATE $<TARGET_OBJECTS:iiMultimodalAgentText>)
     endif()
     target_compile_definitions(${_entrypoint} PRIVATE IILOCALLLM_APP_VERSION="${PROJECT_VERSION}")
     set_target_properties(${_entrypoint} PROPERTIES CXX_EXTENSIONS OFF INSTALL_RPATH_USE_LINK_PATH TRUE)
@@ -182,8 +199,6 @@ if(NOT EMSCRIPTEN)
     install(FILES src/python/iiquestion_presentation.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
 endif()
 install(FILES src/python/iimagent_skills.py DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/python)
-install(DIRECTORY src/Legacy/qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/legacy/qml
-    FILES_MATCHING PATTERN "*.qml")
 install(FILES catalog/harness-parity.json README.md LICENSE THIRD_PARTY_NOTICES.md
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiMultimodalAgent/docs
@@ -203,3 +218,6 @@ write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/iiMultimodalAgentCo
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/iiMultimodalAgentConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/iiMultimodalAgentConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiMultimodalAgent COMPONENT FailureDiagnostics)
+
+export(EXPORT iiMultimodalAgentFailureDiagnosticsTargets NAMESPACE iiMultimodalAgent::)
+export(EXPORT iiMultimodalAgentTargets NAMESPACE iiMultimodalAgent::)

@@ -1,4 +1,23 @@
-#include <iiFileProviderDevice.h>
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#include <iiSDKCore/Core/Text/Arguments.h>
+#include <iiSDKCore/Core/Text/Number.h>
+#include <set>
+#include <AgentText.h>
+#include <iiFileProviderCompatibility.h>
+#include <PathInfo.h>
+#include <cassert>
+#include <iiJson/Document.h>
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <iiFileProviderNative.h>
+#include <FileOperations.h>
+#include <string>
+#include <vector>
+#include <cstdint>
+#include <chrono>
+#include <filesystem>
+#include <memory>
 #include "iiMultimodalAgent/agent/McpServer.h"
 #include "iiMultimodalAgent/agent/McpConnections.h"
 #include "iiMultimodalAgent/agent/PluginRuntime.h"
@@ -16,10 +35,6 @@
 #include "MultimodalConfig.h"
 #include "GraphQLConfig.h"
 #include "CommandHookConfig.h"
-#include <QtCore/QCommandLineParser>
-#include <QtCore/QCoreApplication>
-#include <QtCore/QFileInfo>
-#include <QtCore/QTimer>
 #include <cmath>
 #include <csignal>
 #include <iostream>
@@ -32,10 +47,10 @@ void interrupt(int) { interrupted.store(true,std::memory_order_relaxed); }
 }
 
 int main(int argc, char** argv) {
-    QCoreApplication app(argc, argv); app.setApplicationName("iillm-mcp"); app.setApplicationVersion(IILOCALLLM_APP_VERSION);
-    QCommandLineParser parser; parser.setApplicationDescription("iiLocalLLM C++ MCP stdio or authenticated local HTTP server");
-    parser.addHelpOption(); parser.addVersionOption();
-    parser.addOptions({{{"w", "workspace"}, "Existing workspace to expose.", "path"},
+    try {
+        const std::vector<ii::core::Option> optionsSpec={
+            {"help","Display usage","","","h"},{"version","Display version","","","v"},
+            {"workspace", "Existing workspace to expose.", "path", "", "w"},
         {"allow", "Allow a tool permission rule, e.g. Write(src/**), Bash(git status:*) or Skill(review); repeat for more rules. Read-only tools are allowed by default.", "pattern"},
         {"permission-settings", "Private host configuration outside the workspace for layered permission settings.", "file"},
         {"permission-requests", "Private host JSON outside the workspace enabling app permission requests.", "file"},
@@ -91,197 +106,200 @@ int main(int argc, char** argv) {
         {"context", "Local model context tokens.", "tokens", "4096"},
         {"max-tokens", "Generated tokens per agent turn.", "tokens", "512"},
         {"temperature", "Agent sampling temperature.", "number", "0.7"},
-        {"request-timeout", "Maximum MCP request duration in milliseconds.", "milliseconds", "60000"}});
-    parser.process(app);
-    try {
-        if (parser.isSet("apps-dir") && parser.isSet("no-apps"))
+        {"request-timeout", "Maximum MCP request duration in milliseconds.", "milliseconds", "60000"}};
+        const auto parser=ii::core::parse_arguments(std::vector<std::string>(argv+1,argv+argc),optionsSpec);
+        if(parser.present("version")) {std::cout<<"iimagent-mcp "<<IILOCALLLM_APP_VERSION<<'\n';return 0;}
+        if(parser.present("help")){
+            std::cout<<"Agent MCP stdio or authenticated HTTP server\n"<<ii::core::option_help(optionsSpec);
+            return parser.present("help")?0:2;
+        }
+        if (parser.present("apps-dir") && parser.present("no-apps"))
             throw std::runtime_error("--apps-dir and --no-apps cannot be combined");
-        if (parser.isSet("apps-dir") && parser.value("apps-dir").isEmpty())
+        if (parser.present("apps-dir") && parser.get("apps-dir").empty())
             throw std::runtime_error("--apps-dir requires a nonempty directory");
-        const auto workspace = QFileInfo(parser.value("workspace")).canonicalFilePath();
-        if (!parser.isSet("workspace") || workspace.isEmpty() || !QFileInfo(workspace).isDir())
+        const auto workspace = iiFileProvider::fsio::PathInfo(parser.get("workspace")).canonical();
+        if (!parser.present("workspace") || workspace.empty() || !iiFileProvider::fsio::PathInfo(workspace).directory())
             throw iiLocalLLM::Error(iiLocalLLM::ErrorCode::InvalidArgument, "--workspace must name an existing directory");
-        QJsonObject modelOptions;
-        if (parser.isSet("model-options")) {
-            if (!parser.isSet("model") || !parser.isSet("models"))
+        ii::json::Object modelOptions;
+        if (parser.present("model-options")) {
+            if (!parser.present("model") || !parser.present("models"))
                 throw std::runtime_error("--model-options requires --model and --models");
             // Validate the host-owned file before creating Service or its catalog.
             // Report only the option name, never backend values or file contents.
             try {
-                const auto path = parser.value("model-options");
-                const auto canonical = QFileInfo(path).canonicalFilePath();
-                if (canonical.isEmpty() || iiLocalLLMClient::containsPath(workspace, canonical))
+                const auto path = parser.get("model-options");
+                const auto canonical = iiFileProvider::fsio::PathInfo(path).canonical();
+                if (canonical.empty() || iiLocalLLMClient::containsPath(workspace, canonical))
                     throw std::runtime_error("Model options must be outside the workspace");
-                QJsonParseError error;
-                const auto document = QJsonDocument::fromJson(iiLocalLLMClient::readPrivateFile(path), &error);
-                if (error.error != QJsonParseError::NoError || !document.isObject())
+                
+                const auto document = ii::json::read_document(iiLocalLLMClient::readPrivateFile(path)).value_or(ii::json::Item{});
+                if (!document.is_object())
                     throw std::runtime_error("Model options must be a JSON object");
                 modelOptions = document.object();
             } catch (const std::exception&) {
                 throw std::runtime_error("Invalid --model-options file: require a private regular JSON object file outside the workspace, at most 65536 bytes");
             }
         }
-        auto profiles=iiLocalLLMClient::profileConfig(parser.value("agent-profiles"),parser.isSet("no-agent-profiles"));
+        auto profiles=iiLocalLLMClient::profileConfig(parser.get("agent-profiles"),parser.present("no-agent-profiles"));
         iiMultimodalAgent::agent::discoverAgentProfiles(workspace,profiles.profiles);
-        auto positive = [&](const char* option, int maximum) { bool ok; const int value = parser.value(option).toInt(&ok);
+        auto positive = [&](const char* option, int maximum) { bool ok; const int value = agent_text::decimal<int>(parser.get(option),&ok);
             if (!ok || value < 1 || value > maximum) throw std::runtime_error(std::string("Invalid --") + option); return value; };
         const int contextTokens = positive("context", 1048576), maxTokens = positive("max-tokens", 1048576);
         const int timeout = positive("request-timeout", 3600000);
-        bool ok; const double temperature = parser.value("temperature").toDouble(&ok);
-        if (!ok || !std::isfinite(temperature) || temperature < 0 || temperature > 2 || maxTokens >= contextTokens)
+        const double temperature=ii::core::parse_decimal(parser.get("temperature")).value_or(-1);
+        if (!std::isfinite(temperature) || temperature < 0 || temperature > 2 || maxTokens >= contextTokens)
             throw std::runtime_error("Invalid sampling or context limits");
-        const bool http = parser.isSet("http-port");
-        const auto statePath = parser.value("state");
+        const bool http = parser.present("http-port");
+        const auto statePath = parser.get("state");
         iiMultimodalAgent::mcp::HttpServerOptions transport;
         transport.maxStreams = positive("max-streams", 256);
         transport.maxControlStreams = positive("max-control-streams", 64);
         transport.maxStreamsPerSession = positive("max-streams-per-session", 4096);
         if (transport.maxStreamsPerSession < 2) throw std::runtime_error("Invalid --max-streams-per-session");
-        if (!http && (parser.isSet("max-streams") || parser.isSet("max-control-streams") || parser.isSet("max-streams-per-session")))
+        if (!http && (parser.present("max-streams") || parser.present("max-control-streams") || parser.present("max-streams-per-session")))
             throw std::runtime_error("HTTP stream capacity options require --http-port");
-        quint16 port = 0; QString privateState; std::unique_ptr<iiFileProvider::LockFile> stateLock;
+        std::uint16_t port = 0; std::string privateState; std::unique_ptr<iiFileProvider::native::FileLease> stateLock;
         if (http) {
-            if (!parser.isSet("credentials") || !parser.isSet("state"))
+            if (!parser.present("credentials") || !parser.present("state"))
                 throw std::runtime_error("HTTP requires --credentials and --state");
-            const auto value = parser.value("http-port").toUInt(&ok);
-            if (!ok || value > 65535) throw std::runtime_error("--http-port must be an integer in [0, 65535]");
-            port = quint16(value);
-            transport.authenticate = iiLocalLLMClient::mcpCredentials(parser.value("credentials"), workspace);
+            const auto value = ii::core::parse_integer<unsigned>(parser.get("http-port")).value_or(65536);
+            if (value > 65535) throw std::runtime_error("--http-port must be an integer in [0, 65535]");
+            port = std::uint16_t(value);
+            transport.authenticate = iiLocalLLMClient::mcpCredentials(parser.get("credentials"), workspace);
             transport.allowedOrigins = parser.values("origin");
-        } else if (parser.isSet("credentials") || parser.isSet("origin")) {
+        } else if (parser.present("credentials") || parser.present("origin")) {
             throw std::runtime_error("Credentials and origins require --http-port");
         }
-        if (parser.isSet("state")) {
-            if (parser.isSet("sessions") || parser.isSet("artifacts"))
+        if (parser.present("state")) {
+            if (parser.present("sessions") || parser.present("artifacts"))
                 throw std::runtime_error("Use --state instead of --sessions or --artifacts");
-            if (statePath.trimmed().isEmpty() || !iiFileProvider::Directory().mkpath(statePath)) throw std::runtime_error("Cannot create MCP state directory");
-            privateState = QFileInfo(statePath).canonicalFilePath();
-            if (privateState.isEmpty() || iiLocalLLMClient::containsPath(workspace, privateState)
+            if (ii::core::trim_ascii(statePath).empty() || !iiFileProvider::fsio::ensureDirectory(statePath)) throw std::runtime_error("Cannot create MCP state directory");
+            privateState = iiFileProvider::fsio::PathInfo(statePath).canonical();
+            if (privateState.empty() || iiLocalLLMClient::containsPath(workspace, privateState)
                 || iiLocalLLMClient::containsPath(privateState, workspace))
                 throw std::runtime_error("MCP state and workspace must be disjoint");
-            if (!QFile::setPermissions(privateState, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner))
+            if (!iiFileProvider::fsio::setMode(privateState, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write | std::filesystem::perms::owner_exec))
                 throw std::runtime_error("Cannot make MCP state private");
-            stateLock = std::make_unique<iiFileProvider::LockFile>(iiFileProvider::Directory(privateState).filePath("mcp.lock")); stateLock->setStaleLockTime(0);
-            if (!stateLock->tryLock(0)) throw std::runtime_error("MCP state is already owned or inaccessible");
+            stateLock = std::make_unique<iiFileProvider::native::FileLease>(iiFileProvider::fsio::PathInfo(privateState).join("mcp.lock")); if (!stateLock->acquire()) throw std::runtime_error("MCP state is already owned or inaccessible");
         }
         namespace a = iiMultimodalAgent::agent;
-        QList<a::PermissionRule> rules,hostRules;
-        for (const auto& value : parser.values("allow")) rules.append({value, a::PermissionBehavior::Allow});
-        const bool agent = parser.isSet("model");
-        if(parser.isSet("multimodal-config") && !agent)throw std::runtime_error("--multimodal-config requires --model");
-        if(!agent&&parser.isSet("no-file-checkpoints"))throw std::runtime_error("--no-file-checkpoints requires --model");
-        if(!agent&&(parser.isSet("worktree-config")||parser.isSet("no-worktrees")))throw std::runtime_error("Worktree options require --model");
-        if(!agent&&parser.isSet("lsp-config"))throw std::runtime_error("--lsp-config requires --model");
-        if(!agent&&parser.isSet("plugins"))throw std::runtime_error("--plugins requires --model");
-        if(!agent&&(parser.isSet("web-model")||parser.isSet("web-private-origin")))throw std::runtime_error("WebFetch options require --model");
-        if(parser.isSet("auto-dream")&&(!agent||parser.isSet("no-memory")||parser.isSet("no-session-history")))
+        std::vector<a::PermissionRule> rules,hostRules;
+        for (const auto& value : parser.values("allow")) rules.push_back({value, a::PermissionBehavior::Allow});
+        const bool agent = parser.present("model");
+        if(parser.present("multimodal-config") && !agent)throw std::runtime_error("--multimodal-config requires --model");
+        if(!agent&&parser.present("no-file-checkpoints"))throw std::runtime_error("--no-file-checkpoints requires --model");
+        if(!agent&&(parser.present("worktree-config")||parser.present("no-worktrees")))throw std::runtime_error("Worktree options require --model");
+        if(!agent&&parser.present("lsp-config"))throw std::runtime_error("--lsp-config requires --model");
+        if(!agent&&parser.present("plugins"))throw std::runtime_error("--plugins requires --model");
+        if(!agent&&(parser.present("web-model")||parser.present("web-private-origin")))throw std::runtime_error("WebFetch options require --model");
+        if(parser.present("auto-dream")&&(!agent||parser.present("no-memory")||parser.present("no-session-history")))
             throw std::runtime_error("--auto-dream requires --model, project memory and session history");
         if (agent) {
-            hostRules.append({"iiLocalLLM.agent.run", a::PermissionBehavior::Allow});
-            hostRules.append({"iiLocalLLM.agent.clear", a::PermissionBehavior::Allow});
-            hostRules.append({"iiLocalLLM.agent.fork", a::PermissionBehavior::Allow});
-            hostRules.append({"iiLocalLLM.agent.checkpoints.create", a::PermissionBehavior::Allow});
-            hostRules.append({"iiLocalLLM.agent.checkpoints.rewind", a::PermissionBehavior::Allow}); // Inner RewindFiles checks file policy and approval.
+            hostRules.push_back({"iiLocalLLM.agent.run", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.clear", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.fork", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.checkpoints.create", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.checkpoints.rewind", a::PermissionBehavior::Allow}); // Inner RewindFiles checks file policy and approval.
             // The inner native Agent/AgentStop call still evaluates host policy.
-            hostRules.append({"iiLocalLLM.agent.agents.run", a::PermissionBehavior::Allow});
-            hostRules.append({"iiLocalLLM.agent.agents.stop", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.agents.run", a::PermissionBehavior::Allow});
+            hostRules.push_back({"iiLocalLLM.agent.agents.stop", a::PermissionBehavior::Allow});
         }
-        if(parser.isSet("permission-settings")&&parser.value("permission-settings").isEmpty())throw std::runtime_error("--permission-settings requires a file");
-        if(parser.isSet("permission-requests")&&parser.value("permission-requests").isEmpty())throw std::runtime_error("--permission-requests requires a file");
-        const auto permissionRequests=iiLocalLLMClient::permissionRequestsConfig(parser.value("permission-requests"),workspace);
-        if(parser.isSet("procedures")&&parser.value("procedures").isEmpty())throw std::runtime_error("--procedures requires a file");
-        auto procedureOptions=iiLocalLLMClient::proceduresConfig(parser.value("procedures"),workspace);
+        if(parser.present("permission-settings")&&parser.get("permission-settings").empty())throw std::runtime_error("--permission-settings requires a file");
+        if(parser.present("permission-requests")&&parser.get("permission-requests").empty())throw std::runtime_error("--permission-requests requires a file");
+        const auto permissionRequests=iiLocalLLMClient::permissionRequestsConfig(parser.get("permission-requests"),workspace);
+        if(parser.present("procedures")&&parser.get("procedures").empty())throw std::runtime_error("--procedures requires a file");
+        auto procedureOptions=iiLocalLLMClient::proceduresConfig(parser.get("procedures"),workspace);
         procedureOptions.maxRecordBytes=std::min(procedureOptions.maxRecordBytes,4*1024*1024);
-        if(parser.isSet("procedures")&&!parser.isSet("model"))throw std::runtime_error("--procedures requires --model");
-        if(parser.isSet("decision")&&parser.value("decision").isEmpty())throw std::runtime_error("--decision requires a file");
-        if(parser.isSet("decision")&&!parser.isSet("model"))throw std::runtime_error("--decision requires --model");
-        const auto decisionOptions=iiLocalLLMClient::decisionConfig(parser.value("decision"),workspace);
-        auto policy=iiLocalLLMClient::permissionConfig(parser.value("permission-settings"),workspace,rules,hostRules,parser.values("add-dir"),permissionRequests?a::PermissionMode::Default:a::PermissionMode::DontAsk);
-        if(parser.isSet("hooks")&&parser.value("hooks").isEmpty())throw std::runtime_error("--hooks requires a file");
-        const auto hooks=iiLocalLLMClient::commandHookConfig(parser.value("hooks"),workspace,agent);
+        if(parser.present("procedures")&&!parser.present("model"))throw std::runtime_error("--procedures requires --model");
+        if(parser.present("decision")&&parser.get("decision").empty())throw std::runtime_error("--decision requires a file");
+        if(parser.present("decision")&&!parser.present("model"))throw std::runtime_error("--decision requires --model");
+        const auto decisionOptions=iiLocalLLMClient::decisionConfig(parser.get("decision"),workspace);
+        auto policy=iiLocalLLMClient::permissionConfig(parser.get("permission-settings"),workspace,rules,hostRules,parser.values("add-dir"),permissionRequests?a::PermissionMode::Default:a::PermissionMode::DontAsk);
+        if(parser.present("hooks")&&parser.get("hooks").empty())throw std::runtime_error("--hooks requires a file");
+        const auto hooks=iiLocalLLMClient::commandHookConfig(parser.get("hooks"),workspace,agent);
         std::shared_ptr<a::ShellTasks> shells;
-#if defined(Q_OS_UNIX) && !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
-        if (!parser.isSet("no-background")) shells = std::make_shared<a::ShellTasks>(workspace,
-            !privateState.isEmpty() ? iiFileProvider::Directory(privateState).filePath("shells") : iiFileProvider::Directory(workspace).filePath(".iilocal-llm/shells"));
+#if (defined(__unix__) || defined(__APPLE__)) && !TARGET_OS_IPHONE && !defined(__ANDROID__)
+        if (!parser.present("no-background")) shells = std::make_shared<a::ShellTasks>(workspace,
+            !privateState.empty() ? iiFileProvider::fsio::PathInfo(privateState).join("shells") : iiFileProvider::fsio::PathInfo(workspace).join(".iilocal-llm/shells"));
 #endif
         a::McpConnectionOptions connectionOptions; connectionOptions.workingDirectory = workspace;
-        for (const auto& path : parser.values("mcp-config")) connectionOptions.configFiles.append(QFileInfo(path).absoluteFilePath());
-        if (parser.isSet("mcp-project")) connectionOptions.configFiles.append(".mcp.json");
-        connectionOptions.deferTools = !parser.isSet("mcp-eager");
-#if defined(Q_OS_UNIX) && !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
-        if (!parser.isSet("no-apps")) connectionOptions.localApplicationsDirectory = iiMultimodalAgent::mcp::localApplicationsDirectory();
+        for (const auto& path : parser.values("mcp-config")) connectionOptions.configFiles.push_back(iiFileProvider::fsio::PathInfo(path).absolute());
+        if (parser.present("mcp-project")) connectionOptions.configFiles.push_back(".mcp.json");
+        connectionOptions.deferTools = !parser.present("mcp-eager");
+#if (defined(__unix__) || defined(__APPLE__)) && !TARGET_OS_IPHONE && !defined(__ANDROID__)
+        if (!parser.present("no-apps")) connectionOptions.localApplicationsDirectory = iiMultimodalAgent::mcp::localApplicationsDirectory();
 #endif
-        if (parser.isSet("apps-dir")) connectionOptions.localApplicationsDirectory = QFileInfo(parser.value("apps-dir")).absoluteFilePath();
-        QStringList privatePaths{privateState.isEmpty()?iiFileProvider::Directory(workspace).filePath(".iilocal-llm"):privateState};
+        if (parser.present("apps-dir")) connectionOptions.localApplicationsDirectory = iiFileProvider::fsio::PathInfo(parser.get("apps-dir")).absolute();
+        std::vector<std::string> privatePaths{privateState.empty()?iiFileProvider::fsio::PathInfo(workspace).join(".iilocal-llm"):privateState};
         std::shared_ptr<a::PluginRuntime> plugins;
-        if(parser.isSet("plugins")){
-            if(parser.value("plugins").isEmpty())throw std::runtime_error("--plugins requires a store");
-            a::PluginStore store({QFileInfo(parser.value("plugins")).absoluteFilePath()});
+        if(parser.present("plugins")){
+            if(parser.get("plugins").empty())throw std::runtime_error("--plugins requires a store");
+            a::PluginStore store({iiFileProvider::fsio::PathInfo(parser.get("plugins")).absolute()});
             a::CommandHookOptions hooks;hooks.workingDirectory=workspace;
-            plugins=std::make_shared<a::PluginRuntime>(store.snapshot(),hooks);privatePaths.append(store.directory());
+            plugins=std::make_shared<a::PluginRuntime>(store.snapshot(),hooks);privatePaths.push_back(store.directory());
         }
         for(const auto& key:{"credentials","permission-settings","permission-requests","procedures","decision","multimodal-config","graphql-config","agent-profiles","model-options","sessions","artifacts","hooks","lsp-config","worktree-config"})
-            if(parser.isSet(key))privatePaths.append(parser.value(key));
-        for(const auto& file:connectionOptions.configFiles)privatePaths.append(iiFileProvider::Directory::isAbsolutePath(file)?file:iiFileProvider::Directory(workspace).filePath(file));
-        if(!connectionOptions.localApplicationsDirectory.isEmpty())privatePaths.append(connectionOptions.localApplicationsDirectory);
+            if(parser.present(key))privatePaths.push_back(parser.get(key));
+        for(const auto& file:connectionOptions.configFiles)privatePaths.push_back(iiFileProvider::fsio::path(file).is_absolute()?file:iiFileProvider::fsio::PathInfo(workspace).join(file));
+        if(!connectionOptions.localApplicationsDirectory.empty())privatePaths.push_back(connectionOptions.localApplicationsDirectory);
         auto registry = std::make_shared<a::ToolRegistry>(); a::registerWorkspaceTools(*registry, workspace, shells,privatePaths);
-        if(parser.isSet("graphql-config"))registry->add(a::graphQLTool(iiLocalLLMClient::graphQLConfig(parser.value("graphql-config"),workspace)));
+        if(parser.present("graphql-config"))registry->add(a::graphQLTool(iiLocalLLMClient::graphQLConfig(parser.get("graphql-config"),workspace)));
         std::unique_ptr<a::McpConnections> connections;
-        if (!plugins && (!connectionOptions.configFiles.isEmpty() || !connectionOptions.localApplicationsDirectory.isEmpty()))
+        if (!plugins && (!connectionOptions.configFiles.empty() || !connectionOptions.localApplicationsDirectory.empty()))
             connections = std::make_unique<a::McpConnections>(registry, std::move(connectionOptions));
         std::unique_ptr<iiLocalLLM::Service> service;
         a::McpServerOptions options; options.workingDirectory = workspace; options.appId = "com.iisacc.iiLocalLLM";
         options.tools.hooks=hooks;
         options.permissionRequests=permissionRequests;
-        options.artifactsDirectory = !privateState.isEmpty() ? iiFileProvider::Directory(privateState).filePath("artifacts")
-            : parser.isSet("artifacts") ? parser.value("artifacts") : iiFileProvider::Directory(workspace).filePath(".iilocal-llm/artifacts");
+        options.artifactsDirectory = !privateState.empty() ? iiFileProvider::fsio::PathInfo(privateState).join("artifacts")
+            : parser.present("artifacts") ? parser.get("artifacts") : iiFileProvider::fsio::PathInfo(workspace).join(".iilocal-llm/artifacts");
         if (agent) {
-            if (!parser.isSet("models") || !parser.value("model").startsWith("model://")) throw std::runtime_error("--model requires a model:// URI and --models catalog");
-            iiLocalLLM::ServiceOptions serviceOptions; serviceOptions.modelsDirectory = parser.value("models"); serviceOptions.defaultContextTokens = contextTokens;
+            if (!parser.present("models") || !parser.get("model").starts_with("model://")) throw std::runtime_error("--model requires a model:// URI and --models catalog");
+            iiLocalLLM::ServiceOptions serviceOptions; serviceOptions.modelsDirectory = parser.get("models"); serviceOptions.defaultContextTokens = contextTokens;
             service = std::make_unique<iiLocalLLM::Service>(serviceOptions);
-            if (parser.isSet("model-options"))
-                (void)service->loadModel({parser.value("model"), contextTokens, modelOptions}).get();
+            if (parser.present("model-options"))
+                (void)service->loadModel({parser.get("model"), contextTokens, modelOptions}).get();
             a::EngineOptions engineOptions;
             engineOptions.decision=decisionOptions;
             engineOptions.procedures=std::make_shared<a::Procedures>(procedureOptions);
             engineOptions.hooks=hooks;
-            engineOptions.taskToolsEnabled = !parser.isSet("no-tasks");
-            engineOptions.planToolsEnabled = !parser.isSet("no-plan-mode");
-            engineOptions.userQuestionsEnabled = !parser.isSet("no-user-questions");
-            engineOptions.projectMemoryEnabled = !parser.isSet("no-memory");
-            engineOptions.memoryRecall.enabled = !parser.isSet("no-memory-recall");
-            engineOptions.memoryExtraction.enabled = !parser.isSet("no-memory-extraction");
-            engineOptions.sessionHistoryEnabled = !parser.isSet("no-session-history");
-            engineOptions.fileCheckpointsEnabled = !parser.isSet("no-file-checkpoints");
-            engineOptions.worktrees.enabled=!parser.isSet("no-worktrees");
-            if(parser.isSet("worktree-config")) {
-                if(parser.isSet("no-worktrees"))throw std::runtime_error("Worktree configuration conflicts with disabled worktrees");
-                QJsonParseError parse;const auto json=QJsonDocument::fromJson(iiLocalLLMClient::readPrivateFile(parser.value("worktree-config")),&parse);
-                if(parse.error!=QJsonParseError::NoError||!json.isObject())throw std::runtime_error("Invalid worktree host configuration");
+            engineOptions.taskToolsEnabled = !parser.present("no-tasks");
+            engineOptions.planToolsEnabled = !parser.present("no-plan-mode");
+            engineOptions.userQuestionsEnabled = !parser.present("no-user-questions");
+            engineOptions.projectMemoryEnabled = !parser.present("no-memory");
+            engineOptions.memoryRecall.enabled = !parser.present("no-memory-recall");
+            engineOptions.memoryExtraction.enabled = !parser.present("no-memory-extraction");
+            engineOptions.sessionHistoryEnabled = !parser.present("no-session-history");
+            engineOptions.fileCheckpointsEnabled = !parser.present("no-file-checkpoints");
+            engineOptions.worktrees.enabled=!parser.present("no-worktrees");
+            if(parser.present("worktree-config")) {
+                if(parser.present("no-worktrees"))throw std::runtime_error("Worktree configuration conflicts with disabled worktrees");
+                const auto json=ii::json::read_document(iiLocalLLMClient::readPrivateFile(parser.get("worktree-config"))).value_or(ii::json::Item{});
+                if(!json.is_object())throw std::runtime_error("Invalid worktree host configuration");
                 engineOptions.worktrees=a::worktreeOptionsFromJson(json.object());
             }
-            if(parser.isSet("lsp-config")) {
-                QJsonParseError parse;const auto json=QJsonDocument::fromJson(iiLocalLLMClient::readPrivateFile(parser.value("lsp-config")),&parse);
-                if(parse.error!=QJsonParseError::NoError||!json.isObject())throw std::runtime_error("Invalid LSP host configuration");
+            if(parser.present("lsp-config")) {
+                const auto json=ii::json::read_document(iiLocalLLMClient::readPrivateFile(parser.get("lsp-config"))).value_or(ii::json::Item{});
+                if(!json.is_object())throw std::runtime_error("Invalid LSP host configuration");
                 engineOptions.lsp=a::lspOptionsFromJson(json.object());
             }
             engineOptions.lsp.protectedPaths=privatePaths;
-            engineOptions.webFetchEnabled = !parser.isSet("no-web-fetch");
-            engineOptions.webFetch.model = parser.value("web-model");
+            engineOptions.webFetchEnabled = !parser.present("no-web-fetch");
+            engineOptions.webFetch.model = parser.get("web-model");
             engineOptions.webFetch.privateOrigins = parser.values("web-private-origin");
-            engineOptions.memoryDream.automatic = parser.isSet("auto-dream");
-            engineOptions.memoryRecall.model = parser.value("memory-recall-model");
-            engineOptions.userQuestions.previewFormat = parser.value("question-preview");
-            engineOptions.skills.enabled = !parser.isSet("no-skills");
+            engineOptions.memoryDream.automatic = parser.present("auto-dream");
+            engineOptions.memoryRecall.model = parser.get("memory-recall-model");
+            engineOptions.userQuestions.previewFormat = parser.get("question-preview");
+            engineOptions.skills.enabled = !parser.present("no-skills");
             engineOptions.skills.directories = parser.values("skills-dir");
-            engineOptions.sessionsDirectory = !privateState.isEmpty() ? iiFileProvider::Directory(privateState).filePath("sessions")
-                : parser.isSet("sessions") ? parser.value("sessions") : iiFileProvider::Directory(workspace).filePath(".iilocal-llm/sessions");
-            if(parser.isSet("multimodal-config")) {
-                if(parser.value("multimodal-config").isEmpty())throw std::runtime_error("--multimodal-config requires a file");
-                engineOptions.multimodal=iiLocalLLMClient::multimodalConfig(parser.value("multimodal-config"),workspace);
-                const auto generated=iiFileProvider::Directory(engineOptions.sessionsDirectory).filePath("generated");
-                if(!iiFileProvider::Directory().mkpath(generated))throw std::runtime_error("Cannot create generated media directory");
-                engineOptions.multimodal.outputDirectory=std::filesystem::path(generated.toStdU16String());
+            engineOptions.sessionsDirectory = !privateState.empty() ? iiFileProvider::fsio::PathInfo(privateState).join("sessions")
+                : parser.present("sessions") ? parser.get("sessions") : iiFileProvider::fsio::PathInfo(workspace).join(".iilocal-llm/sessions");
+            if(parser.present("multimodal-config")) {
+                if(parser.get("multimodal-config").empty())throw std::runtime_error("--multimodal-config requires a file");
+                engineOptions.multimodal=iiLocalLLMClient::multimodalConfig(parser.get("multimodal-config"),workspace);
+                const auto generated=iiFileProvider::fsio::PathInfo(engineOptions.sessionsDirectory).join("generated");
+                if(!iiFileProvider::fsio::ensureDirectory(generated))throw std::runtime_error("Cannot create generated media directory");
+                engineOptions.multimodal.outputDirectory=iiFileProvider::fsio::path(generated);
             }
             auto model = std::make_shared<a::ServiceModel>(*service);
             if(plugins){
@@ -289,35 +307,34 @@ int main(int argc, char** argv) {
                 connections=std::make_unique<a::McpConnections>(registry,std::move(connectionOptions));
                 options.tools.hooks=engineOptions.hooks;
             }
-            if (!privateState.isEmpty() && !parser.isSet("no-subagents")) {
+            if (!privateState.empty() && !parser.present("no-subagents")) {
                 auto subagents=profiles; subagents.workingDirectory = workspace;
-                subagents.stateDirectory = iiFileProvider::Directory(privateState).filePath("subagents");
+                subagents.stateDirectory = iiFileProvider::fsio::PathInfo(privateState).join("subagents");
                 subagents.maxRuntimeMs = timeout; subagents.generation.maxTokens = maxTokens; subagents.generation.temperature = temperature;
                 a::Subagents::attach(engineOptions,std::make_shared<a::Subagents>(model, registry, policy, engineOptions, subagents));
             }
-            if(!privateState.isEmpty()&&!parser.isSet("no-teams")){
+            if(!privateState.empty()&&!parser.present("no-teams")){
                 a::TeamsOptions config;config.workingDirectory=workspace;config.profiles=profiles.profiles;config.definitions=profiles.definitions;
-                config.autoClaimTasks=!parser.isSet("no-team-task-claim");
+                config.autoClaimTasks=!parser.present("no-team-task-claim");
                 config.allowedModels=profiles.allowedModels;config.modelAliases=profiles.modelAliases;config.maxRuntimeMs=timeout;config.generation.maxTokens=maxTokens;config.generation.temperature=temperature;
                 a::Teams::attach(engineOptions,std::make_shared<a::Teams>(model,registry,policy,engineOptions,config));
             }
             options.engine = std::make_shared<a::Engine>(model, registry, policy, engineOptions);
-            options.model = parser.value("model"); options.generation.maxTokens = maxTokens; options.generation.temperature = temperature;
+            options.model = parser.get("model"); options.generation.maxTokens = maxTokens; options.generation.temperature = temperature;
         }
-        if (!agent && !parser.isSet("no-tasks"))
-            options.taskStore = std::make_shared<a::TaskStore>(!privateState.isEmpty() ? iiFileProvider::Directory(privateState).filePath("tasks")
-                : iiFileProvider::Directory(workspace).filePath(".iilocal-llm/tasks"));
+        if (!agent && !parser.present("no-tasks"))
+            options.taskStore = std::make_shared<a::TaskStore>(!privateState.empty() ? iiFileProvider::fsio::PathInfo(privateState).join("tasks")
+                : iiFileProvider::fsio::PathInfo(workspace).join(".iilocal-llm/tasks"));
         auto server = a::mcpServerOptions(registry, policy, std::move(options)); server.requestTimeoutMs = timeout;
         if (http) {
             // All configured clients share this explicitly selected workspace
             // and policy. Reuse the bridge's cross-connection tool locks.
-            iiMultimodalAgent::mcp::HttpServer listener([server](const QString&) { return server; }, std::move(transport));
-            if (!listener.listen(port)) throw std::runtime_error(listener.errorString().toStdString());
-            std::cout << QJsonDocument(QJsonObject{{"endpoint", listener.endpoint().toString()}}).toJson(QJsonDocument::Compact).constData() << std::endl;
+            iiMultimodalAgent::mcp::HttpServer listener([server](const std::string&) { return server; }, std::move(transport));
+            if (!listener.listen(port)) throw std::runtime_error(listener.errorString());
+            std::cout << ii::json::serialize(ii::json::Object{{"endpoint", listener.endpoint()}}).data() << std::endl;
             std::signal(SIGINT, interrupt); std::signal(SIGTERM, interrupt);
-            QTimer shutdown;
-            QObject::connect(&shutdown, &QTimer::timeout, &app, [&] { if (interrupted) app.quit(); });
-            shutdown.start(100); return app.exec();
+            while(!interrupted)std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            listener.close();return 0;
         }
         std::signal(SIGINT, interrupt);std::signal(SIGTERM, interrupt);
         iiLocalLLM::CancellationToken cancellation;

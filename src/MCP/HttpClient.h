@@ -1,24 +1,26 @@
 #pragma once
+
+#include <string>
+#include <map>
+
 #include <iiMultimodalAgent/mcp/Client.h>
-#include <QtCore/QMap>
-#include <QtCore/QUrl>
 
 namespace iiMultimodalAgent::mcp {
 class IIMULTIMODALAGENT_EXPORT HttpError : public Error {
 public:
-    HttpError(int statusCode, QByteArray wwwAuthenticate = {});
+    HttpError(int statusCode, std::string wwwAuthenticate = {});
     int statusCode() const noexcept { return status_; }
-    QByteArray wwwAuthenticate() const { return challenge_; }
+    std::string wwwAuthenticate() const { return challenge_; }
 private:
     int status_;
-    QByteArray challenge_;
+    std::string challenge_;
 };
 struct HttpOptions : ClientLimits {
-    QUrl endpoint;
-    QMap<QByteArray, QByteArray> headers;
+    std::string endpoint;
+    std::map<std::string, std::string> headers;
     // Host-owned credentials, read afresh for each HTTP exchange on the I/O thread.
     // Must return promptly; OAuth discovery/interactive flows belong to the host.
-    std::function<QByteArray()> bearerToken;
+    std::function<std::string()> bearerToken;
     bool allowInsecureHttp = false; // HTTP loopback is always allowed.
     bool listenForNotifications = true;
     int reconnectDelayMs = 1000;

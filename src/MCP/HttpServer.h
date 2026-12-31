@@ -1,13 +1,18 @@
 #pragma once
+
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <cstdint>
+
 #include <iiMultimodalAgent/mcp/Server.h>
-#include <QtCore/QUrl>
 
 namespace iiMultimodalAgent::mcp {
 struct HttpServerOptions {
     // Required host-owned authentication. Return a stable principal, empty to
     // reject, or throw on provider failure. Called for every HTTP exchange.
-    std::function<QString(const QByteArray& bearerToken)> authenticate;
-    QStringList allowedOrigins;
+    std::function<std::string(const std::string& bearerToken)> authenticate;
+    std::vector<std::string> allowedOrigins;
     int maxSessions = 32;
     int maxStreams = 64;
     int maxStreamsPerSession = 64;
@@ -25,11 +30,11 @@ struct HttpServerOptions {
     int maxControlStreams = 4; // Separate global active and per-session retained control-stream limits.
 };
 struct HttpServerNotification {
-    QString sessionId;
-    QString principal;
-    QJsonObject message;
+    std::string sessionId;
+    std::string principal;
+    ii::json::Object message;
 };
-using HttpServerFactory = std::function<ServerOptions(const QString& principal)>;
+using HttpServerFactory = std::function<ServerOptions(const std::string& principal)>;
 // Authenticated 2025 Streamable HTTP on 127.0.0.1/mcp. The factory scopes
 // tools/policy/engines to a trusted principal; sessions are separately isolated.
 // listen/close/port/endpoint/errorString are serial lifecycle operations.
@@ -40,14 +45,14 @@ public:
     ~HttpServer();
     HttpServer(const HttpServer&) = delete;
     HttpServer& operator=(const HttpServer&) = delete;
-    bool listen(quint16 port = 0);
-    quint16 port() const;
-    QUrl endpoint() const;
-    QString errorString() const;
+    bool listen(std::uint16_t port = 0);
+    std::uint16_t port() const;
+    std::string endpoint() const;
+    std::string errorString() const;
     void close();
-    QStringList sessionIds(const QString& principal = {}) const;
-    void notify(const QString& sessionId, QString method, QJsonObject params = {});
-    QList<HttpServerNotification> takeNotifications();
+    std::vector<std::string> sessionIds(const std::string& principal = {}) const;
+    void notify(const std::string& sessionId, std::string method, ii::json::Object params = {});
+    std::vector<HttpServerNotification> takeNotifications();
 private:
     class Impl;
     std::unique_ptr<Impl> d;

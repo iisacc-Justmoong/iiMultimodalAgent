@@ -1,7 +1,7 @@
 """Qualify native notebook edits over real transports against Jupyter's schema.
 
 Test-only dependencies: nbformat==5.11.1 and (for --official-stdio) mcp==1.26.0.
-The production tools use C++/Qt and do not execute notebook code.
+The production tools use C++23 and do not execute notebook code.
 """
 from contextlib import contextmanager
 from copy import deepcopy

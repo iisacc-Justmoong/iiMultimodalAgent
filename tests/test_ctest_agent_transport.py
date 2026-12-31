@@ -31,12 +31,12 @@ class AgentTransportCTestContract(unittest.TestCase):
         source = (ROOT / "tests/agent_transport_tests.cpp").read_text()
         cmake = (ROOT / "tests/CMakeTests.cmake").read_text()
         self.assertIn('IIMULTIMODALAGENT_TEST_RESOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/resources"', cmake)
-        self.assertIn('QTemporaryDir ipcDirectory{QStringLiteral(IIMULTIMODALAGENT_TEST_RESOURCE_ROOT "/ipc-XXXXXX")}', source)
-        self.assertLess(source.index("QTemporaryDir ipcDirectory"), source.index("std::unique_ptr<LocalIpcServer> ipc"))
-        self.assertIn('ipc->listen(ipcDirectory.filePath("s"))', source)
+        self.assertIn('agent_ctest::Workspace ipcDirectory{iiFileProvider::fsio::path(IIMULTIMODALAGENT_TEST_RESOURCE_ROOT)}', source)
+        self.assertLess(source.index("agent_ctest::Workspace ipcDirectory"), source.index("std::unique_ptr<LocalIpcServer> ipc"))
+        self.assertIn('ipc->listen(ipcDirectory.join("s"))', source)
         self.assertIn('ipcDirectory.isValid()', source)
-        self.assertIn('agent transport IPC workspace:', source)
-        self.assertIn('agent transport IPC listening:', source)
+        self.assertIn('agent transport IPC workspace ', source)
+        self.assertIn('agent transport IPC endpoint ', source)
 
     def test_each_transport_case_is_available_separately(self):
         cmake = (ROOT / "tests/CMakeTests.cmake").read_text()

@@ -1,10 +1,15 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/ProjectMemory.h>
 
 namespace iiMultimodalAgent::agent {
 struct MemoryRecallOptions {
     bool enabled = true; // Active only when the host enables project memory.
-    QString model; // Empty selects the conversation's local model.
+    std::string model; // Empty selects the conversation's local model.
     int timeoutMs = 30000;
     int maxSelectedFiles = 5;
     int maxInputBytes = 64 * 1024;
@@ -19,12 +24,12 @@ struct MemoryRecallOptions {
 class IIMULTIMODALAGENT_EXPORT MemoryRecall {
 public:
     MemoryRecall(std::shared_ptr<ProjectMemory>,std::shared_ptr<Model>,MemoryRecallOptions = {});
-    QJsonObject select(const QString& workspace,const QString& model,const QString& query,
-        const QList<Message>& visible = {},const CancellationToken& = {}) const;
-    QList<Message> attach(QJsonObject& selection,const ToolContext&,const QList<Message>& visible = {}) const;
+    ii::json::Object select(const std::string& workspace,const std::string& model,const std::string& query,
+        const std::vector<Message>& visible = {},const CancellationToken& = {}) const;
+    std::vector<Message> attach(ii::json::Object& selection,const ToolContext&,const std::vector<Message>& visible = {}) const;
     bool enabled() const;
-    static QStringList observedPaths(const QList<Message>&);
-    static QStringList recentSuccessfulTools(const QList<Message>&);
+    static std::vector<std::string> observedPaths(const std::vector<Message>&);
+    static std::vector<std::string> recentSuccessfulTools(const std::vector<Message>&);
 private:
     std::shared_ptr<ProjectMemory> memory_;
     std::shared_ptr<Model> model_;

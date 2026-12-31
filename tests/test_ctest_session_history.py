@@ -22,7 +22,7 @@ class SessionHistoryCTestContract(unittest.TestCase):
             "cursorsAreSingleUseBoundedAndExpiring",
         ):
             self.assertIn(f'runner.run("{case}"', source)
-        self.assertIn('QDir::temp().filePath("history-XXXXXX")', source)
+        self.assertIn('agent_ctest::Workspace root', source)
         self.assertNotRegex(source, r"\b(?:QTest|QSignalSpy|QAbstractItemModelTester)\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
 
     def test_build_and_consumer_targets_do_not_link_qttest(self):

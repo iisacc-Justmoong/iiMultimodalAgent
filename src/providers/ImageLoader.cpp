@@ -1,3 +1,4 @@
+#include <string>
 #if defined(_WIN32)
 # include <windows.h>
 #else
@@ -40,7 +41,7 @@ ImageEntryV2 imageEntry() {
         const auto symbol=GetProcAddress(module,"iimagent_native_image_v2");
 #else
         const auto module=dlopen(path.c_str(),RTLD_NOW|RTLD_LOCAL);
-        if(!module)throw Error(ErrorCode::RuntimeUnavailable,QStringLiteral("Cannot load the packaged native image adapter: ")+QString::fromUtf8(dlerror()));
+        if(!module)throw Error(ErrorCode::RuntimeUnavailable,std::string("Cannot load the packaged native image adapter: ")+std::string(dlerror()));
         const auto symbol=dlsym(module,"iimagent_native_image_v2");
 #endif
         if(!symbol)throw Error(ErrorCode::RuntimeUnavailable,"Native image adapter ABI is unavailable");

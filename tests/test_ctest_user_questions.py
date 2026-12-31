@@ -14,7 +14,7 @@ class UserQuestionsCTestContract(unittest.TestCase):
                 self.assertIn(f'runner.run("{case}"',text)
         for row in ROWS:self.assertIn('"'+row+'"',text)
         self.assertNotRegex(text,r"\bQTest\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
-        self.assertIn('foreignRejected',text);self.assertIn('ScopedDeferredDeletes',text)
+        self.assertIn('foreignRejected',text);self.assertIn('#include "EventWait.h"',text)
     def test_target_does_not_link_qttest(self):
         text=(ROOT/"tests/CMakeTests.cmake").read_text();link=re.search(r"target_link_libraries\(iiMultimodalAgentUserQuestionsTests\s+([^)]*)\)",text)
         self.assertIsNotNone(link);self.assertNotIn("Qt6::Test",link.group(1));self.assertIn('user_questions_ctest_contract',text)

@@ -1,9 +1,14 @@
+#include "../ConsumerWorkspace.h"
+#include <PathInfo.h>
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <iiJson/Document.h>
+#include <FileOperations.h>
+#include <string>
+#include <vector>
+#include <chrono>
+#include <memory>
 #include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiMultimodalAgent>
-#include <QtCore/QCoreApplication>
-#include <QtCore/QTemporaryDir>
-#include <QtCore/QDir>
-#include <QtCore/QJsonDocument>
 #include <atomic>
 #include <iostream>
 #include <condition_variable>
@@ -29,16 +34,16 @@ struct Planner final : a::Model {
         return next(request);
     }
 };
-bool offered(const a::ModelRequest& request, const QString& name) {
+bool offered(const a::ModelRequest& request, const std::string& name) {
     return std::any_of(request.tools.begin(), request.tools.end(),
                        [&](const auto& t) { return t.name == name; });
 }
-a::ModelReply call(QString tool, QString argument = {}) {
+a::ModelReply call(std::string tool, std::string argument = {}) {
     return {{}, {{{}, tool, {{"argument", argument}}}}};
 }
 struct Host {
-    QTemporaryDir root;
-    QString workspace = root.filePath("workspace");
+    agent_ctest::Workspace root;
+    std::string workspace = root.join("workspace");
     ii::runtime::Runtime core{{.workers = 1, .capacity = 8}};
     ii::runtime::EventLoop loop;
     std::shared_ptr<Planner> model = std::make_shared<Planner>();
@@ -46,8 +51,8 @@ struct Host {
     std::shared_ptr<a::PermissionPolicy> policy = std::make_shared<a::RulePolicy>(a::PermissionMode::Bypass);
     a::EngineOptions options;
     Host() {
-        CHECK(root.isValid() && QDir().mkpath(workspace));
-        options.sessionsDirectory = root.filePath("sessions");
+        CHECK(root.isValid() && iiFileProvider::fsio::ensureDirectory(workspace));
+        options.sessionsDirectory = root.join("sessions");
         options.skills.enabled = false;
         options.projectContext.enabled = false;
         options.compaction.automatic = false;
@@ -102,11 +107,11 @@ void mixedRun() {
                                       {h::Kind::pointer, "application/json", "{\"pointer\":2}"}};
     auto r = engine.runMounted(a::withInputs({s.id}, input), mount).result.get();
     if (r.status != a::RunStatus::Completed)
-        std::cerr << r.errorMessage.toStdString() << '\n';
+        std::cerr << r.errorMessage << '\n';
     CHECK(r.status == a::RunStatus::Completed && r.text == "done" && r.turns == 4);
     CHECK(host.core.stats().workers == 2 && approvals == 1 && hooks == 3);
     CHECK(engine.session(s.id).messages.size() == 8);
-    CHECK(a::pendingToolCalls(engine.session(s.id).messages).isEmpty());
+    CHECK(a::pendingToolCalls(engine.session(s.id).messages).empty());
     CHECK(mount->execute(h::Observe{}).snapshot->stats.workers == 2);
     host.model->next = [](const auto& req) -> a::ModelReply {
         CHECK(!offered(req, "runtime.inspect") && !offered(req, "runtime.resize") &&
@@ -130,7 +135,7 @@ void permissions() {
             approved = true;
             a::PermissionResponse r{mode == 0 ? a::PermissionBehavior::Deny : a::PermissionBehavior::Allow};
             if (mode == 2)
-                r.updatedArguments = QJsonObject{{"argument", "3"}};
+                r.updatedArguments = ii::json::Object{{"argument", "3"}};
             return r;
         };
         if (mode == 3)
@@ -140,8 +145,8 @@ void permissions() {
                 CHECK(!offered(req, "runtime.resize"));
                 return {"filtered"};
             }
-            if (req.messages.last().role == a::MessageRole::Tool) {
-                CHECK(req.messages.last().isError);
+            if (req.messages.back().role == a::MessageRole::Tool) {
+                CHECK(req.messages.back().isError);
                 return {"rejected"};
             }
             return call("runtime.resize", "2");
@@ -187,11 +192,11 @@ void controlProposal() {
         if (mode == 2)
             host.options.toolFilter = [](const auto& d) { return d.name != "runtime.resize"; };
         host.model->next = [&](const auto& req) -> a::ModelReply {
-            if (req.messages.last().role != a::MessageRole::Tool)
+            if (req.messages.back().role != a::MessageRole::Tool)
                 return call("vendor.adjust");
-            CHECK(req.messages.last().isError == (mode != 0));
+            CHECK(req.messages.back().isError == (mode != 0));
             if (mode == 0)
-                CHECK(req.messages.last().text == "proposed\nworkers=2");
+                CHECK(req.messages.back().text == "proposed\nworkers=2");
             return {"done"};
         };
         a::Engine engine(host.model, host.registry, host.policy, host.options);
@@ -228,10 +233,10 @@ void mountedPlugin(const char* path) {
             CHECK(offered(req, "test.plugin"));
             return call("test.plugin", "broken");
         case 2:
-            CHECK(req.messages.last().isError);
+            CHECK(req.messages.back().isError);
             return call("test.plugin", "request");
         case 3:
-            CHECK(!req.messages.last().isError && req.messages.last().text == "1\nworkers=2");
+            CHECK(!req.messages.back().isError && req.messages.back().text == "1\nworkers=2");
             return {"resized"};
         default:
             CHECK(!offered(req, "test.plugin"));
@@ -244,7 +249,7 @@ void mountedPlugin(const char* path) {
     CHECK(reviews == 1 && host.core.stats().workers == 2);
     CHECK(mount->execute(h::Remove{"test.plugin"}).status == h::Status::ready);
     CHECK(engine.runMounted({session.id, "continue"}, mount).result.get().text == "removed");
-    CHECK(calls == 4 && a::pendingToolCalls(engine.session(session.id).messages).isEmpty());
+    CHECK(calls == 4 && a::pendingToolCalls(engine.session(session.id).messages).empty());
 }
 
 // Device-free process regression. Confirm the host sees the exact reviewed label, an altered
@@ -280,15 +285,15 @@ void processReview() {
             case 1:
                 return call("process.inspect");
             case 2:
-                CHECK(req.messages.last().text.contains("Save"));
+                CHECK(req.messages.back().text.contains("Save"));
                 return call("process.act", "1.1");
             case 3:
-                CHECK(req.messages.last().isError == changed);
+                CHECK(req.messages.back().isError == changed);
                 return {"first"};
             case 4:
                 return call("process.act", "1.1");
             default:
-                CHECK(req.messages.last().isError);
+                CHECK(req.messages.back().isError);
                 return {"stale"};
             }
         };
@@ -329,13 +334,13 @@ void rejectedObservation() {
             case 1:
                 return call("process.inspect");
             case 2:
-                CHECK(req.messages.last().text.contains("Save"));
+                CHECK(req.messages.back().text.contains("Save"));
                 return call("process.inspect");
             case 3:
-                CHECK(req.messages.last().isError);
+                CHECK(req.messages.back().isError);
                 return call("process.act", oversized ? "2.1" : "1.1");
             default:
-                CHECK(req.messages.last().isError);
+                CHECK(req.messages.back().isError);
                 return {"expired"};
             }
         };
@@ -383,7 +388,7 @@ void cancellation() {
     CHECK(conflict.errorCode == iiMultimodalAgent::ErrorCode::ModelInUse);
     CHECK(observed.snapshot && observed.snapshot->monitoring && denied.status == h::Status::busy);
     CHECK(mount->execute(h::Remove{"test.wait"}).status == h::Status::ready);
-    CHECK(a::pendingToolCalls(engine.session(first.id).messages).isEmpty());
+    CHECK(a::pendingToolCalls(engine.session(first.id).messages).empty());
 }
 
 // Durable runs must retain the pre-existing default economic gate and native input contract.
@@ -410,17 +415,17 @@ void inputsAndGate() {
     }
     CHECK(rejected);
     auto request = a::withInputs({s.id}, inputs, [](auto&) {
-        return QJsonArray{QJsonObject{
+        return ii::json::Array{ii::json::Object{
             {"type", "image"}, {"mimeType", "image/png"}, {"data", "aW1hZ2U="}, {"timestamp_ms", 0}}};
     });
-    CHECK(request.content.size() == 3 && request.content.first().toObject()["data"] == "aW1hZ2U=");
+    CHECK(request.content.size() == 3 && request.content.front().object()["data"] == "aW1hZ2U=");
     auto result = engine.runMounted(request, mount).result.get();
     CHECK(result.status == a::RunStatus::Deferred && calls == 0);
-    CHECK(engine.session(s.id).messages.isEmpty());
+    CHECK(engine.session(s.id).messages.empty());
 }
 } // namespace
 int main(int argc, char** argv) try {
-    QCoreApplication app(argc, argv);
+    
     if (argc == 2) {
         mountedPlugin(argv[1]);
         return 0;

@@ -1,4 +1,9 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <cstdint>
+
 
 #include <iiMultimodalAgent/agent/Tools.h>
 #include <functional>
@@ -9,17 +14,17 @@ namespace iiMultimodalAgent::agent {
 // The host extracts and supplies text. A caption or transcript is text, not
 // proof that this component has inspected the corresponding media bytes.
 struct KnowledgePage {
-    QString locator; // Host-owned page, time range, canvas object, or other locator.
-    QString text;
+    std::string locator; // Host-owned page, time range, canvas object, or other locator.
+    std::string text;
 };
 struct KnowledgeSource {
-    QString id, title, uri, revision, kind;
-    QList<KnowledgePage> pages;
+    std::string id, title, uri, revision, kind;
+    std::vector<KnowledgePage> pages;
 };
 struct KnowledgeHit {
-    QString sourceId, title, sourceUri, revision, kind, locator, sha256, text;
+    std::string sourceId, title, sourceUri, revision, kind, locator, sha256, text;
     int page = 0; // One-based index into the submitted pages.
-    qint64 startByte = 0, endByte = 0; // UTF-8 byte interval in the submitted page.
+    std::int64_t startByte = 0, endByte = 0; // UTF-8 byte interval in the submitted page.
     double rankingScore = 0; // Retriever-specific ranking signal, not a calibrated probability.
 };
 
@@ -27,7 +32,7 @@ class IIMULTIMODALAGENT_EXPORT KnowledgeRetriever {
 public:
     virtual ~KnowledgeRetriever() = default;
     // Implementations may be called concurrently and must cooperate with cancellation.
-    virtual QList<KnowledgeHit> search(const QString& query, int limit,
+    virtual std::vector<KnowledgeHit> search(const std::string& query, int limit,
                                        const CancellationToken& = {}) const = 0;
 };
 
@@ -35,22 +40,22 @@ public:
 // Updates are process-locked and atomically replace the JSON snapshot.
 class IIMULTIMODALAGENT_EXPORT KnowledgeIndex final : public KnowledgeRetriever {
 public:
-    explicit KnowledgeIndex(QString absoluteFilePath);
-    QString storagePath() const;
+    explicit KnowledgeIndex(std::string absoluteFilePath);
+    std::string storagePath() const;
     void upsert(const KnowledgeSource&, const CancellationToken& = {});
-    bool remove(const QString& sourceId, const CancellationToken& = {});
+    bool remove(const std::string& sourceId, const CancellationToken& = {});
     // A point-in-time chunk snapshot, including pages with no lexical match.
-    QList<KnowledgeHit> chunks(const CancellationToken& = {}) const;
-    QList<KnowledgeHit> chunks(int maxCodeUnits, int overlapCodeUnits, const CancellationToken& = {}) const;
-    QList<KnowledgeHit> search(const QString&, int limit,
+    std::vector<KnowledgeHit> chunks(const CancellationToken& = {}) const;
+    std::vector<KnowledgeHit> chunks(int maxCodeUnits, int overlapCodeUnits, const CancellationToken& = {}) const;
+    std::vector<KnowledgeHit> search(const std::string&, int limit,
                                const CancellationToken& = {}) const override;
 private:
-    QString path_;
+    std::string path_;
 };
 
-IIMULTIMODALAGENT_EXPORT QJsonObject toJson(const KnowledgeSource&);
-IIMULTIMODALAGENT_EXPORT KnowledgeSource knowledgeSourceFromJson(const QJsonObject&);
-IIMULTIMODALAGENT_EXPORT QJsonObject toJson(const KnowledgeHit&);
+IIMULTIMODALAGENT_EXPORT ii::json::Object toJson(const KnowledgeSource&);
+IIMULTIMODALAGENT_EXPORT KnowledgeSource knowledgeSourceFromJson(const ii::json::Object&);
+IIMULTIMODALAGENT_EXPORT ii::json::Object toJson(const KnowledgeHit&);
 
 struct EvidenceJudgment {
     long double relevance = 0, answerability = 0;
@@ -61,13 +66,13 @@ struct RagOptions {
     long double minRelevance = 0.7L, minAnswerability = 0.8L;
     // Optional trusted, calibrated host scorer. When absent, lexical matches
     // are presented without asserting relevance or answerability probabilities.
-    std::function<EvidenceJudgment(const QString&, const KnowledgeHit&, const CancellationToken&)> score;
+    std::function<EvidenceJudgment(const std::string&, const KnowledgeHit&, const CancellationToken&)> score;
 };
 enum class RagStatus { Answered, InsufficientEvidence, InvalidCitations };
 struct RagResult {
     RagStatus status = RagStatus::InsufficientEvidence;
-    QString text;
-    QList<KnowledgeHit> evidence; // Evidence supplied to the model, not claim-level verification.
+    std::string text;
+    std::vector<KnowledgeHit> evidence; // Evidence supplied to the model, not claim-level verification.
     int attempts = 0;
     bool decisionGateUsed = false;
     Usage usage;
@@ -78,7 +83,7 @@ struct RagResult {
 class IIMULTIMODALAGENT_EXPORT Rag final {
 public:
     Rag(std::shared_ptr<const KnowledgeRetriever>, std::shared_ptr<Model>, RagOptions = {});
-    RagResult answer(const QString& query, const QString& modelName,
+    RagResult answer(const std::string& query, const std::string& modelName,
                      const CancellationToken& = {}) const;
 private:
     std::shared_ptr<const KnowledgeRetriever> retriever_;
@@ -89,7 +94,7 @@ private:
 // The authorizer is mandatory and evaluates every invocation. It must enforce
 // tenant/session ownership; workspace equality alone is not tenant isolation.
 IIMULTIMODALAGENT_EXPORT Tool knowledgeSearchTool(
-    std::shared_ptr<const KnowledgeRetriever>, QString workspace,
+    std::shared_ptr<const KnowledgeRetriever>, std::string workspace,
     std::function<bool(const ToolContext&)> authorize, bool deferred = false);
 
 } // namespace iiMultimodalAgent::agent

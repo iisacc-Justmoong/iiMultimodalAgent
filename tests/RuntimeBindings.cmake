@@ -1,8 +1,8 @@
 add_executable(iiMultimodalAgentRuntimeBindingsTests "${CMAKE_CURRENT_LIST_DIR}/runtime_bindings.cpp")
 target_link_libraries(iiMultimodalAgentRuntimeBindingsTests PRIVATE
-    iiMultimodalAgent::iiMultimodalAgent iiFileProvider::Native iiLocalDiffusion::iiLocalDiffusion ${CMAKE_DL_LIBS})
+    iiMultimodalAgent::iiMultimodalAgent iiFileProvider::iiFileProvider iiLocalDiffusion::iiLocalDiffusion ${CMAKE_DL_LIBS})
 add_test(NAME iiMultimodalAgent.runtime_bindings COMMAND iiMultimodalAgentRuntimeBindingsTests
-    "$<TARGET_FILE:iiFileProvider::Native>" "$<TARGET_FILE:iiLocalLLM::iiLocalLLM>"
+    "$<TARGET_FILE:iiFileProvider::iiFileProvider>" "$<TARGET_FILE:iiLocalLLM::iiLocalLLM>"
     "$<TARGET_FILE:iiLocalDiffusion::iiLocalDiffusion>" "$<TARGET_FILE:iiAudioGen::iiAudioGen>"
     "$<TARGET_FILE:iiVoiceOver::iiVoiceOver>" "$<TARGET_FILE:iiMultimodalAgent::iiMultimodalAgent>")
 set_tests_properties(iiMultimodalAgent.runtime_bindings PROPERTIES TIMEOUT 600)

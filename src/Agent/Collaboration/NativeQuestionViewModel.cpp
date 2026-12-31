@@ -1,3 +1,8 @@
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <string>
+#include <string_view>
+#include <vector>
+#include <memory>
 #include "NativeQuestionViewModel.h"
 #include <iiSDKCore/Core/Text/Utf8.h>
 
@@ -10,7 +15,7 @@
 
 namespace iiMultimodalAgent::agent::presentation {
 namespace {
-// UTF-8 encodings of the Unicode White_Space characters used by QString::trimmed.
+// UTF-8 encodings of the Unicode White_Space characters used by std::string::trimmed.
 std::size_t spaceBytes(std::string_view text, std::size_t at) {
     const auto c = static_cast<unsigned char>(text[at]);
     if (c == ' ' || (c >= '\t' && c <= '\r')) return 1;

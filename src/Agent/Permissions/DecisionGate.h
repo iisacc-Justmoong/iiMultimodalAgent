@@ -55,7 +55,7 @@ struct DecisionReport {
     std::vector<DecisionAssessment> assessments;
     bool execute()const noexcept{return !selectedCandidateId.empty();}
 };
-// Pure C++23 probability/value policy. No GUI, transport or Qt dependency.
+// Pure C++23 probability/value policy. Independent of the display and transport.
 class IIMULTIMODALAGENT_EXPORT DecisionGate final {
 public:
     explicit DecisionGate(DecisionOptions = {});

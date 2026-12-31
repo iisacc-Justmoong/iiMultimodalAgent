@@ -1,7 +1,7 @@
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <thread>
+#include <iiJson/Document.h>
 #include <iiMultimodalAgent/agent/ObjectTools.h>
-#include <QtCore/QCoreApplication>
-#include <QtCore/QPointer>
-#include <QtCore/QThread>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -9,7 +9,8 @@
 namespace iiMultimodalAgent::agent {
 namespace {
 struct BoundObject {
-    QPointer<QObject> owner; // Dereferenced only on the application's thread.
+    std::weak_ptr<void> lifetime;
+    std::thread::id owner;
     ObjectToolHandler handler;
 };
 struct Dispatch {
@@ -19,25 +20,24 @@ struct Dispatch {
     ToolResult result;
     std::exception_ptr failure;
 };
-ToolResult invoke(const BoundObject& bound, const QJsonObject& arguments, const ToolContext& context) {
+ToolResult invoke(const BoundObject& bound, const ii::json::Object& arguments, const ToolContext& context) {
     context.cancellation.throwIfCancelled();
-    if (!bound.owner || bound.owner->thread() != QThread::currentThread())
+    if (bound.lifetime.expired() || bound.owner != std::this_thread::get_id())
         throw Error(ErrorCode::RuntimeUnavailable, "Application controller is no longer available on the application thread");
-    return bound.handler(*bound.owner, arguments, context);
+    return bound.handler(arguments,context);
 }
 }
-Tool objectTool(QObject* owner, ToolDefinition definition, ObjectToolHandler handler, int timeoutMs) {
-    auto* application = QCoreApplication::instance();
-    if (!application || QThread::currentThread() != application->thread() || !owner
-        || owner->thread() != application->thread() || !handler || timeoutMs < 1 || timeoutMs > 300000)
+Tool objectTool(ii::runtime::CallbackScope& owner, ToolDefinition definition, ObjectToolHandler handler, int timeoutMs) {
+    auto application=owner.events.sender();
+    if (!handler || timeoutMs < 1 || timeoutMs > 300000)
         throw Error(ErrorCode::InvalidArgument, "Object tools must be bound on the application thread with a live controller");
-    auto bound = std::make_shared<BoundObject>(BoundObject{owner, std::move(handler)});
+    auto bound = std::make_shared<BoundObject>(BoundObject{owner.lifetime(), std::this_thread::get_id(), std::move(handler)});
     Tool tool; tool.definition = std::move(definition);
-    tool.execute = [application, bound, timeoutMs](const QJsonObject& arguments, const ToolContext& context) {
+    tool.execute = [application, bound, timeoutMs](const ii::json::Object& arguments, const ToolContext& context) {
         context.cancellation.throwIfCancelled();
-        if (QThread::currentThread() == application->thread()) return invoke(*bound, arguments, context);
+        if (std::this_thread::get_id() == bound->owner) return invoke(*bound, arguments, context);
         auto dispatch = std::make_shared<Dispatch>();
-        if (!QMetaObject::invokeMethod(application, [bound, dispatch, arguments, context] {
+        if (!application.post([bound, dispatch, arguments, context] {
                 { std::lock_guard lock(dispatch->mutex);
                   if (dispatch->abandoned) return;
                   dispatch->started = true; }
@@ -47,7 +47,7 @@ Tool objectTool(QObject* owner, ToolDefinition definition, ObjectToolHandler han
                 { std::lock_guard lock(dispatch->mutex);
                   dispatch->result = std::move(result); dispatch->failure = failure; dispatch->done = true; }
                 dispatch->wake.notify_all();
-            }, Qt::QueuedConnection))
+            }))
             throw Error(ErrorCode::RuntimeUnavailable, "Could not queue the application tool");
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
         std::unique_lock lock(dispatch->mutex);

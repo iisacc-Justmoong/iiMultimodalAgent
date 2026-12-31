@@ -1,14 +1,21 @@
+#include "NativeFixture.h"
+#include <format>
+#include <iiFileProviderNativeDevice.h>
+#include <PathInfo.h>
+#include <iiJson/Document.h>
+#include <iiFileProviderNative.h>
+#include <FileOperations.h>
+#include <string>
+#include <vector>
+#include <chrono>
+#include <AgentFiles.h>
 #include <iiMultimodalAgent/agent/WebFetch.h>
 #include <iiMultimodalAgent/agent/Tools.h>
 #include <iiMultimodalAgent/agent/Engine.h>
 #include <iiMultimodalAgent/agent/Api.h>
 #include <iiMultimodalAgent/agent/McpServer.h>
-#include <QtCore/QJsonDocument>
-#include <QtCore/QTemporaryDir>
-#include <QtCore/QThread>
 #include "CTestSupport.h"
-#include "QtEventWait.h"
-#include <QCoreApplication>
+#include "EventWait.h"
 #include "../third_party/cpp-httplib/httplib.h"
 #include <atomic>
 #include <mutex>
@@ -27,37 +34,37 @@ struct Endpoint {
         thread=std::thread([this]{server.listen_after_bind();});server.wait_until_ready();
     }
     ~Endpoint(){server.stop();thread.join();}
-    QString origin()const{return QString("http://127.0.0.1:%1").arg(port);}
-    QString url(QString path="/page")const{return origin()+path;}
+    std::string origin()const{return std::format("http://127.0.0.1:{}",port);}
+    std::string url(std::string path="/page")const{return origin()+path;}
     void set(std::function<void(const httplib::Request&,httplib::Response&)> f){std::lock_guard lock(mutex);handler=std::move(f);}
 };
 class Model final:public a::Model {
 public:
-    a::ModelRequest request;std::atomic<int> calls=0;bool bad=false,slow=false;int budget=0;QString pageUrl;
-    a::ModelReply generate(const a::ModelRequest& r,const CancellationToken& t,const std::function<bool(const QString&)>&)override {
-        if(!r.systemPromptOnly&&!pageUrl.isEmpty()) {
-            if(r.messages.last().role==a::MessageRole::Tool)return {"ANSWER "+r.messages.last().text,{},{10,5}};
+    a::ModelRequest request;std::atomic<int> calls=0;bool bad=false,slow=false;int budget=0;std::string pageUrl;
+    a::ModelReply generate(const a::ModelRequest& r,const CancellationToken& t,const std::function<bool(const std::string&)>&)override {
+        if(!r.systemPromptOnly&&!pageUrl.empty()) {
+            if(r.messages.back().role==a::MessageRole::Tool)return {"ANSWER "+r.messages.back().text,{},{10,5}};
             return {{},{{"fetch","WebFetch",{{"url",pageUrl},{"prompt","Read facts"}}}},{20,9}};
         }
-        request=r;++calls;while(slow&&!t.isCancelled())QThread::msleep(1);t.throwIfCancelled();
+        request=r;++calls;while(slow&&!t.isCancelled())std::this_thread::sleep_for(std::chrono::milliseconds(1));t.throwIfCancelled();
         if(bad)return {{},{{"forbidden","Bash",{{"command","touch bad"}}}}};
-        const auto p=QJsonDocument::fromJson(r.messages.last().text.toUtf8()).object();
-        return {p["prompt"].toString()+"\n"+p["content"].toString(),{},Usage{40,7,4}};
+        const auto p=ii::json::read_document(r.messages.back().text).value_or(ii::json::Item{}).object();
+        return {p["prompt"].text()+"\n"+p["content"].text(),{},Usage{40,7,4}};
     }
-    std::optional<ContextBudget> measure(const a::ModelRequest& r,const CancellationToken&)override {if(!budget)return std::nullopt;return ContextBudget{r.messages.last().text.size(),budget};}
+    std::optional<ContextBudget> measure(const a::ModelRequest& r,const CancellationToken&)override {if(!budget)return std::nullopt;return ContextBudget{std::int64_t(r.messages.back().text.size()),budget};}
 };
 class IsoFallbackModel final:public a::Model {
 public:
-    QString origin; bool sawSkill = false;
+    std::string origin; bool sawSkill = false;
     a::ModelReply generate(const a::ModelRequest& request,const CancellationToken& token,const TextCallback&) override {
         token.throwIfCancelled();
         if (request.systemPromptOnly) {
-            const auto page=QJsonDocument::fromJson(request.messages.last().text.toUtf8()).object();
-            return {page["content"].toString(),{}};
+            const auto page=ii::json::read_document(request.messages.back().text).value_or(ii::json::Item{}).object();
+            return {page["content"].text(),{}};
         }
         for(const auto& message:request.messages)
             if(message.text.contains("Find installation media")&&message.text.contains("Debian arm64"))sawSkill=true;
-        const auto& last=request.messages.last();
+        const auto& last=request.messages.back();
         if(last.role!=a::MessageRole::Tool)
             return {{},{{"search","WebFetch",{{"url",origin+"/search?q=Debian%20arm64%20ISO"},{"prompt","Find the official result"}}}}};
         if(last.isError)return {"Search failed: "+last.text,{}};
@@ -67,14 +74,14 @@ public:
     }
 };
 a::WebFetchOptions options(const Endpoint& e){a::WebFetchOptions o;o.privateOrigins={e.origin()};o.model="fixture";return o;}
-a::ToolContext context(QString id="owner"){a::ToolContext c;c.sessionId=id;return c;}
-QJsonObject args(const QString& url,QString prompt="Extract facts"){return {{"url",url},{"prompt",prompt}};}
+a::ToolContext context(std::string id="owner"){a::ToolContext c;c.sessionId=id;return c;}
+ii::json::Object args(const std::string& url,std::string prompt="Extract facts"){return {{"url",url},{"prompt",prompt}};}
 }
-class WebFetchTests:public QObject {
+class WebFetchTests {
 public:
     void builtinIsoSkillCanUseWebFetchFallback() {
-        Endpoint e;QTemporaryDir root{QDir::current().filePath("iso-web-XXXXXX")};
-        const auto work=root.filePath("work");QDir().mkpath(work);
+        Endpoint e;agent_ctest::Workspace root;
+        const auto work=root.join("work");iiFileProvider::fsio::ensureDirectory(work);
         e.set([](const auto& req,auto& res){
             if(req.path=="/search")res.set_content("<a href='/official'>Publisher installation page</a>","text/html");
             else if(req.path=="/official")res.set_content("<a href='/debian-arm64.iso'>Debian arm64 ISO</a><a href='/SHA256SUMS'>SHA-256 list</a>","text/html");
@@ -82,8 +89,8 @@ public:
         });
         auto model=std::make_shared<IsoFallbackModel>();model->origin=e.origin();
         auto registry=std::make_shared<a::ToolRegistry>();
-        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
-        a::EngineOptions o{.decision={.enabled=false}};o.sessionsDirectory=root.filePath("sessions");
+        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,std::vector<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
+        a::EngineOptions o{.decision={.enabled=false}};o.sessionsDirectory=root.join("sessions");
         o.webFetchEnabled=true;o.webFetch=options(e);o.webFetch.deferred=false;
         o.projectContext.enabled=false;o.compaction.automatic=false;o.toolSearch.enabled=false;
         a::Engine engine(model,registry,policy,o);const auto id=engine.createSession("fixture",work).id;
@@ -102,48 +109,48 @@ public:
                 "<table><tr><th>A<th>B<tr><td>one<td>two</table>","text/html; charset=utf-8");});
         auto model=std::make_shared<Model>();a::WebFetch fetch(model,options(e));auto c=context();
         auto parent=std::make_shared<a::Session>();parent->model="parent";parent->systemPrompt="PRIVATE_SYSTEM";
-        parent->messages.append({{},a::MessageRole::User,"PRIVATE_MESSAGE"});c.sessionSnapshot=parent;
-        auto result=fetch.fetch(args(e.url()),c);CTEST_CHECK(!result.isError);const auto text=result.data["result"].toString();
+        parent->messages.push_back({{},a::MessageRole::User,"PRIVATE_MESSAGE"});c.sessionSnapshot=parent;
+        auto result=fetch.fetch(args(e.url()),c);CTEST_CHECK(!result.isError);const auto text=result.data["result"].text();
         CTEST_CHECK(text.contains("WEB_TEST_42"));CTEST_CHECK(text.contains("## 제목 & 자료"));CTEST_CHECK(text.contains("**bold**"));CTEST_CHECK(text.contains("*word*"));
         CTEST_CHECK(text.contains("[Link]("+e.origin()+"/next?q=1&x=2)"));CTEST_CHECK(text.contains("Diagram"));
         CTEST_CHECK(text.contains("- 첫째"));CTEST_CHECK(text.contains("if (a < b)"));CTEST_CHECK(text.contains("one"));
-        CTEST_CHECK(!text.contains("STEAL")&&!text.contains("HIDDEN"));CTEST_CHECK(model->request.tools.isEmpty());
-        CTEST_COMPARE(model->request.messages.size(),1);CTEST_CHECK(!model->request.messages.first().text.contains("PRIVATE_"));
+        CTEST_CHECK(!text.contains("STEAL")&&!text.contains("HIDDEN"));CTEST_CHECK(model->request.tools.empty());
+        CTEST_COMPARE(model->request.messages.size(),1);CTEST_CHECK(!model->request.messages.front().text.contains("PRIVATE_"));
         CTEST_CHECK(model->request.systemPromptOnly);CTEST_COMPARE(model->request.toolChoice,"none");
-        CTEST_COMPARE(model->request.enableThinking,std::optional<bool>(false));CTEST_COMPARE(result.data["usage"].toObject()["generated_tokens"].toInt(),7);
+        CTEST_COMPARE(model->request.enableThinking,std::optional<bool>(false));CTEST_COMPARE(result.data["usage"].object()["generated_tokens"].int32(),7);
     }
     void cacheStoresContentAndIsBoundedByOwnerTtlAndBytes() {
         Endpoint e;auto model=std::make_shared<Model>();auto o=options(e);o.cacheTtlMs=40;o.maxCacheEntries=1;
         a::WebFetch fetch(model,o);auto c=context();
-        CTEST_CHECK(!fetch.fetch(args(e.url(),"FIRST"),c).data["cached"].toBool());
-        auto second=fetch.fetch(args(e.url(),"SECOND"),c);CTEST_CHECK(second.data["cached"].toBool());
+        CTEST_CHECK(!fetch.fetch(args(e.url(),"FIRST"),c).data["cached"].flag());
+        auto second=fetch.fetch(args(e.url(),"SECOND"),c);CTEST_CHECK(second.data["cached"].flag());
         CTEST_CHECK(second.text.contains("SECOND"));CTEST_COMPARE(e.calls.load(),1);CTEST_COMPARE(model->calls.load(),2);
         fetch.fetch(args(e.url()),context("other"));CTEST_COMPARE(e.calls.load(),2);
         fetch.fetch(args(e.url()),c);CTEST_COMPARE(e.calls.load(),3);
-        QThread::msleep(55);fetch.fetch(args(e.url()),c);CTEST_COMPARE(e.calls.load(),4);
+        std::this_thread::sleep_for(std::chrono::milliseconds(55));fetch.fetch(args(e.url()),c);CTEST_COMPARE(e.calls.load(),4);
         fetch.clearCache();fetch.fetch(args(e.url()),c);CTEST_COMPARE(e.calls.load(),5);
         o.maxCacheBytes=1;a::WebFetch tiny(model,o);tiny.fetch(args(e.url()),c);tiny.fetch(args(e.url()),c);CTEST_COMPARE(e.calls.load(),7);
     }
     void redirectsDoNotGrantANewOriginOrRetryErrors() {
-        Endpoint e,other;auto model=std::make_shared<Model>();auto o=options(e);o.privateOrigins.append(other.origin());o.maxRedirects=2;
+        Endpoint e,other;auto model=std::make_shared<Model>();auto o=options(e);o.privateOrigins.push_back(other.origin());o.maxRedirects=2;
         e.set([&](const auto& req,auto& res){if(req.path=="/same")res.set_redirect("/page",303);
-            else if(req.path=="/cross")res.set_redirect(other.url().toStdString(),302);
+            else if(req.path=="/cross")res.set_redirect(other.url(),302);
             else if(req.path=="/loop")res.set_redirect("/loop",307);
             else if(req.path=="/bad"){res.status=503;res.set_content("broken","text/plain");}
             else res.set_content("FINAL","text/plain");});
         a::WebFetch fetch(model,o);auto c=context();
-        auto same=fetch.fetch(args(e.url("/same")),c);CTEST_CHECK(same.text.contains("FINAL"));CTEST_COMPARE(same.data["final_url"].toString(),e.url());
-        auto cross=fetch.fetch(args(e.url("/cross")),c);CTEST_COMPARE(cross.data["redirect_url"].toString(),other.url());
+        auto same=fetch.fetch(args(e.url("/same")),c);CTEST_CHECK(same.text.contains("FINAL"));CTEST_COMPARE(same.data["final_url"].text(),e.url());
+        auto cross=fetch.fetch(args(e.url("/cross")),c);CTEST_COMPARE(cross.data["redirect_url"].text(),other.url());
         CTEST_COMPARE(other.calls.load(),0);CTEST_COMPARE(model->calls.load(),1);
         CTEST_THROWS(Error,fetch.fetch(args(e.url("/loop")),c));
         const auto before=e.calls.load();for(int i=0;i<2;++i)CTEST_THROWS(Error,fetch.fetch(args(e.url("/bad")),c));CTEST_COMPARE(e.calls.load(),before+2);
     }
     void urlsPrivateNetworksAndExactDomainRulesAreCheckedBeforeIo() {
         Endpoint e;auto model=std::make_shared<Model>();a::WebFetchOptions o;o.model="fixture";a::WebFetch fetch(model,o);
-        for(const QString& url:{e.url(),QString("file:///etc/passwd"),QString("https://user:pw@example.com"),QString("https://[::1]/"),QString("https://169.254.169.254/"),QString("https://192.168.1.1/"),QString("https://localhost/")})
+        for(const std::string& url:std::vector<std::string>{e.url(),"file:///etc/passwd","https://user:pw@example.com","https://[::1]/","https://169.254.169.254/","https://192.168.1.1/","https://localhost/"})
             CTEST_THROWS(Error,fetch.fetch(args(url),context()));
         CTEST_COMPARE(e.calls.load(),0);CTEST_COMPARE(model->calls.load(),0);
-        for(const auto& host:QStringList{"[::ffff:127.0.0.1]","[2002:7f00:1::]","[2001::1]","[2001:db8::1]","224.0.0.1","100.64.0.1","0.0.0.0"}) {
+        for(const auto& host:std::vector<std::string>{"[::ffff:127.0.0.1]","[2002:7f00:1::]","[2001::1]","[2001:db8::1]","224.0.0.1","100.64.0.1","0.0.0.0"}) {
             try{fetch.fetch(args("https://"+host+"/"),context());agent_ctest::fail(__FILE__, __LINE__, "Reserved address accepted");}catch(const Error& error){CTEST_COMPARE(error.code(),ErrorCode::Unauthorized);}
         }
         a::WebFetch allowed(model,options(e));auto registry=std::make_shared<a::ToolRegistry>();registry->add(allowed.tool());
@@ -152,14 +159,14 @@ public:
         a::RulePolicy rule(a::PermissionMode::Default,{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
         CTEST_COMPARE(rule.decide(definition,input,context()).behavior,a::PermissionBehavior::Allow);
         CTEST_COMPARE(rule.decide(definition,args("https://127.0.0.1.example.org/"),context()).behavior,a::PermissionBehavior::Ask);
-        a::ToolRunner denied(registry,std::make_shared<a::RulePolicy>(a::PermissionMode::Bypass,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Deny}}));
+        a::ToolRunner denied(registry,std::make_shared<a::RulePolicy>(a::PermissionMode::Bypass,std::vector<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Deny}}));
         CTEST_CHECK(denied.run({"call","WebFetch",input},context()).isError);CTEST_COMPARE(e.calls.load(),0);
         a::ToolRunner yes(registry,std::make_shared<a::RulePolicy>(rule));CTEST_CHECK(!yes.run({"call","WebFetch",input},context()).isError);
-        CTEST_THROWS(Error,registry->validateInput("WebFetch",{{"url",e.url()},{"prompt","x"},{"headers",QJsonObject{}}}));
+        CTEST_THROWS(Error,registry->validateInput("WebFetch",{{"url",e.url()},{"prompt","x"},{"headers",ii::json::Object{}}}));
     }
     void bytesTimeoutCancellationAndModelFailuresAreBounded() {
         Endpoint e;auto model=std::make_shared<Model>();auto o=options(e);o.maxContentBytes=1024;o.timeoutMs=50;
-        e.set([](const auto& req,auto& res){if(req.path=="/slow")QThread::msleep(150);res.set_content(std::string(2048,'a'),"text/plain");});
+        e.set([](const auto& req,auto& res){if(req.path=="/slow")std::this_thread::sleep_for(std::chrono::milliseconds(150));res.set_content(std::string(2048,'a'),"text/plain");});
         a::WebFetch fetch(model,o);CTEST_THROWS(Error,fetch.fetch(args(e.url()),context()));
         CTEST_THROWS(Error,fetch.fetch(args(e.url("/slow")),context()));
         auto c=context();c.cancellation.cancel();CTEST_THROWS(Error,fetch.fetch(args(e.url()),c));CTEST_COMPARE(model->calls.load(),0);
@@ -170,101 +177,101 @@ public:
     }
     void binaryFilesAreOwnedArtifactsAndNeverDecodedAsPageText() {
         Endpoint e;e.set([](const auto&,auto& res){res.set_content(std::string("%PDF-1.7\0BINARY",15),"application/pdf");});
-        auto model=std::make_shared<Model>();a::WebFetch fetch(model,options(e));QTemporaryDir root{QDir::current().filePath("web-artifact-XXXXXX")};
-        auto c=context();c.artifactsDirectory=root.filePath("owner");auto r=fetch.fetch(args(e.url()),c);
-        const auto path=r.data["artifact"].toObject()["path"].toString();CTEST_CHECK(path.startsWith(c.artifactsDirectory+'/'));
-        QFile file(path);CTEST_CHECK(file.open(QIODevice::ReadOnly));CTEST_COMPARE(file.readAll(),QByteArray("%PDF-1.7\0BINARY",15));CTEST_COMPARE(model->calls.load(),0);
+        auto model=std::make_shared<Model>();a::WebFetch fetch(model,options(e));agent_ctest::Workspace root;
+        auto c=context();c.artifactsDirectory=root.join("owner");auto r=fetch.fetch(args(e.url()),c);
+        const auto path=r.data["artifact"].object()["path"].text();CTEST_CHECK(path.starts_with(c.artifactsDirectory+'/'));
+        iiFileProvider::native::Device file(false); const auto filePathForIO=iiFileProvider::fsio::path(path);CTEST_CHECK(agent_files::openRead(file,filePathForIO));CTEST_COMPARE(agent_files::read(file,file.size()),std::string("%PDF-1.7\0BINARY",15));CTEST_COMPARE(model->calls.load(),0);
         CTEST_THROWS(Error,fetch.fetch(args(e.url()),context()));
     }
     void encodingTruncationAndNativeContextBudgetAreHonored() {
         Endpoint e;e.set([](const auto&,auto& res){res.set_content(std::string("caf\xe9 \x80",6),"text/plain; charset=windows-1252");});
         auto model=std::make_shared<Model>();auto o=options(e);a::WebFetch fetch(model,o);
-        CTEST_CHECK(fetch.fetch(args(e.url()),context()).text.contains(QString::fromUtf8("café €")));
-        e.set([](const auto&,auto& res){res.set_content((QString(3000,'x')+QString::fromUtf8("😀")).toStdString(),"text/plain");});
+        CTEST_CHECK(fetch.fetch(args(e.url()),context()).text.contains("café €"));
+        e.set([](const auto&,auto& res){res.set_content((std::string(3000,'x')+std::string("😀")),"text/plain");});
         model->budget=1500;a::WebFetch bounded(model,o);auto r=bounded.fetch(args(e.url()),context());
-        CTEST_CHECK(r.data["truncated"].toBool());CTEST_CHECK(model->request.messages.last().text.size()+model->request.generation.maxTokens+64<=1500);
+        CTEST_CHECK(r.data["truncated"].flag());CTEST_CHECK(model->request.messages.back().text.size()+model->request.generation.maxTokens+64<=1500);
         model->budget=0;o.maxMarkdownCharacters=3001;a::WebFetch unicode(model,o);r=unicode.fetch(args(e.url()),context());
-        const auto content=QJsonDocument::fromJson(model->request.messages.last().text.toUtf8()).object()["content"].toString();
-        CTEST_COMPARE(content.size(),3000);CTEST_CHECK(r.data["truncated"].toBool());
+        const auto content=ii::json::read_document(model->request.messages.back().text).value_or(ii::json::Item{}).object()["content"].text();
+        CTEST_COMPARE(content.size(),3000);CTEST_CHECK(r.data["truncated"].flag());
         o.maxOutputBytes=10;a::WebFetch output(model,o);CTEST_THROWS(Error,output.fetch(args(e.url()),context()));
     }
     void htmlResourceLimitsCancellationAndConcurrentAdmission() {
         Endpoint e;auto model=std::make_shared<Model>();auto o=options(e);o.maxConcurrentFetches=1;a::WebFetch fetch(model,o);
-        e.set([](const auto&,auto& res){res.set_content(QByteArray("<p>x</p>").repeated(70000).toStdString(),"text/html");});
+        e.set([](const auto&,auto& res){res.set_content(agent_ctest::repeat(std::string("<p>x</p>"),70000),"text/html");});
         CTEST_THROWS(Error,fetch.fetch(args(e.url("/large-tree")),context()));CTEST_COMPARE(model->calls.load(),0);
-        e.set([](const auto&,auto& res){res.set_content((QByteArray("<div>").repeated(300)+"x"+QByteArray("</div>").repeated(300)).toStdString(),"text/html");});
+        e.set([](const auto&,auto& res){res.set_content((agent_ctest::repeat(std::string("<div>"),300)+"x"+agent_ctest::repeat(std::string("</div>"),300)),"text/html");});
         CTEST_THROWS(Error,fetch.fetch(args(e.url("/deep-tree")),context()));CTEST_COMPARE(model->calls.load(),0);
         e.set([](const auto&,auto& res){res.set_content("<meta charset=windows-1252><p>caf\xe9</p>","text/html");});
-        CTEST_CHECK(fetch.fetch(args(e.url("/meta")),context()).text.contains(QString::fromUtf8("café")));
+        CTEST_CHECK(fetch.fetch(args(e.url("/meta")),context()).text.contains("café"));
         e.set([](const auto&,auto& res){res.set_content("SAFE","text/plain");});model->slow=true;auto c=context();
         auto running=std::async(std::launch::async,[&]{return fetch.fetch(args(e.url()),c);});CTEST_WAIT_COMPARE_TIMEOUT(model->calls.load(),2,3000);
         CTEST_THROWS(Error,fetch.fetch(args(e.url()),context("other")));c.cancellation.cancel();CTEST_THROWS(Error,running.get());
         model->slow=false;CTEST_CHECK(!fetch.fetch(args(e.url()),context()).isError);
     }
     void engineOffersNativeToolAndKeepsExtractionUsageSeparate() {
-        Endpoint e;QTemporaryDir root{QDir::current().filePath("web-engine-XXXXXX")};const auto work=root.filePath("work");QDir().mkpath(work);
+        Endpoint e;agent_ctest::Workspace root;const auto work=root.join("work");iiFileProvider::fsio::ensureDirectory(work);
         auto model=std::make_shared<Model>();model->pageUrl=e.url();auto registry=std::make_shared<a::ToolRegistry>();
-        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
-        a::EngineOptions o{.decision={.enabled=false}};o.sessionsDirectory=root.filePath("sessions");o.webFetchEnabled=true;o.webFetch=options(e);o.webFetch.deferred=false;
+        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,std::vector<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
+        a::EngineOptions o{.decision={.enabled=false}};o.sessionsDirectory=root.join("sessions");o.webFetchEnabled=true;o.webFetch=options(e);o.webFetch.deferred=false;
         o.skills.enabled=false;o.projectContext.enabled=false;o.compaction.automatic=false;o.toolSearch.enabled=false;
         a::Engine engine(model,registry,policy,o);auto id=engine.createSession("fixture",work).id;
         const auto result=engine.run({id,"Read the web page"}).result.get();CTEST_COMPARE(result.status,a::RunStatus::Completed);
         CTEST_CHECK(result.text.contains("내용 & facts"));CTEST_COMPARE(result.usage.generatedTokens,14);CTEST_COMPARE(engine.session(id).messages.size(),4);
-        CTEST_COMPARE(engine.session(id).messages[2].data["usage"].toObject()["generated_tokens"].toInt(),7);
+        CTEST_COMPARE(engine.session(id).messages[2].data["usage"].object()["generated_tokens"].int32(),7);
         model->slow=true;auto future=std::async(std::launch::async,[&]{return engine.runWebFetch(id,args(e.url()));});
         CTEST_WAIT_COMPARE_TIMEOUT(model->calls.load(),2,3000);engine.endSession(id);CTEST_THROWS(Error,future.get());
-        o.sessionsDirectory=root.filePath("disabled");o.webFetchEnabled=false;a::Engine disabled(model,registry,policy,o);CTEST_CHECK(!disabled.webFetchTool());
+        o.sessionsDirectory=root.join("disabled");o.webFetchEnabled=false;a::Engine disabled(model,registry,policy,o);CTEST_CHECK(!disabled.webFetchTool());
     }
     void authenticatedApiAndMcpBindTheSessionAndExposeCapability() {
-        Endpoint e;QTemporaryDir root{QDir::current().filePath("web-bridges-XXXXXX")};const auto work=root.filePath("work");QDir().mkpath(work);
+        Endpoint e;agent_ctest::Workspace root;const auto work=root.join("work");iiFileProvider::fsio::ensureDirectory(work);
         auto model=std::make_shared<Model>();auto registry=std::make_shared<a::ToolRegistry>();
-        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
+        auto policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,std::vector<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow}});
         a::EngineOptions o{.decision={.enabled=false}};o.webFetchEnabled=true;o.webFetch=options(e);o.webFetch.model.clear();o.skills.enabled=false;o.projectContext.enabled=false;
-        a::ApiOptions apiOptions{.engine={.decision={.enabled=false}}};apiOptions.workingDirectory=work;apiOptions.stateDirectory=root.filePath("api");apiOptions.engine=o;
-        apiOptions.clientTokens={{"society",QString(48,'a')},{"dreamscapes",QString(48,'b')}};a::Api api(model,registry,policy,apiOptions);
-        auto call=[&](QString method,QJsonObject params={},QString token=QString(48,'a')){return api.dispatch(method,params,token).result.get().toObject();};
-        CTEST_CHECK(call("agent.info")["web_fetch_enabled"].toBool());const auto id=call("agent.sessions.create",{{"model","fixture"}})["session_id"].toString();
-        auto params=args(e.url());params["session_id"]=id;const auto result=call("agent.web.fetch",params);CTEST_CHECK_MESSAGE(!result["is_error"].toBool(),qPrintable(result["text"].toString()));
-        CTEST_COMPARE(model->request.model,"fixture");CTEST_COMPARE(call("agent.sessions.get",{{"session_id",id}})["message_count"].toInt(),0);
-        CTEST_THROWS(Error,call("agent.web.fetch",params,QString(48,'b')));const auto count=e.calls.load();
-        params["privateOrigins"]=QJsonArray{e.origin()};CTEST_CHECK(call("agent.web.fetch",params)["is_error"].toBool());CTEST_COMPARE(e.calls.load(),count);
+        a::ApiOptions apiOptions{.engine={.decision={.enabled=false}}};apiOptions.workingDirectory=work;apiOptions.stateDirectory=root.join("api");apiOptions.engine=o;
+        apiOptions.clientTokens={{"society",std::string(48,'a')},{"dreamscapes",std::string(48,'b')}};a::Api api(model,registry,policy,apiOptions);
+        auto call=[&](std::string method,ii::json::Object params={},std::string token=std::string(48,'a')){return api.dispatch(method,params,token).result.get().object();};
+        CTEST_CHECK(call("agent.info")["web_fetch_enabled"].flag());const auto id=call("agent.sessions.create",{{"model","fixture"}})["session_id"].text();
+        auto params=args(e.url());params["session_id"]=id;const auto result=call("agent.web.fetch",params);CTEST_CHECK_MESSAGE(!result["is_error"].flag(),(result["text"].text()).c_str());
+        CTEST_COMPARE(model->request.model,"fixture");CTEST_COMPARE(call("agent.sessions.get",{{"session_id",id}})["message_count"].int32(),0);
+        CTEST_THROWS(Error,call("agent.web.fetch",params,std::string(48,'b')));const auto count=e.calls.load();
+        params["privateOrigins"]=ii::json::Array{e.origin()};CTEST_CHECK(call("agent.web.fetch",params)["is_error"].flag());CTEST_COMPARE(e.calls.load(),count);
         a::Tool mark;mark.definition.name="Mark";mark.definition.inputSchema={{"type","object"},{"additionalProperties",false}};
-        mark.execute=[](const QJsonObject&,const a::ToolContext&){return a::ToolResult{"MARKED",{{"marked",true}}};};registry->add(mark);
-        policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,QList<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow},{"Mark",a::PermissionBehavior::Allow}});
-        o.sessionsDirectory=root.filePath("mcp");auto engine=std::make_shared<a::Engine>(model,registry,policy,o);
+        mark.execute=[](const ii::json::Object&,const a::ToolContext&){return a::ToolResult{"MARKED",{{"marked",true}}};};registry->add(mark);
+        policy=std::make_shared<a::RulePolicy>(a::PermissionMode::Default,std::vector<a::PermissionRule>{{"WebFetch(domain:127.0.0.1)",a::PermissionBehavior::Allow},{"Mark",a::PermissionBehavior::Allow}});
+        o.sessionsDirectory=root.join("mcp");auto engine=std::make_shared<a::Engine>(model,registry,policy,o);
         a::McpServerOptions mo;mo.engine=engine;mo.model="fixture";mo.workingDirectory=work;
         iiMultimodalAgent::mcp::ServerSession server(a::mcpServerOptions(registry,policy,mo));
-        auto rpc=[&](int id,QString method,QJsonObject params){server.receive(QJsonObject{{"jsonrpc","2.0"},{"id",id},{"method",method},{"params",params}});
-            for(int i=0;i<400;++i)for(const auto& v:server.takeMessages(10))if(v.toObject()["id"]==id)return v.toObject();throw std::runtime_error("MCP timed out");};
-        const auto init=rpc(1,"initialize",{{"protocolVersion","2025-11-25"},{"capabilities",QJsonObject{}},{"clientInfo",QJsonObject{{"name","test"},{"version","1"}}}});
-        CTEST_CHECK(QJsonDocument(init).toJson().contains("iisacc/webFetch"));server.receive(QJsonObject{{"jsonrpc","2.0"},{"method","notifications/initialized"}});
-        const auto reply=rpc(2,"tools/call",{{"name","WebFetch"},{"arguments",args(e.url())}})["result"].toObject();
-        CTEST_CHECK_MESSAGE(!reply["isError"].toBool()&&reply.contains("structuredContent"),QJsonDocument(reply).toJson().constData());
-        CTEST_COMPARE(reply["structuredContent"].toObject()["code"].toInt(),200);CTEST_COMPARE(model->request.model,"fixture");
+        auto rpc=[&](int id,std::string method,ii::json::Object params){server.receive(ii::json::Object{{"jsonrpc","2.0"},{"id",id},{"method",method},{"params",params}});
+            for(int i=0;i<400;++i)for(const auto& v:server.takeMessages(10))if(v.object()["id"]==id)return v.object();throw std::runtime_error("MCP timed out");};
+        const auto init=rpc(1,"initialize",{{"protocolVersion","2025-11-25"},{"capabilities",ii::json::Object{}},{"clientInfo",ii::json::Object{{"name","test"},{"version","1"}}}});
+        CTEST_CHECK(ii::json::serialize(init).contains("iisacc/webFetch"));server.receive(ii::json::Object{{"jsonrpc","2.0"},{"method","notifications/initialized"}});
+        const auto reply=rpc(2,"tools/call",{{"name","WebFetch"},{"arguments",args(e.url())}})["result"].object();
+        CTEST_CHECK_MESSAGE(!reply["isError"].flag()&&reply.contains("structuredContent"),ii::json::serialize(reply).data());
+        CTEST_COMPARE(reply["structuredContent"].object()["code"].int32(),200);CTEST_COMPARE(model->request.model,"fixture");
         model->slow=true;
-        server.receive(QJsonObject{{"jsonrpc","2.0"},{"id",3},{"method","tools/call"},{"params",QJsonObject{{"name","WebFetch"},{"arguments",args(e.url())}}}});
+        server.receive(ii::json::Object{{"jsonrpc","2.0"},{"id",3},{"method","tools/call"},{"params",ii::json::Object{{"name","WebFetch"},{"arguments",args(e.url())}}}});
         CTEST_WAIT_COMPARE_TIMEOUT(model->calls.load(),3,3000);
-        server.receive(QJsonObject{{"jsonrpc","2.0"},{"id",4},{"method","tools/call"},{"params",QJsonObject{{"name","Mark"},{"arguments",QJsonObject{}}}}});
-        bool marked=false;for(int i=0;i<25&&!marked;++i)for(const auto& v:server.takeMessages(10))if(v.toObject()["id"]==4)marked=true;
-        server.receive(QJsonObject{{"jsonrpc","2.0"},{"method","notifications/cancelled"},{"params",QJsonObject{{"requestId",3}}}});
+        server.receive(ii::json::Object{{"jsonrpc","2.0"},{"id",4},{"method","tools/call"},{"params",ii::json::Object{{"name","Mark"},{"arguments",ii::json::Object{}}}}});
+        bool marked=false;for(int i=0;i<25&&!marked;++i)for(const auto& v:server.takeMessages(10))if(v.object()["id"]==4)marked=true;
+        server.receive(ii::json::Object{{"jsonrpc","2.0"},{"method","notifications/cancelled"},{"params",ii::json::Object{{"requestId",3}}}});
         CTEST_CHECK_MESSAGE(marked,"WebFetch held the application execution lock while waiting for its own model");
     }
 };
 int main(int argc, char** argv)
 {
-    QCoreApplication application(argc, argv);
+    
     agent_ctest::CTestRunner runner(argc == 2 ? argv[1] : "");
     WebFetchTests tests;
-    runner.run("builtinIsoSkillCanUseWebFetchFallback", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.builtinIsoSkillCanUseWebFetchFallback(); });
-    runner.run("htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools(); });
-    runner.run("cacheStoresContentAndIsBoundedByOwnerTtlAndBytes", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.cacheStoresContentAndIsBoundedByOwnerTtlAndBytes(); });
-    runner.run("redirectsDoNotGrantANewOriginOrRetryErrors", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.redirectsDoNotGrantANewOriginOrRetryErrors(); });
-    runner.run("urlsPrivateNetworksAndExactDomainRulesAreCheckedBeforeIo", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.urlsPrivateNetworksAndExactDomainRulesAreCheckedBeforeIo(); });
-    runner.run("bytesTimeoutCancellationAndModelFailuresAreBounded", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.bytesTimeoutCancellationAndModelFailuresAreBounded(); });
-    runner.run("binaryFilesAreOwnedArtifactsAndNeverDecodedAsPageText", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.binaryFilesAreOwnedArtifactsAndNeverDecodedAsPageText(); });
-    runner.run("encodingTruncationAndNativeContextBudgetAreHonored", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.encodingTruncationAndNativeContextBudgetAreHonored(); });
-    runner.run("htmlResourceLimitsCancellationAndConcurrentAdmission", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.htmlResourceLimitsCancellationAndConcurrentAdmission(); });
-    runner.run("engineOffersNativeToolAndKeepsExtractionUsageSeparate", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.engineOffersNativeToolAndKeepsExtractionUsageSeparate(); });
-    runner.run("authenticatedApiAndMcpBindTheSessionAndExposeCapability", [&] { agent_ctest::ScopedDeferredDeletes cleanup; tests.authenticatedApiAndMcpBindTheSessionAndExposeCapability(); });
+    runner.run("builtinIsoSkillCanUseWebFetchFallback", [&] { tests.builtinIsoSkillCanUseWebFetchFallback(); });
+    runner.run("htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools", [&] { tests.htmlIsParsedAndSummarizerHasNoAmbientHistoryOrTools(); });
+    runner.run("cacheStoresContentAndIsBoundedByOwnerTtlAndBytes", [&] { tests.cacheStoresContentAndIsBoundedByOwnerTtlAndBytes(); });
+    runner.run("redirectsDoNotGrantANewOriginOrRetryErrors", [&] { tests.redirectsDoNotGrantANewOriginOrRetryErrors(); });
+    runner.run("urlsPrivateNetworksAndExactDomainRulesAreCheckedBeforeIo", [&] { tests.urlsPrivateNetworksAndExactDomainRulesAreCheckedBeforeIo(); });
+    runner.run("bytesTimeoutCancellationAndModelFailuresAreBounded", [&] { tests.bytesTimeoutCancellationAndModelFailuresAreBounded(); });
+    runner.run("binaryFilesAreOwnedArtifactsAndNeverDecodedAsPageText", [&] { tests.binaryFilesAreOwnedArtifactsAndNeverDecodedAsPageText(); });
+    runner.run("encodingTruncationAndNativeContextBudgetAreHonored", [&] { tests.encodingTruncationAndNativeContextBudgetAreHonored(); });
+    runner.run("htmlResourceLimitsCancellationAndConcurrentAdmission", [&] { tests.htmlResourceLimitsCancellationAndConcurrentAdmission(); });
+    runner.run("engineOffersNativeToolAndKeepsExtractionUsageSeparate", [&] { tests.engineOffersNativeToolAndKeepsExtractionUsageSeparate(); });
+    runner.run("authenticatedApiAndMcpBindTheSessionAndExposeCapability", [&] { tests.authenticatedApiAndMcpBindTheSessionAndExposeCapability(); });
     return runner.result();
 }

@@ -1,10 +1,14 @@
+#include <PathInfo.h>
+#include <iiJson/Document.h>
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <FileOperations.h>
+#include <string>
+#include <map>
+#include <memory>
 #include "SessionBridge.h"
 #include <pybind11/stl.h>
 #include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiMultimodalAgent/agent/Engine.h>
-#include <QtCore/QJsonDocument>
-#include <QtCore/QFileInfo>
-#include <QtCore/QDir>
 #include <array>
 
 namespace iiMultimodalAgent::python {
@@ -14,10 +18,10 @@ namespace a = iiMultimodalAgent::agent;
 using namespace pybind11::literals;
 namespace {
 // Copy only the request's wire data. It contains neither a live native object nor an approval ticket.
-py::dict object(const QJsonObject& data) {
-    auto bytes = QJsonDocument(data).toJson(QJsonDocument::Compact);
+py::dict object(const ii::json::Object& data) {
+    auto bytes = ii::json::serialize(data);
     return py::module_::import("json")
-        .attr("loads")(py::bytes(bytes.constData(), bytes.size()))
+        .attr("loads")(py::bytes(bytes.data(), bytes.size()))
         .cast<py::dict>();
 }
 
@@ -31,11 +35,11 @@ class Model final : public a::Model {
     a::ModelReply generate(const a::ModelRequest& req, const CancellationToken& stop,
                            const TextCallback&) override {
         stop.throwIfCancelled();
-        QJsonArray messages, tools;
+        ii::json::Array messages, tools;
         for (const auto& record : req.messages)
-            messages.append(a::toJson(record));
+            messages.push_back(a::toJson(record));
         for (const auto& tool : req.tools)
-            tools.append(a::toJson(tool));
+            tools.push_back(a::toJson(tool));
         py::gil_scoped_acquire lock;
         try {
             auto turn = object({{"model", req.model},
@@ -47,12 +51,12 @@ class Model final : public a::Model {
             auto result = decide(turn).cast<h::Decision>();
             stop.throwIfCancelled();
             if (auto* answer = std::get_if<h::Answer>(&result))
-                return {QString::fromStdString(answer->text)};
+                return {std::string(answer->text)};
             const auto& call = std::get<h::Call>(result);
             return {{},
                     {{{},
-                      QString::fromStdString(call.tool),
-                      {{"argument", QString::fromStdString(call.argument)}}}}};
+                      std::string(call.tool),
+                      {{"argument", std::string(call.argument)}}}}};
         } catch (const py::error_already_set&) {
             throw Error(ErrorCode::ConsumerFailure, "Agent model callback failed");
         }
@@ -63,19 +67,19 @@ using Estimates = std::map<std::string, std::array<double, 4>>;
 // A decoder is supplied for this call only. It receives a copy of the selected input
 // and produces (timestamp in milliseconds, image MIME, owned bytes) per frame. The
 // existing Engine media validator checks timestamps, MIME types and total size.
-QJsonArray images(const py::object& decoder, const h::Input& input) {
-    QJsonArray frames;
+ii::json::Array images(const py::object& decoder, const h::Input& input) {
+    ii::json::Array frames;
     auto result = decoder(input.mime, py::bytes(input.data));
     for (auto item : result) {
         if (frames.size() >= 64)
             throw py::value_error("Video requires at most 64 frames");
         auto [stamp, mime, data] = item.cast<std::tuple<double, std::string, py::bytes>>();
         auto bytes = static_cast<std::string>(data);
-        auto payload = QByteArray::fromRawData(bytes.data(), static_cast<qsizetype>(bytes.size()));
-        frames.append(QJsonObject{{"type", "image"},
+        auto payload = std::string(bytes.data(), static_cast<std::ptrdiff_t>(bytes.size()));
+        frames.push_back(ii::json::Object{{"type", "image"},
                                   {"timestamp_ms", stamp},
-                                  {"mimeType", QString::fromStdString(mime)},
-                                  {"data", QString::fromLatin1(payload.toBase64())}});
+                                  {"mimeType", std::string(mime)},
+                                  {"data", std::string(ii::core::encode_base64(payload))}});
     }
     return frames;
 }
@@ -86,22 +90,20 @@ class Session final {
     std::shared_ptr<Model> model;
     py::object approve;
     std::unique_ptr<a::Engine> engine;
-    QString id;
+    std::string id;
 
   public:
     Session(std::string store, std::string workspace, std::string modelId, py::function plan,
             py::object approval, std::string unit, const Estimates& estimates, std::string session)
         : model(std::make_shared<Model>(std::move(plan))), approve(std::move(approval)) {
-        const auto folder = QString::fromStdString(workspace);
-        const auto location = QString::fromStdString(store);
-        const auto name = QString::fromStdString(modelId);
-        if (!QDir::isAbsolutePath(folder) || !QDir::isAbsolutePath(location) || !QFileInfo(folder).isDir() ||
-            name.trimmed().isEmpty() || (!approve.is_none() && !PyCallable_Check(approve.ptr())))
+        const auto folder = std::string(workspace);
+        const auto location = std::string(store);
+        const auto name = std::string(modelId);
+        if (!iiFileProvider::fsio::path(folder).is_absolute() || !iiFileProvider::fsio::path(location).is_absolute() || !iiFileProvider::fsio::PathInfo(folder).directory() ||
+            ii::core::trim_ascii(name).empty() || (!approve.is_none() && !PyCallable_Check(approve.ptr())))
             throw py::value_error("A private session directory, workspace and model are required");
-        // No web tools or host TLS defaults are requested by this binding. Qt 6.8 can
-        // still probe its TLS plugins when constructing the public configuration value.
-        // Never install an application singleton or change the host's log rules here.
-        a::EngineOptions options{.webFetchEnabled = false, .webFetch = {.sslConfiguration = {}}};
+        // Python supplies the model and permissions. Network access stays opt-in.
+        a::EngineOptions options{.webFetchEnabled=false};
         options.sessionsDirectory = location;
         options.skills.enabled = false;
         options.projectContext.enabled = false;
@@ -127,9 +129,9 @@ class Session final {
         if (session.empty())
             id = engine->createSession(name, folder).id;
         else {
-            auto original = engine->sessionMetadata(QString::fromStdString(session));
-            if (original.model != name || QFileInfo(original.workingDirectory).canonicalFilePath() !=
-                                              QFileInfo(folder).canonicalFilePath())
+            auto original = engine->sessionMetadata(std::string(session));
+            if (original.model != name || iiFileProvider::fsio::PathInfo(original.workingDirectory).canonical() !=
+                                              iiFileProvider::fsio::PathInfo(folder).canonical())
                 throw py::value_error("The session belongs to a different workspace or model");
             id = original.id;
         }

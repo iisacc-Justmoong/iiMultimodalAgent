@@ -1,19 +1,22 @@
 #pragma once
+#include <string>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Engine.h>
 #include <iiMultimodalAgent/agent/PermissionRequests.h>
 #include <iiMultimodalAgent/mcp/Server.h>
 
 namespace iiMultimodalAgent::agent {
 struct McpServerOptions {
-    QString workingDirectory;
-    QString artifactsDirectory;
-    QString appId;
+    std::string workingDirectory;
+    std::string artifactsDirectory;
+    std::string appId;
     ToolRunnerOptions tools;
     // Optional local agent tools. Each MCP connection receives its own conversation.
     std::shared_ptr<Engine> engine;
     std::shared_ptr<TaskStore> taskStore; // Optional connection-bound tasks when no Engine is provided.
-    QString model;
-    QString systemPrompt;
+    std::string model;
+    std::string systemPrompt;
     GenerationOptions generation;
     int maxAgentTurns = 32;
     int maxAgentSessions = 64;

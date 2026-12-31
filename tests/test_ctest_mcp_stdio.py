@@ -14,7 +14,7 @@ class McpStdioCTestContract(unittest.TestCase):
         for row in ROWS:
             self.assertIn('"' + row + '"', source)
         self.assertIn('"malformedPeer:"', source)
-        self.assertIn('tests.malformedPeer(QString::fromUtf8(kind))', source)
+        self.assertIn('tests.malformedPeer(std::string(kind))', source)
         self.assertIn('CTEST_CHECK(progressMessageValid.load())', source)
         self.assertNotRegex(source, r"\b(?:QTest|QSignalSpy)\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
 

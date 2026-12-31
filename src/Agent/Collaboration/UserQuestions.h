@@ -1,10 +1,12 @@
 #pragma once
+#include <string>
+
 #include <iiMultimodalAgent/agent/Tools.h>
 
 namespace iiMultimodalAgent::agent {
 struct UserQuestionOptions {
     bool deferred = true;
-    QString previewFormat = "markdown"; // markdown or html; renderers must treat either as untrusted content.
+    std::string previewFormat = "markdown"; // markdown or html; renderers must treat either as untrusted content.
 };
 // Requires a trusted PermissionResponse or PermissionRequests channel. Initial
 // callers cannot supply answers/annotations; a host response retains the exact

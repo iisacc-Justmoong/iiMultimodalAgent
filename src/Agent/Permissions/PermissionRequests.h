@@ -1,6 +1,13 @@
 #pragma once
+#include <iiSDKCore/Runtime/Callbacks.h>
+
+
+#include <iiJson/Document.h>
+#include <string>
+#include <cstdint>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Tools.h>
-#include <QtCore/QObject>
 #include <functional>
 #include <optional>
 
@@ -19,7 +26,7 @@ class IIMULTIMODALAGENT_EXPORT PermissionRequests final {
     struct Impl;
 public:
     struct Ticket {
-        QJsonObject request;
+        ii::json::Object request;
     private:
         friend class PermissionRequests;
         std::shared_ptr<Entry> entry;
@@ -28,21 +35,23 @@ public:
     ~PermissionRequests();
     PermissionRequests(const PermissionRequests&) = delete;
     PermissionRequests& operator=(const PermissionRequests&) = delete;
-    Ticket begin(const ToolCall&, const PermissionDecision&, const ToolContext&, const QJsonObject& preview = {});
-    PermissionResponse wait(const Ticket&, const CancellationToken& = {}, QJsonObject* resolution = nullptr);
-    QJsonObject pending(qint64 after = 0, int limit = 32, int maxBytes = 4 * 1024 * 1024);
+    Ticket begin(const ToolCall&, const PermissionDecision&, const ToolContext&, const ii::json::Object& preview = {});
+    PermissionResponse wait(const Ticket&, const CancellationToken& = {}, ii::json::Object* resolution = nullptr);
+    ii::json::Object pending(std::int64_t after = 0, int limit = 32, int maxBytes = 4 * 1024 * 1024);
     // Query just one changed request. Notifications are queued to context's
     // thread and automatically disconnected when that context is destroyed.
-    std::optional<QJsonObject> pendingRequest(const QString& requestId);
-    QMetaObject::Connection observe(QObject* context, std::function<void(const QString&)> changed);
+    std::optional<ii::json::Object> pendingRequest(const std::string& requestId);
+    // The returned lease owns the subscription. Its destruction or retiring
+    // the receiver drops queued callbacks, including already posted work.
+    [[nodiscard]] std::shared_ptr<void> observe(ii::runtime::CallbackScope& context, std::function<void(const std::string&)> changed);
     // Acknowledges a decision, not tool completion. Identical retries are
     // idempotent while retained; conflicting retries never replace the winner.
-    QJsonObject respond(const QString& requestId, const QJsonObject& decision);
-    void dismiss(const Ticket&, const QString& reason = "Permission request cancelled");
+    ii::json::Object respond(const std::string& requestId, const ii::json::Object& decision);
+    void dismiss(const Ticket&, const std::string& reason = "Permission request cancelled");
     void close();
 private:
     friend class ToolRunner;
-    bool settle(const Ticket&, const PermissionResponse&, const QString& source);
+    bool settle(const Ticket&, const PermissionResponse&, const std::string& source);
     std::shared_ptr<Impl> d;
 };
 }

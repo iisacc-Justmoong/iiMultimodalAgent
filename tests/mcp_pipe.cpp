@@ -1,5 +1,6 @@
+#include <string>
+#include <chrono>
 #include <iiMultimodalAgent/mcp/Server.h>
-#include <QCoreApplication>
 #include <fcntl.h>
 #include <future>
 #include <iostream>
@@ -24,7 +25,7 @@ bool exercisePipe(bool alreadyProtected) {
     int retired = 0;
     auto worker = std::async(std::launch::async, [&] {
         iiMultimodalAgent::mcp::ServerOptions options;
-        options.onClosed = [&](const QString &) { ++retired; throw 10; };
+        options.onClosed = [&](const std::string &) { ++retired; throw 10; };
         iiMultimodalAgent::mcp::serveStdio(std::move(options), {}, input[0], output[1]);
     });
     constexpr char packet[] = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n";
@@ -61,7 +62,7 @@ bool exercisePipe(bool alreadyProtected) {
 }
 
 int main(int argc, char **argv) {
-    QCoreApplication app(argc, argv);
+    
     if (exercisePipe(false) && exercisePipe(true)) return 0;
     std::cerr << "MCP output disconnection or descriptor ownership failed\n";
     return 1;

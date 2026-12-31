@@ -1,4 +1,7 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+
 #include <iiMultimodalAgent/agent/Tools.h>
 
 namespace iiMultimodalAgent::agent {
@@ -17,7 +20,7 @@ bool needsCompaction(Model&, const ModelRequest&, const CompactionOptions&, cons
 // base.messages contains only ephemeral prefix instructions, not transcript messages.
 // Returns a proposed checkpoint only. The caller commits it after successful hooks and cancellation checks.
 Compaction prepareCompaction(Model&, const Session&, const ModelRequest& base,
-    const CompactionOptions&, bool manual, const QString& instructions, const CancellationToken&,
-    RunUsage&, const std::function<void(const QJsonObject&)>& progress);
+    const CompactionOptions&, bool manual, const std::string& instructions, const CancellationToken&,
+    RunUsage&, const std::function<void(const ii::json::Object&)>& progress);
 }
 }

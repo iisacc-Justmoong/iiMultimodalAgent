@@ -1,6 +1,5 @@
 #pragma once
-#include <QtCore/QObject>
-class AgentTests : public QObject {
+class AgentTests {
 public:
     void exactObservationRepairUsesTheExistingTurnLimit();
     void exactFieldRepairRequiresAnUnambiguousObservation();

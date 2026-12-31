@@ -1,7 +1,10 @@
+#include "NativeFixture.h"
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <iiJson/Document.h>
+#include <string>
+#include <chrono>
 #include "../src/Agent/Integrations/GraphQLTransport.h"
 #include "CTestSupport.h"
-#include <QtCore/QJsonArray>
-#include <QtCore/QJsonDocument>
 #include <functional>
 
 using namespace iiMultimodalAgent::agent;
@@ -46,10 +49,10 @@ int main()
 {
     agent_ctest::CTestRunner runner;
     runner.run("request_preserves_host_policy", [] {
-        GraphQLEndpoint endpoint{QUrl("https://example.test/graphql?tag=a%20b"), "Bearer fixture"};
-        QJsonObject payload{{"query", "query { ping }"}, {"variables", QJsonObject{{"id", 7}}}};
+        GraphQLEndpoint endpoint{"https://example.test/graphql?tag=a%20b", "Bearer fixture"};
+        ii::json::Object payload{{"query", "query { ping }"}, {"variables", ii::json::Object{{"id", 7}}}};
         const auto request = transport::graphQLRequest(endpoint, payload, 1234, 3210);
-        CTEST_COMPARE(request.url, endpoint.url.toEncoded().toStdString());
+        CTEST_COMPARE(request.url, endpoint.url);
         CTEST_COMPARE(request.method, "POST");
         CTEST_COMPARE(request.headers.at("Content-Type"), "application/json");
         CTEST_COMPARE(request.headers.at("Accept"), "application/graphql-response+json, application/json");
@@ -58,7 +61,7 @@ int main()
         CTEST_COMPARE(request.maximum_bytes, std::size_t(3210));
         CTEST_CHECK(!request.follow_redirects && !request.enable_cookies);
         CTEST_COMPARE(request.proxy.type, net::ProxyType::disabled);
-        CTEST_COMPARE(QJsonDocument::fromJson(QByteArray::fromStdString(request.body)).object(), payload);
+        CTEST_COMPARE(ii::json::read_document(std::string(request.body)).value_or(ii::json::Item{}).object(), payload);
         endpoint.authorization.clear();
         CTEST_CHECK(!transport::graphQLRequest(endpoint, payload, 1, 1).headers.contains("Authorization"));
     });
@@ -67,10 +70,10 @@ int main()
         net::HttpResponse response; response.status = 200;
         response.content_type = "Application/JSON; charset=utf-8";
         response.body = R"({"data":{"value":7}})";
-        CTEST_COMPARE(transport::graphQLResponse(response, token, 1024)["data"].toObject()["value"], 7);
+        CTEST_COMPARE(transport::graphQLResponse(response, token, 1024)["data"].object()["value"], 7);
         response.status = 422; response.content_type = "application/graphql-response+json";
         response.body = R"({"errors":[{"message":"invalid"}]})";
-        CTEST_COMPARE(transport::graphQLResponse(response, token, 1024)["errors"].toArray().size(), 1);
+        CTEST_COMPARE(transport::graphQLResponse(response, token, 1024)["errors"].array().size(), 1);
     });
     runner.run("injected_transport_completes_without_a_server", [] {
         ii::runtime::EventLoop loop; FakeTransport fake(loop); CancellationToken token;

@@ -1,8 +1,13 @@
+#include <iiFileProviderNative.h>
+#include <PathInfo.h>
+#include <iiSDKCore/Runtime/Callbacks.h>
+#include <FileOperations.h>
+#include <string>
+#include <string_view>
+#include <vector>
+#include <chrono>
 #include "Bindings.h"
 #include <iiMultimodalAgent>
-#include <QtCore/QCoreApplication>
-#include <QtCore/QTemporaryDir>
-#include <QtCore/QDir>
 #include <iostream>
 #include <thread>
 #include <stdexcept>
@@ -15,14 +20,14 @@ struct Planner final : iiMultimodalAgent::agent::Model {
                                                   const iiMultimodalAgent::TextCallback&) override {
         if (stop.isCancelled() || request.tools.size() != 1 || request.parallelToolCalls ||
             request.messages.front().content.size() != 2 ||
-            !request.messages.front().text.startsWith("Rename") ||
+            !request.messages.front().text.starts_with("Rename") ||
             !request.messages.front().text.contains("pointer") ||
             !request.messages.front().text.contains("touch"))
             throw std::runtime_error("bad model input");
         if (request.messages.size() == 1)
             return {{}, {{"cmd", request.tools.front().name, {{"argument", "Notes"}}}}};
-        if (request.messages.last().text != "renamed" || request.messages.last().toolCallId.isEmpty() ||
-            request.messages.last().toolCallId != request.messages.at(1).toolCalls.front().id)
+        if (request.messages.back().text != "renamed" || request.messages.back().toolCallId.empty() ||
+            request.messages.back().toolCallId != request.messages.at(1).toolCalls.front().id)
             throw std::runtime_error("missing command result");
         return {"saved"};
     }
@@ -30,7 +35,7 @@ struct Planner final : iiMultimodalAgent::agent::Model {
 } // namespace
 
 int main(int argc, char** argv) {
-    QCoreApplication appHost(argc, argv);
+    (void)argc;(void)argv;
     const auto owner = std::this_thread::get_id();
     namespace a = iiMultimodalAgent::agent;
     namespace app = iiAgentApplicationInterface;
@@ -81,13 +86,13 @@ int main(int argc, char** argv) {
         return 5;
     // Repeat through the persistent Engine and the same typed application slot. The
     // application is touched exclusively by its host loop, including revalidation.
-    QTemporaryDir scratch;
-    const auto workspace = scratch.filePath("workspace");
-    if (!scratch.isValid() || !QDir().mkpath(workspace) ||
+    iiFileProvider::native::TemporaryDirectory scratch;const iiFileProvider::fsio::PathInfo root(iiFileProvider::fsio::text(scratch.path()));
+    const auto workspace = root.join("workspace");
+    if (!scratch.isValid() || !iiFileProvider::fsio::ensureDirectory(workspace) ||
         application.update_state("document.1", "Draft") != app::Status::ok)
         return 10;
     a::EngineOptions options;
-    options.sessionsDirectory = scratch.filePath("sessions");
+    options.sessionsDirectory = root.join("sessions");
     options.projectContext.enabled = false;
     options.skills.enabled = false;
     options.maxToolCallsPerTurn = 1;
@@ -116,7 +121,7 @@ int main(int argc, char** argv) {
     if (outcome.status != a::RunStatus::Completed || outcome.text != "saved" || reviews != 1 ||
         application.object({"owner"}, "document.1")->state != "Notes" ||
         engine.session(session.id).messages.size() != 4) {
-        std::cerr << outcome.errorMessage.toStdString() << '\n';
+        std::cerr << outcome.errorMessage << '\n';
         return 12;
     }
     auto denied = example::command(application, {"guest"}, {"document.rename", "Rename"}, "document.1",

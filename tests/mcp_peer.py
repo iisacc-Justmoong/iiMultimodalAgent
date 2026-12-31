@@ -19,7 +19,7 @@ batch_responses = []
 def send(value):
     encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
     with output_lock:
-        # Exercise split UTF-8 and JSON frames, independently of Qt's serialization.
+        # Exercise split UTF-8 and JSON frames, independently of the SDK serializer.
         if mode == "split":
             for byte in encoded:
                 sys.stdout.buffer.write(bytes([byte]))

@@ -7,7 +7,7 @@ class QuestionInboxCTestContract(unittest.TestCase):
     def test_cases_and_signal_payloads_remain(self):
         text=(ROOT/"tests/question_inbox_tests.cpp").read_text()
         for case in CASES:self.assertIn(f'runner.run("{case}"',text)
-        self.assertIn("deltas.last().at(0).toString()",text)
+        self.assertIn("std::get<0>(deltas.back())",text)
         self.assertNotRegex(text,r"\b(?:QTest|QSignalSpy)\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
     def test_qttest_link_removed_and_resource_workspace(self):
         text=(ROOT/"tests/CMakeTests.cmake").read_text();link=re.search(r"target_link_libraries\(iiMultimodalAgentQuestionInboxTests\s+([^)]*)\)",text)

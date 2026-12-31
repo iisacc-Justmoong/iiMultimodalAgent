@@ -70,7 +70,7 @@ int main() {
         return View::build(builder, {}, {}, &scope, factories);
     }));
     QuestionRequest request{"first", {{"Which renderer?", "Renderer", false,
-        {{"Qt", "Native", "<b>Native</b>"}, {"Web", "Browser", "**Browser**"}}}}};
+        {{"Desktop", "Native", "<b>Native</b>"}, {"Web", "Browser", "**Browser**"}}}}};
     request.questions.front().options.front().description = std::string(240, 'M');
     check(bool(model->update.send({{request}, ""})), "Question snapshot was rejected");
     (void)take(tree->drawing_snapshot({800, 700}));
@@ -85,7 +85,7 @@ int main() {
           "A long option description did not wrap as content-height text");
     auto choices = findAll(tree, "/choice");
     check(choices.size() == 2, "Single-choice controls were not generated");
-    check(take(choices.front().snapshot()).accessibility_name == "Qt", "Option lost its accessible label");
+    check(take(choices.front().snapshot()).accessibility_name == "Desktop", "Option lost its accessible label");
     check(take(find(tree, "/other").snapshot()).accessibility_name == "Your answer to Which renderer?" &&
           take(find(tree, "/notes").snapshot()).accessibility_name == "Notes for Which renderer?",
           "Question editors lost their distinct accessible names");

@@ -7,7 +7,7 @@ class PluginsCTestContract(unittest.TestCase):
     def test_cases_and_offline_selection_remain(self):
         text=(ROOT/"tests/plugin_tests.cpp").read_text()
         for case in CASES:self.assertIn(f'runner.run("{case}"',text)
-        self.assertIn('"--offline"',text);self.assertIn('ScopedDeferredDeletes',text)
+        self.assertIn('"--offline"',text);self.assertIn('#include "EventWait.h"',text)
         self.assertNotRegex(text,r"\bQTest\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
     def test_no_qttest_and_resource_working_directory(self):
         text=(ROOT/"tests/CMakeTests.cmake").read_text();link=re.search(r"target_link_libraries\(iiMultimodalAgentPluginTests\s+([^)]*)\)",text)

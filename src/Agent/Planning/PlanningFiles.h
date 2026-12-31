@@ -1,15 +1,19 @@
 #pragma once
+#include <PathInfo.h>
+
+#include <FileOperations.h>
+#include <string>
+
 #include <iiMultimodalAgent/agent/Tools.h>
-#include <QtCore/QFileInfo>
 
 namespace iiMultimodalAgent::agent::detail {
 // Child engines have no PlanMode transitions. Their workspace adapters must
 // nevertheless retain the parent's private plan directory before preparation
 // and inside Read/Glob/Grep execution. A verifier may read its owner's plan;
 // ordinary subagents receive no plan-file exception.
-inline Tool protectPlanningFiles(Tool tool,QString directory,QString ownedFile={}) {
-    if(directory.isEmpty()||tool.definition.metadata["source"]!="builtin.workspace")return tool;
-    const auto canonical=QFileInfo(directory).canonicalFilePath();if(!canonical.isEmpty())directory=canonical;
+inline Tool protectPlanningFiles(Tool tool,std::string directory,std::string ownedFile={}) {
+    if(directory.empty()||tool.definition.metadata["source"]!="builtin.workspace")return tool;
+    const auto canonical=iiFileProvider::fsio::PathInfo(directory).canonical();if(!canonical.empty())directory=canonical;
     const auto bind=[directory=std::move(directory),ownedFile=std::move(ownedFile)](ToolContext c) {
         c.plansDirectory=directory;c.planFilePath=ownedFile;c.planModeActive=false;return c;
     };

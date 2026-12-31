@@ -17,7 +17,7 @@ class MemoryExtractionEngineCTestContract(unittest.TestCase):
             "mcpBindsControlsToConnectionAndAdvertisesCapability",
         ):
             self.assertIn(f'runner.run("{case}"', source)
-        self.assertIn('QDir::temp().filePath("extraction-engine-XXXXXX")', source)
+        self.assertIn('agent_ctest::Workspace root', source)
         self.assertNotRegex(source, r"\b(?:QTest|QSignalSpy|QAbstractItemModelTester)\b|\bQTEST_|<QtTest|\bQ(?:VERIFY|COMPARE|TRY|FETCH|SKIP|FAIL)\w*")
 
     def test_target_does_not_link_qttest(self):

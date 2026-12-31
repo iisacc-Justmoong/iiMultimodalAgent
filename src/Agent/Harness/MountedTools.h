@@ -1,4 +1,7 @@
 #pragma once
+#include <string>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiMultimodalAgent/agent/Tools.h>
 #include <thread>
@@ -13,16 +16,16 @@ class MountedTools final {
   public:
     /// A plugin can suggest a worker count. Only a second, independent tool decision may apply it.
     struct Proposal {
-        QString source, id, count;
+        std::string source, id, count;
     };
     ii::harness::detail::State& state;
-    const QString sessionId, runId;
+    const std::string sessionId, runId;
     const std::thread::id worker;
     const std::size_t maxSteps;
     std::optional<Proposal> pending, applying;
 
     /// Acquire or fail busy. The parent run receives Core shutdown through the linked token.
-    MountedTools(std::shared_ptr<RuntimeMount> mount, QString session, QString run, CancellationToken token);
+    MountedTools(std::shared_ptr<RuntimeMount> mount, std::string session, std::string run, CancellationToken token);
     /// Drop transient target identities before another run can borrow the mount.
     ~MountedTools();
     MountedTools(const MountedTools&) = delete;

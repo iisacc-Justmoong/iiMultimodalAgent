@@ -1,4 +1,9 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/ProjectMemory.h>
 #include <iiMultimodalAgent/agent/MemoryContext.h>
 
@@ -17,7 +22,7 @@ struct MemoryExtractionOptions {
     bool manageIndex = true;
     // Runs on the worker, outside locks. Dispatch UI work to the host thread;
     // do not close/destroy/drain this owner from its callback. No transcript text.
-    std::function<void(const QJsonObject&)> completed;
+    std::function<void(const ii::json::Object&)> completed;
 };
 using MemoryExtractionSnapshot = MemoryContext;
 // One bounded worker with a latest pending snapshot per session. Extraction
@@ -26,17 +31,17 @@ using MemoryExtractionSnapshot = MemoryContext;
 class IIMULTIMODALAGENT_EXPORT MemoryExtraction {
 public:
     MemoryExtraction(std::shared_ptr<ProjectMemory>,std::shared_ptr<Model>,
-        std::shared_ptr<const PermissionPolicy>,MemoryExtractionOptions = {},QList<Hook> = {},AgentHookExecutor = {});
+        std::shared_ptr<const PermissionPolicy>,MemoryExtractionOptions = {},std::vector<Hook> = {},AgentHookExecutor = {});
     ~MemoryExtraction();
     MemoryExtraction(const MemoryExtraction&) = delete;
     MemoryExtraction& operator=(const MemoryExtraction&) = delete;
     bool enabled() const;
-    QJsonObject offer(MemoryExtractionSnapshot);
-    QJsonObject request(const QString& sessionId); // Retry the latest retained parent context; no wire-supplied conversation.
-    QJsonObject status(const QString& sessionId,int offset = 0,int limit = 32) const;
-    QJsonObject cancel(const QString& sessionId);
-    bool drain(int timeoutMs,const QString& sessionId = {},const CancellationToken& = {}) const;
-    void forget(const QString& sessionId); // Cancel/join this session, then release its context and cursor.
+    ii::json::Object offer(MemoryExtractionSnapshot);
+    ii::json::Object request(const std::string& sessionId); // Retry the latest retained parent context; no wire-supplied conversation.
+    ii::json::Object status(const std::string& sessionId,int offset = 0,int limit = 32) const;
+    ii::json::Object cancel(const std::string& sessionId);
+    bool drain(int timeoutMs,const std::string& sessionId = {},const CancellationToken& = {}) const;
+    void forget(const std::string& sessionId); // Cancel/join this session, then release its context and cursor.
     void close(); // Stop admission, soft-drain, cancel/join. Idempotent.
 private:
     class Impl;

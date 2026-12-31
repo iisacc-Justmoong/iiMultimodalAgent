@@ -1,4 +1,4 @@
-"""Independent MCP HTTP wire peer; no Qt or MCP SDK dependency."""
+"""Independent MCP HTTP wire peer; standard library only."""
 import json
 import os
 import queue

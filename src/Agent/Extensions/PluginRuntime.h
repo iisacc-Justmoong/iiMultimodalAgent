@@ -1,4 +1,9 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Plugins.h>
 #include <iiMultimodalAgent/agent/CommandHooks.h>
 #include <iiMultimodalAgent/agent/McpConnections.h>
@@ -13,10 +18,10 @@ public:
     PluginRuntime(PluginSnapshot, CommandHookOptions);
     static void attach(EngineOptions&, AgentProfileOptions&, McpConnectionOptions&,
         std::shared_ptr<PluginRuntime>);
-    QJsonObject status() const;
+    ii::json::Object status() const;
 private:
     PluginSnapshot snapshot;
-    QString workspace;
-    QList<Hook> callbacks;
+    std::string workspace;
+    std::vector<Hook> callbacks;
 };
 }

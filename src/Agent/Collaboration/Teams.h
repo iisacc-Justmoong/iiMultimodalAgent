@@ -1,14 +1,20 @@
 #pragma once
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <map>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Engine.h>
 #include <iiMultimodalAgent/agent/AgentProfiles.h>
 
 namespace iiMultimodalAgent::agent {
 struct TeamsOptions {
-    QString workingDirectory;
-    QList<SubagentDefinition> definitions;
+    std::string workingDirectory;
+    std::vector<SubagentDefinition> definitions;
     AgentProfileOptions profiles{false};
-    QStringList allowedModels;
-    QMap<QString, QString> modelAliases;
+    std::vector<std::string> allowedModels;
+    std::map<std::string, std::string> modelAliases;
     GenerationOptions generation;
     int maxTeams = 32;
     int maxMembers = 32; // Retained members across all teams in this coordinator.
@@ -31,23 +37,23 @@ public:
     Teams(const Teams&) = delete;
     Teams& operator=(const Teams&) = delete;
 
-    ToolResult create(const ToolContext&, const QJsonObject&);
-    ToolResult spawn(const ToolContext&, const QJsonObject&);
-    ToolResult send(const ToolContext&, const QJsonObject&);
+    ToolResult create(const ToolContext&, const ii::json::Object&);
+    ToolResult spawn(const ToolContext&, const ii::json::Object&);
+    ToolResult send(const ToolContext&, const ii::json::Object&);
     ToolResult remove(const ToolContext&);
-    QJsonObject status(const QString& sessionId) const;
-    QJsonObject inbox(const QString& sessionId, int offset = 0, int limit = 100) const;
-    QJsonObject stop(const QString& leaderSessionId, const QString& name);
-    QJsonObject wait(const QString& sessionId, int timeoutMs = 30000,
+    ii::json::Object status(const std::string& sessionId) const;
+    ii::json::Object inbox(const std::string& sessionId, int offset = 0, int limit = 100) const;
+    ii::json::Object stop(const std::string& leaderSessionId, const std::string& name);
+    ii::json::Object wait(const std::string& sessionId, int timeoutMs = 30000,
         const CancellationToken& = {}) const;
 
-    QString taskList(const QString& sessionId) const;
+    std::string taskList(const std::string& sessionId) const;
     std::shared_ptr<TaskStore> taskStore() const;
     static void attach(EngineOptions&, std::shared_ptr<Teams>);
     void close();
 private:
     class Impl;
     std::unique_ptr<Impl> d;
-    static QList<Tool> tools(std::weak_ptr<Teams>, bool leaderTools = true);
+    static std::vector<Tool> tools(std::weak_ptr<Teams>, bool leaderTools = true);
 };
 }

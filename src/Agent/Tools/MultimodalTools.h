@@ -1,4 +1,9 @@
 #pragma once
+
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+
 #include <iiMultimodalAgent/agent/Tools.h>
 #include <Generation/NativeDiffusion.hpp>
 #include <iiAudioGen/iiAudioGen.h>
@@ -47,16 +52,16 @@ struct MultimodalServices {
 // Exposes only configured services. Registered tools pass through the ordinary
 // permission, plan-mode, cancellation, host decision and transcript contracts.
 // The caller installs this batch once (or uses ToolRegistry::replace).
-[[nodiscard]] IIMULTIMODALAGENT_EXPORT QList<Tool>
+[[nodiscard]] IIMULTIMODALAGENT_EXPORT std::vector<Tool>
 multimodalTools(MultimodalServices services);
 // Optional host executor reports its own resolved settings. The legacy
 // ImageExecutor remains supported but its applied settings are unreported.
 using ReportingImageExecutor = std::function<iiLocalDiffusion::NativeImageExecution(
     const iiLocalDiffusion::NativeGenerationRequest&, const CancellationToken&,
     const iiLocalDiffusion::NativeProgressCallback&)>;
-[[nodiscard]] IIMULTIMODALAGENT_EXPORT QList<Tool>
+[[nodiscard]] IIMULTIMODALAGENT_EXPORT std::vector<Tool>
 multimodalTools(MultimodalServices services, ReportingImageExecutor imageExecutor);
-[[nodiscard]] IIMULTIMODALAGENT_EXPORT QJsonObject
+[[nodiscard]] IIMULTIMODALAGENT_EXPORT ii::json::Object
 multimodalCapabilities(const MultimodalServices& services);
 
 } // namespace iiMultimodalAgent::agent

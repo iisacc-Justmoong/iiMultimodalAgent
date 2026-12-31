@@ -1,20 +1,20 @@
+#include "NativeFixture.h"
+#include <FileOperations.h>
+#include <filesystem>
 #include <iiMultimodalAgent.h>
-#include <QtCore/QCoreApplication>
-#include <QtCore/QDir>
-#include <QtCore/QTemporaryDir>
 #include <iostream>
 int main(int argc,char** argv) {
-    QCoreApplication app(argc,argv);
+    
     try {
         if(iiVoiceOver::SpeechSynthesizer::available())
             throw std::runtime_error("Retired speech model backend advertised as available");
         auto voice=iiVoiceOver::VoiceModel::bundled();
         if(voice || voice.error().code!=iiVoiceOver::ErrorCode::unsupported)
             throw std::runtime_error("Retired speech model was not rejected explicitly");
-        QTemporaryDir root(QDir::tempPath()+"/retired-speech-XXXXXX");
+        agent_ctest::Workspace root;
         if(!root.isValid()) throw std::runtime_error("Unable to create speech test workspace");
         iiMultimodalAgent::agent::MultimodalServices config;
-        config.outputDirectory=std::filesystem::path(root.path().toStdU16String());
+        config.outputDirectory=iiFileProvider::fsio::path(root.path());
         auto tools=iiMultimodalAgent::agent::multimodalTools(std::move(config));
         for(const auto& tool:tools)
             if(tool.definition.name=="Speak")

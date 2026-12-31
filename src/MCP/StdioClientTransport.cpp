@@ -1,9 +1,12 @@
+#include <AgentProcess.h>
+#include <string>
+#include <vector>
+#include <cstdint>
 #include <iiMultimodalAgent/mcp/ClientTransport.h>
 #include <iiMultimodalAgent/mcp/Protocol.h>
-#include <QtCore/QProcess>
 #include <chrono>
 #include <thread>
-#ifdef Q_OS_UNIX
+#if defined(__unix__) || defined(__APPLE__)
 #include <signal.h>
 #endif
 
@@ -11,89 +14,57 @@ namespace iiMultimodalAgent::mcp::detail {
 namespace {
 class StdioTransport final : public ClientTransport {
     StdioOptions options;
-    std::unique_ptr<QProcess> process;
-    QByteArray input, stderrBytes;
-    qint64 processGroup = 0;
+    std::optional<ii::process::Process> process;
+    std::string input, stderrBytes;
+    std::string pending;
 public:
     explicit StdioTransport(StdioOptions o) : options(std::move(o)) {
-        require(!options.program.isEmpty() && !options.program.contains(QChar::Null)
+        require(!options.program.empty() && !options.program.contains('\0')
             && options.maxStderrBytes >= 0, "Invalid MCP process", ErrorCode::InvalidArgument);
         for (const auto& arg : options.arguments)
-            require(!arg.contains(QChar::Null), "NUL in MCP process argument", ErrorCode::InvalidArgument);
+            require(!arg.contains('\0'), "NUL in MCP process argument", ErrorCode::InvalidArgument);
     }
     void start() override {
-        process = std::make_unique<QProcess>();
-        process->setProcessEnvironment(options.environment);
-        process->setWorkingDirectory(options.workingDirectory);
-        process->setProcessChannelMode(QProcess::SeparateChannels);
-#ifdef Q_OS_UNIX
-        process->setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession | QProcess::UnixProcessFlag::CloseFileDescriptors);
-#endif
-        process->start(options.program, options.arguments);
-        require(process->waitForStarted(options.initializeTimeoutMs), "Cannot start MCP server: " + process->errorString(), ErrorCode::RuntimeUnavailable);
-        processGroup = process->processId();
+        process.emplace(child::launch(options.program,options.arguments,options.workingDirectory,&options.environment));
     }
-    void send(const QByteArray& frame) override {
-        require(process->bytesToWrite() + frame.size() <= options.maxQueuedBytes,
-            "MCP subprocess stopped consuming its input", ErrorCode::ResourceLimit);
-        qint64 offset = 0;
-        while (offset < frame.size()) {
-            const auto size = process->write(frame.constData() + offset, frame.size() - offset);
-            require(size > 0, "MCP process write failed", ErrorCode::RuntimeFailure); offset += size;
-        }
+    void send(const std::string& frame) override {
+        require(pending.size()+frame.size()<=options.maxQueuedBytes,"MCP subprocess stopped consuming its input",ErrorCode::ResourceLimit);
+        pending+=frame; child::flush(*process,pending);
     }
-    QList<TransportEvent> poll() override {
-        process->waitForReadyRead(10);
-        stderrBytes = (stderrBytes + process->readAllStandardError()).right(options.maxStderrBytes);
-        QList<TransportEvent> result; qsizetype bytes = 0;
-        while (process->bytesAvailable() > 0) {
-            input += process->read(65536);
-            qsizetype newline;
-            while ((newline = input.indexOf('\n')) >= 0) {
+    std::vector<TransportEvent> poll() override {
+        std::vector<TransportEvent> result; std::size_t bytes=0;
+        child::flush(*process,pending);
+        child::tail(*process,stderrBytes,options.maxStderrBytes);
+        const auto status=child::exit(*process);
+        for (;;) {
+            auto block=child::receive(process->output());
+            if(block.empty())break;
+            input+=block; std::size_t newline;
+            while((newline=input.find('\n'))!=std::string::npos) {
                 require(newline <= options.maxMessageBytes, "MCP frame exceeds limit", ErrorCode::ResourceLimit);
-                bytes += newline;
+                bytes += newline+1;
                 require(bytes <= options.maxQueuedBytes, "MCP input exceeds queue limit", ErrorCode::ResourceLimit);
-                result.append({input.first(newline), {}, {}, false}); input.remove(0, newline + 1);
+                result.push_back({input.substr(0,newline), {}, {}, false}); input.erase(0, newline + 1);
             }
             require(input.size() <= options.maxMessageBytes, "MCP frame exceeds limit", ErrorCode::ResourceLimit);
         }
-        if (process->state() == QProcess::NotRunning) {
-            const auto error = std::make_exception_ptr(Error(input.isEmpty() ? ErrorCode::RuntimeFailure : ErrorCode::ProtocolError,
-                input.isEmpty() ? "MCP server exited (code " + QString::number(process->exitCode()) + ")" : "MCP server exited with an unterminated frame"));
-            result.append({{}, {}, error, false});
+        if(!status&&result.empty())std::this_thread::sleep_for(std::chrono::milliseconds(4));
+        if(status) {
+            const auto error = std::make_exception_ptr(Error(input.empty() ? ErrorCode::RuntimeFailure : ErrorCode::ProtocolError,
+                input.empty() ? "MCP server exited (code " + std::to_string(status->code) + ")" : "MCP server exited with an unterminated frame"));
+            result.push_back({{}, {}, error, false});
         }
         return result;
     }
-    QByteArray diagnostics() const override { return stderrBytes; }
+    std::string diagnostics() const override { return stderrBytes; }
     void close() override {
         if (!process) return;
-        if (process->state() != QProcess::NotRunning) {
-            process->closeWriteChannel();
-            if (!process->waitForFinished(options.shutdownTimeoutMs)) {
-#ifdef Q_OS_UNIX
-                if (processGroup > 0) ::kill(-pid_t(processGroup), SIGTERM);
-#else
-                process->terminate();
-#endif
-                if (!process->waitForFinished(options.shutdownTimeoutMs)) {
-#ifdef Q_OS_UNIX
-                    if (processGroup > 0) ::kill(-pid_t(processGroup), SIGKILL);
-#else
-                    process->kill();
-#endif
-                    process->waitForFinished(1000);
-                }
-            }
-        }
-#ifdef Q_OS_UNIX
-        if (processGroup > 0 && ::kill(-pid_t(processGroup), SIGTERM) == 0) {
-            const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(options.shutdownTimeoutMs);
-            while (::kill(-pid_t(processGroup), 0) == 0 && std::chrono::steady_clock::now() < deadline)
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            ::kill(-pid_t(processGroup), SIGKILL);
-        }
-#endif
-        process.reset();
+        (void)process->input().close();
+        auto wait=std::chrono::milliseconds(options.shutdownTimeoutMs);
+        auto result=process->wait_for(wait);
+        if(!result||!*result)child::stop(*process,wait);
+        child::tail(*process,stderrBytes,options.maxStderrBytes);
+        process.reset();pending.clear();input.clear();
     }
 };
 }

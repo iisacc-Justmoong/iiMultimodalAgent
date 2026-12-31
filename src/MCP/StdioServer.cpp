@@ -1,8 +1,11 @@
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <iiSDKCore/Core/Text/Utf8.h>
+#include <iiJson/Document.h>
+#include <string>
 #include <iiMultimodalAgent/mcp/Server.h>
 #include <iiMultimodalAgent/mcp/Protocol.h>
-#include <QtCore/QStringDecoder>
 #include <cerrno>
-#ifdef Q_OS_UNIX
+#if defined(__unix__) || defined(__APPLE__)
 #include <fcntl.h>
 #include <poll.h>
 #include <pthread.h>
@@ -11,7 +14,7 @@
 #endif
 
 namespace iiMultimodalAgent::mcp {
-#ifdef Q_OS_UNIX
+#if defined(__unix__) || defined(__APPLE__)
 namespace {
 class NonblockingFd {
 public:
@@ -79,21 +82,21 @@ private:
 }
 #endif
 void serveStdio(ServerOptions options, CancellationToken cancellation, int inputFd, int outputFd) {
-#ifdef Q_OS_UNIX
+#if defined(__unix__) || defined(__APPLE__)
     detail::require(inputFd >= 0 && outputFd >= 0 && inputFd != outputFd, "Invalid MCP stdio descriptors", ErrorCode::InvalidArgument);
     const int maxFrame = options.maxMessageBytes, maxQueued = options.maxQueuedBytes;
 #if defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE)
     PipeWriteProtection pipeProtection(outputFd);
 #endif
     NonblockingFd input(inputFd), output(outputFd);
-    ServerSession session(std::move(options)); QByteArray incoming, outgoing; qsizetype written = 0;
+    ServerSession session(std::move(options)); std::string incoming, outgoing; std::ptrdiff_t written = 0;
     while (!cancellation.isCancelled()) {
-        if (outgoing.isEmpty()) {
+        if (outgoing.empty()) {
             for (const auto& message : session.takeMessages()) outgoing += detail::encodeValue(message, maxFrame);
             written = 0;
         }
         if (session.isClosed()) { session.takeMessages(); break; }
-        if (outgoing.isEmpty()) {
+        if (outgoing.empty()) {
             // Darwin does not report a closed pipe reader when events is zero.
             // Probe separately so an idle writable pipe cannot spin the main poll.
             pollfd outputState{outputFd, POLLOUT, 0};
@@ -103,28 +106,28 @@ void serveStdio(ServerOptions options, CancellationToken cancellation, int input
             if (outputState.revents & (POLLERR | POLLHUP)) break;
             detail::require(!(outputState.revents & POLLNVAL), "MCP output descriptor failed", ErrorCode::RuntimeFailure);
         }
-        pollfd descriptors[]{{inputFd, POLLIN, 0}, {outputFd, short(outgoing.isEmpty() ? 0 : POLLOUT), 0}};
+        pollfd descriptors[]{{inputFd, POLLIN, 0}, {outputFd, short(outgoing.empty() ? 0 : POLLOUT), 0}};
         const int ready = ::poll(descriptors, 2, 10);
         if (ready < 0 && errno == EINTR) continue;
         detail::require(ready >= 0, "MCP stdio poll failed", ErrorCode::RuntimeFailure);
         if (descriptors[0].revents & (POLLIN | POLLHUP)) {
             char buffer[65536]; const auto count = ::read(inputFd, buffer, sizeof(buffer));
             if (count == 0) {
-                detail::require(incoming.isEmpty(), "MCP stdin ended inside a frame", ErrorCode::ProtocolError); break;
+                detail::require(incoming.empty(), "MCP stdin ended inside a frame", ErrorCode::ProtocolError); break;
             }
             if (count < 0) detail::require(errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR, "MCP stdin read failed", ErrorCode::RuntimeFailure);
             else incoming.append(buffer, count);
-            qsizetype newline;
-            while ((newline = incoming.indexOf('\n')) >= 0) {
+            std::size_t newline;
+            while ((newline = incoming.find('\n')) != std::string::npos) {
                 detail::require(newline <= maxFrame, "MCP input frame exceeds limit", ErrorCode::ResourceLimit);
-                const auto frame = incoming.first(newline); incoming.remove(0, newline + 1);
-                QStringDecoder decoder(QStringDecoder::Utf8); const QString utf8 = decoder(frame); Q_UNUSED(utf8);
-                QJsonParseError error; const auto document = QJsonDocument::fromJson(frame, &error);
-                if (decoder.hasError() || error.error != QJsonParseError::NoError) {
-                    outgoing += detail::encode(detail::rpcError(QJsonValue::Null, -32700, "Invalid UTF-8 JSON frame"), maxFrame);
-                } else if (document.isArray()) session.receiveBatch(document.array());
-                else if (!document.isObject()) {
-                    outgoing += detail::encode(detail::rpcError(QJsonValue::Null, -32600, "MCP expects a JSON-RPC object"), maxFrame);
+                const auto frame = incoming.substr(0,newline); incoming.erase(0, newline + 1);
+                const std::string utf8 = frame;const bool decoderInvalid=!ii::core::valid_utf8(utf8); (void)(utf8);
+                const auto document = ii::json::read_document(frame).value_or(ii::json::Item{});
+                if (decoderInvalid || document.missing()) {
+                    outgoing += detail::encode(detail::rpcError(nullptr, -32700, "Invalid UTF-8 JSON frame"), maxFrame);
+                } else if (document.is_array()) session.receiveBatch(document.array());
+                else if (!document.is_object()) {
+                    outgoing += detail::encode(detail::rpcError(nullptr, -32600, "MCP expects a JSON-RPC object"), maxFrame);
                 } else session.receive(document.object());
                 detail::require(outgoing.size() <= maxQueued, "MCP stdio output exceeds limit", ErrorCode::ResourceLimit);
             }
@@ -133,13 +136,13 @@ void serveStdio(ServerOptions options, CancellationToken cancellation, int input
         detail::require(!(descriptors[0].revents & (POLLERR | POLLNVAL)), "MCP input descriptor failed", ErrorCode::RuntimeFailure);
         if (descriptors[1].revents & (POLLERR | POLLHUP)) break;
         detail::require(!(descriptors[1].revents & POLLNVAL), "MCP output descriptor failed", ErrorCode::RuntimeFailure);
-        if (!outgoing.isEmpty() && (descriptors[1].revents & POLLOUT)) {
+        if (!outgoing.empty() && (descriptors[1].revents & POLLOUT)) {
             ssize_t count; int writeError = 0;
             {
 #if !(defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE))
                 PipeSignalMask pipeSignals;
 #endif
-                count = ::write(outputFd, outgoing.constData() + written, size_t(outgoing.size() - written));
+                count = ::write(outputFd, outgoing.data() + written, size_t(outgoing.size() - written));
                 if (count < 0) writeError = errno;
 #if !(defined(__APPLE__) && defined(F_SETNOSIGPIPE) && defined(F_GETNOSIGPIPE))
                 if (writeError == EPIPE) pipeSignals.consumeBrokenPipe();
@@ -153,7 +156,7 @@ void serveStdio(ServerOptions options, CancellationToken cancellation, int input
     }
     session.close();
 #else
-    Q_UNUSED(options); Q_UNUSED(cancellation); Q_UNUSED(inputFd); Q_UNUSED(outputFd);
+    (void)(options); (void)(cancellation); (void)(inputFd); (void)(outputFd);
     throw Error(ErrorCode::RuntimeUnavailable, "This platform requires a ServerSession transport adapter; POSIX stdio is unavailable");
 #endif
 }

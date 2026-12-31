@@ -1,20 +1,14 @@
-// Verify the same user-only Qt socket setup used by the local service.
-// The caller owns the temporary directory and must remove it after this exits.
-#include <QCoreApplication>
-#include <QLocalServer>
-#include <QDebug>
+#include <iiSDKCore/IO/LocalStream.h>
+#include <FileOperations.h>
+#include <iostream>
 
-int main(int argc, char **argv)
-{
-    QCoreApplication application(argc, argv);
-    if (application.arguments().size() != 2)
-        return 2;
-
-    QLocalServer server;
-    server.setSocketOptions(QLocalServer::UserAccessOption);
-    if (!server.listen(application.arguments().at(1))) {
-        qCritical() << server.errorString();
-        return 1;
+// Verify the service transport using the caller's own short-lived socket directory.
+int main(int argc,char** argv) {
+    if(argc!=2)return 2;
+    ii::io::LocalListener listener;
+    std::error_code error;
+    if(!listener.open(iiFileProvider::fsio::path(argv[1]),error)){
+        std::cerr<<error.message()<<'\n';return 1;
     }
     return 0;
 }

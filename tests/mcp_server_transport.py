@@ -1,4 +1,4 @@
-"""Independent byte-level subprocess checks; no MCP or Qt Python dependency."""
+"""Independent byte-level subprocess checks; standard library only."""
 import argparse
 import json
 import os

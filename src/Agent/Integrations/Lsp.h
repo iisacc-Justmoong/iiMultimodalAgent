@@ -1,19 +1,27 @@
 #pragma once
+
+#include <iiSDKCore/Process/Process.h>
+
+#include <iiJson/Document.h>
+#include <string>
+#include <vector>
+#include <map>
+#include <memory>
+
 #include <iiMultimodalAgent/agent/Tools.h>
-#include <QtCore/QProcessEnvironment>
 
 namespace iiMultimodalAgent::agent {
 struct LspServerOptions {
-    QString name, command;
-    QStringList arguments;
-    QMap<QString,QString> extensions; // Including leading dot; value is the LSP languageId.
-    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
-    QJsonObject initializationOptions, settings;
+    std::string name, command;
+    std::vector<std::string> arguments;
+    std::map<std::string,std::string> extensions; // Including leading dot; value is the LSP languageId.
+    ii::process::Environment environment = ii::process::current_environment().value_or(ii::process::Environment{});
+    ii::json::Object initializationOptions, settings;
 };
 struct LspOptions {
-    QList<LspServerOptions> servers; // Trusted host configuration, never model arguments.
+    std::vector<LspServerOptions> servers; // Trusted host configuration, never model arguments.
     bool deferred=true;
-    QStringList protectedPaths;
+    std::vector<std::string> protectedPaths;
     int requestTimeoutMs=30000, startupTimeoutMs=15000;
     int maxMessageBytes=16*1024*1024, maxDocumentBytes=10000000;
     int maxResultCharacters=100000, maxInstances=16, maxDocuments=128, maxQueuedRequests=16;
@@ -28,9 +36,9 @@ public:
     Lsp(const Lsp&)=delete;
     Lsp& operator=(const Lsp&)=delete;
     Tool tool(bool deferred=true) const;
-    ToolResult query(const QJsonObject&,const ToolContext&) const;
-    QJsonObject status(const ToolContext&) const;
-    void closeSession(const QString&);
+    ToolResult query(const ii::json::Object&,const ToolContext&) const;
+    ii::json::Object status(const ToolContext&) const;
+    void closeSession(const std::string&);
     void close();
 private:
     class Impl;
@@ -38,5 +46,5 @@ private:
 };
 // Strict schema for explicitly host-selected configuration JSON. No discovery,
 // downloads or evaluation of project commands/environment expansion occurs.
-IIMULTIMODALAGENT_EXPORT LspOptions lspOptionsFromJson(const QJsonObject&);
+IIMULTIMODALAGENT_EXPORT LspOptions lspOptionsFromJson(const ii::json::Object&);
 }

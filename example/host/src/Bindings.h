@@ -1,4 +1,8 @@
 #pragma once
+#include <iiSDKCore/Runtime/Callbacks.h>
+
+#include <string>
+
 #include <iiMultimodalAgent/agent/RuntimeMount.h>
 #include <iiAgentApplicationInterface>
 #include <iiComputerUse>
@@ -13,7 +17,7 @@ ii::harness::Input input(const ii::runtime::touch::TouchEvent& event);
 /// Bind the application's own model (including ServiceModel) to a single serial conversation.
 /// Video decoding belongs to the media owner. It may supply timestamped image frames explicitly.
 using VideoFrames = iiMultimodalAgent::agent::VideoFrames;
-ii::harness::Model model(iiMultimodalAgent::agent::Model& provider, QString modelId, QString contextId,
+ii::harness::Model model(iiMultimodalAgent::agent::Model& provider, std::string modelId, std::string contextId,
                          VideoFrames frames = {});
 /// Pin one command and principal. The owner-thread application and provider must outlive the harness.
 ii::harness::Slot command(iiAgentApplicationInterface::Runtime& application,

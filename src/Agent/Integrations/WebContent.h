@@ -1,8 +1,10 @@
 #pragma once
+
+#include <string>
+
 #include <iiMultimodalAgent/agent/Types.h>
-#include <QtCore/QUrl>
 namespace iiMultimodalAgent::agent::detail {
-QString webContent(const QByteArray&,const QByteArray& contentType,const QUrl&,int maxCharacters,
+std::string webContent(const std::string&,const std::string& contentType,const std::string&,int maxCharacters,
     bool& truncated,const CancellationToken&);
-QString webExcerpt(QString,int maxCharacters);
+std::string webExcerpt(std::string,int maxCharacters);
 }

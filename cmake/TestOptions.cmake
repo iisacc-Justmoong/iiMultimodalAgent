@@ -11,5 +11,4 @@ option(IIMULTIMODALAGENT_TEST_AGENT_TOOL_GRAMMAR "Constrain catalog qualificatio
 option(IIMULTIMODALAGENT_TEST_AGENT_THINKING_CONTROL "Also qualify catalog tool discovery with the model's thinking template explicitly disabled" OFF)
 set(IIMULTIMODALAGENT_TEST_MLX_MODEL "" CACHE PATH "Local MLX model for optional real inference test")
 set(IIMULTIMODALAGENT_MLX_PYTHON "python3" CACHE STRING "Python interpreter containing mlx-lm")
-set(IIMULTIMODALAGENT_TEST_LVRS_DIR "" CACHE PATH "Optional installed LVRS prefix for question sheet UI tests")
 set(IIMULTIMODALAGENT_TEST_MCP_PYTHON "" CACHE FILEPATH "Optional test-only Python with official mcp==1.26.0")

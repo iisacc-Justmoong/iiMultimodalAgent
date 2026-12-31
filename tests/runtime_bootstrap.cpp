@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
 #endif
     if(loaded) { std::cerr << "Image provider was loaded before image work\n"; return 1; }
     const auto capabilities = iiMultimodalAgent::agent::multimodalCapabilities({});
-    if(capabilities["image_generation"].toBool()) return 3;
+    if(capabilities["image_generation"].flag()) return 3;
     std::cout << "Agent bootstrap does not load the image provider\n";
     return 0;
 }

@@ -1,3 +1,6 @@
+#include <iiSDKCore/Core/Text/Encoding.h>
+#include <string_view>
+#include <cstdint>
 #include "NativeQuestionPresentationC.h"
 #include "NativeQuestionViewModel.h"
 #include <iiSDKCore/Core/Text/Utf8.h>
